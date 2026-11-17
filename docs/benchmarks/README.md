@@ -21,3 +21,7 @@
   the teardown: 2149-2150 MiB (other applications changed their use meanwhile, the last sample
   is 2336 MiB). Limits as above: whole GPU, Windows/WDDM, 250 ms sampling, one run. A unit-test
   loop ran on the CPU at the same time.
+- `load/`: raw rows of `scripts/load_test.py` on 2026-11-17 (method and summaries in
+  docs/adr/0025-load-tests.md): `queue_cpu_workers.csv` (one row per export job, 1/2/4 cpu
+  workers), `annotators_<n>.csv` (one row per HTTP request of n simulated annotators through
+  nginx, one API replica) and `annotators_10_api2.csv` (10 annotators, two API replicas).

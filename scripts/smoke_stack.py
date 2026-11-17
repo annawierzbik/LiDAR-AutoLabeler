@@ -37,7 +37,7 @@ def log(msg: str) -> None:
     print(f"[smoke {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def write_env(folder: Path, https_port: int, http_port: int, gpu: bool) -> Path:
+def write_env(folder: Path, https_port: int, http_port: int, gpu: bool, extra: dict | None = None) -> Path:
     env = {
         "LAL_DB_PASSWORD": secrets.token_urlsafe(24),
         "LAL_REDIS_PASSWORD": secrets.token_urlsafe(24),
@@ -54,6 +54,7 @@ def write_env(folder: Path, https_port: int, http_port: int, gpu: bool) -> Path:
     }
     if gpu:
         env["LAL_MODELS_DIR"] = str(ROOT / "checkpoints")
+    env.update(extra or {})
     path = folder / ".env"
     path.write_text("".join(f"{k}={v}\n" for k, v in env.items()), encoding="utf-8")
     return path
@@ -79,6 +80,10 @@ def wait_healthy(compose: list[str], services: list[str], timeout: float) -> Non
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--keep", action="store_true", help="do not tear the stack down")
+    p.add_argument("--up-only", action="store_true",
+                   help="bring the stack up and create the admin, run no tests, leave it running (load tests)")
+    p.add_argument("--env", action="append", default=[], metavar="KEY=VALUE",
+                   help="override a setting of the generated .env (e.g. LAL_LOGIN_RATE=600r/m)")
     p.add_argument("--gpu", action="store_true", help="real GPU worker instead of the fake detector")
     p.add_argument("--https-port", type=int, default=8443)
     p.add_argument("--http-port", type=int, default=8080)
@@ -89,7 +94,9 @@ def main(argv: list[str] | None = None) -> int:
     from scripts.make_dev_cert import make
 
     work = Path(tempfile.mkdtemp(prefix="lal-smoke-"))
-    env_file = write_env(work, args.https_port, args.http_port, args.gpu)
+    extra = dict(kv.split("=", 1) for kv in args.env)
+    env_file = write_env(work, args.https_port, args.http_port, args.gpu, extra)
+    args.keep = args.keep or args.up_only
     make(work / "certs", days=2)
     files = ["-f", str(ROOT / "docker-compose.yml"), "--profile", "monitoring"]
     if args.gpu:
@@ -116,6 +123,9 @@ def main(argv: list[str] | None = None) -> int:
                     "LAL_SMOKE_COMPOSE": json.dumps(compose)}
         if args.gpu:                                             # the real model needs real point clouds
             test_env["LAL_SMOKE_FRAMES_DIR"] = str(ROOT / "data" / "raw" / "training" / "velodyne" / "0000")
+        if args.up_only:
+            log(f"up at https://localhost:{args.https_port}; user admin, password {admin_password}")
+            return 0
         log("running tests/smoke through nginx")
         code = subprocess.run([sys.executable, "-m", "pytest", "-m", "smoke", "tests/smoke", "-v", "-s",
                                "-p", "no:cacheprovider", "-p", "no:randomly"],      # the smoke tests run in file order

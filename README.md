@@ -258,6 +258,16 @@ Metryki: opóźnienie żądań API, długość kolejek (z tabeli zadań), czas t
 zadań GPU (`docs/adr/0023-structured-logs-and-metrics.md`). `/metrics` nie jest dostępne przez
 nginx.
 
+### Testy obciążenia
+
+```bash
+python scripts/load_test.py queue --workers 1,2,4 --jobs 40          # przepustowość kolejki cpu (docker-compose.db.yml)
+python scripts/smoke_stack.py --up-only --env LAL_LOGIN_RATE=600r/m  # stos do testu przez nginx
+python scripts/load_test.py annotators --url https://localhost:8443 --admin-password <hasło> --users 10 --insecure
+```
+
+Surowe wyniki trafiają do CSV; metoda i wyniki z 2026-11-17: `docs/adr/0025-load-tests.md`.
+
 ### Test dymny całego stosu
 
 ```bash
