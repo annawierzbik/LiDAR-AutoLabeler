@@ -68,6 +68,17 @@ Status: accepted (phase 5)
   limit) and removes everything (`down -v`). `--gpu` uses the real GPU worker instead; it is run
   only when the user says the GPU is free.
 
+## Size of the worker-gpu image (measured 2026-11-17)
+The image has been multi-stage since phase 5: build in `nvidia/cuda:12.4.1-devel-ubuntu22.04`,
+run in `nvidia/cuda:12.4.1-runtime-ubuntu22.04` with the venv and the built OpenPCDet copied
+over. The build stage alone (`docker build --target build`, i.e. what a single-stage image on
+the devel base would be, without the app code) against the final image:
+
+| image | `docker image ls` (disk) | `docker image inspect` `.Size` |
+|---|---|---|
+| single stage (build stage) | 22 GB | 7 664 936 337 bytes |
+| multi-stage (deploy/Dockerfile.gpu) | 14.1 GB | 4 950 080 353 bytes |
+
 ## Consequences
 - The app uses the MinIO root credentials as its S3 keys; a separate least-privilege MinIO user
   would need the `mc` admin tool (not done).
