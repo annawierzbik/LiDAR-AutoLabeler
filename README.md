@@ -289,4 +289,7 @@ Projekt w fazie realizacji (październik 2026 – styczeń 2027). Szczegółowy 
 
 ## Powiązane dokumenty
 
+- Architektura docelowa (komponenty i przepływy żądań, diagramy Mermaid): `docs/architecture/target_state.md`.
+- Decyzje projektowe: `docs/adr/`.
+
 - Praca dyplomowa (rozdziały teoretyczne): patrz katalog dokumentacji pracy (poza repozytorium kodu).
