@@ -157,7 +157,9 @@ def test_register_refuses_paths_outside_the_root(api, admin, tmp_path):
     try:
         os.symlink(outside, link, target_is_directory=True)
     except OSError:
-        pytest.skip("cannot create symbolic links here")
+        if os.environ.get("LAL_REQUIRE_SYMLINKS"):           # CI on Linux: the check must run
+            raise
+        pytest.skip("cannot create symbolic links here (Windows without the privilege; runs in CI)")
     assert admin.post("/api/v1/sequences/register", {"path": "link"}).status_code == 403
 
 

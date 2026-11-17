@@ -18,8 +18,8 @@ def celery_mode(monkeypatch):
     import infra.worker_detector as wd
     from infra.settings import get_settings
 
-    if wd.worker_config()["checkpoint_hash"] is None:
-        pytest.skip("needs the weights on disk (their hash is the fingerprint)")
+    real = wd.worker_config                              # a fixed model: the weights need not be on disk
+    monkeypatch.setattr(wd, "worker_config", lambda: {**real(), "detector_config_hash": "cfg0", "checkpoint_hash": "ckpt0"})
     monkeypatch.setenv("LAL_JOB_QUEUE", "celery")
     monkeypatch.setenv("LAL_REDIS_URL", REDIS_URL)
     get_settings.cache_clear()
@@ -33,6 +33,7 @@ def celery_mode(monkeypatch):
 def test_the_fingerprint_expires_without_a_heartbeat(celery_mode):
     wd, r = celery_mode
     fp = wd.publish_fingerprint(ttl=0.5)
+    assert fp == {"detector_config_hash": "cfg0", "checkpoint_hash": "ckpt0"}
     assert wd.published_fingerprint() == fp and 0 < r.pttl(wd.FINGERPRINT_KEY) <= 500
     time.sleep(0.7)
     assert wd.published_fingerprint() is None and not r.exists(wd.FINGERPRINT_KEY)

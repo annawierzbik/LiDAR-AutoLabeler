@@ -111,6 +111,7 @@ def test_variant_machinery_reproduces_runner_path():
 
 
 def test_kitti_sampled_ap_on_perfect_records():
+    pytest.importorskip("torch")                      # OpenPCDet's eval module imports it (as test_kitti_eval)
     from experiments.lib.kitti_eval import load_eval_module
     get_thresholds = load_eval_module().get_thresholds
     frames = [frame([gt("Car", 10)], [car(10, score=0.3 + 0.01 * i)]) for i in range(60)]

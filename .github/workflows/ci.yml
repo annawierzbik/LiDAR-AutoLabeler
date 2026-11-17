@@ -1,0 +1,100 @@
+# CI (docs/adr/0024): lint, unit tests, PostgreSQL integration tests, image builds.
+# No GPU, no model weights, no KITTI data and no OpenPCDet here: tests that need them are marked
+# gpu (deselected) or skip without them; the worker-gpu image is not built (see the ADR).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11.9"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff==0.17.2
+      - run: ruff check .
+
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            deploy/requirements-app.txt
+            requirements-dev.txt
+            requirements-ci.txt
+      - run: pip install -r deploy/requirements-app.txt -r requirements-dev.txt -r requirements-ci.txt
+      # random order (pytest-randomly); the seed is printed at the top of the output
+      - run: python -m pytest -p no:cacheprovider -rs
+
+  integration:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_USER: lal
+          POSTGRES_PASSWORD: lal_local          # a throw-away CI container, as in docker-compose.db.yml
+          POSTGRES_DB: lal
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lal -d lal" --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7.4.1-alpine
+        ports: ["56379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      LAL_REQUIRE_SYMLINKS: "1"                 # the symlink refusal test must run (it skips on Windows)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            deploy/requirements-app.txt
+            requirements-dev.txt
+            requirements-ci.txt
+      - run: pip install -r deploy/requirements-app.txt -r requirements-dev.txt -r requirements-ci.txt
+      # PostgreSQL (migrations, stores, API v1) and real Celery worker processes against Redis;
+      # not the browser tests (e2e) and not the S3 tests (they need MinIO / SeaweedFS)
+      - run: python -m pytest -m "(postgres or worker) and not e2e and not s3" -p no:cacheprovider -rs
+
+  images:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: compose file is valid and refuses to start without secrets
+        run: |
+          if docker compose --env-file /dev/null config > /dev/null 2>&1; then
+            echo "docker compose started without the required secrets"; exit 1
+          fi
+          printf 'LAL_DB_PASSWORD=a\nLAL_REDIS_PASSWORD=b\nLAL_JWT_SECRET=%s\nLAL_MINIO_USER=c\nLAL_MINIO_PASSWORD=dddddddd\n' \
+            "$(head -c 48 /dev/urandom | base64 | tr -dc A-Za-z0-9)" > ci.env
+          docker compose --env-file ci.env --profile gpu --profile monitoring config --quiet
+      - run: docker build -f deploy/Dockerfile -t lidar-autolabeler/app:ci .
+      - run: docker build -t lidar-autolabeler/minio:ci deploy/minio
+      - name: the app image imports and has consistent requirements
+        run: |
+          docker run --rm lidar-autolabeler/app:ci python -c "import api.app, infra.celery_app, infra.tasks, infra.s3, infra.observability, pipeline.detect_track"
+          docker run --rm lidar-autolabeler/app:ci pip check

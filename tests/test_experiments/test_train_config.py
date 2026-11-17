@@ -1,3 +1,6 @@
+import pytest
+
+from detection.paths import DEFAULT_CFG
 from experiments.run_train_detector import derive_config, set_path
 
 
@@ -8,6 +11,7 @@ def test_set_path_handles_dicts_and_list_indices():
     assert cfg == {"A": {"L": [{"x": 1}, {"x": 5}], "new": {"k": 1}}}
 
 
+@pytest.mark.skipif(not DEFAULT_CFG.is_file(), reason="needs the OpenPCDet configs (OpenPCDet/ is installed separately)")
 def test_clean_config_changes_only_the_listed_keys():
     overrides = {
         "DATA_CONFIG.DATA_SPLIT": {"train": "train_clean", "test": "val"},

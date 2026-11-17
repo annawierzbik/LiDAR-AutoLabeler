@@ -1,0 +1,7 @@
+# What the CI jobs install on top of deploy/requirements-app.txt and requirements-dev.txt
+# (.github/workflows/ci.yml): the packages the tests import that the app image does not have.
+# No torch / OpenPCDet / weights: tests that need them are marked gpu or skip without them.
+httpx==0.28.1            # fastapi.testclient
+numba==0.68.0            # tests/test_experiments (KITTI evaluation)
+llvmlite==0.50.0
+PyYAML==6.0.3            # experiments configs
