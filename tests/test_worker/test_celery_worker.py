@@ -216,3 +216,33 @@ def test_the_scheduler_deletes_expired_exports(env, tmp_path):
             beat.wait(15)
     assert not exports.exists(old), (tmp_path / "beat.log").read_text(errors="replace")[-2000:]
     assert exports.list() == [new]
+
+
+def test_a_worker_logs_json_with_the_ids_and_serves_metrics(env, tmp_path):
+    """A real worker (LAL_LOG_FORMAT=json, LAL_METRICS_PORT) runs a gpu-queue job submitted under a
+    request id: its log lines carry job_id and request_id, and its /metrics count the gpu job."""
+    import json
+    import socket
+    import urllib.request
+
+    from infra.observability import request_id_var
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    env.worker_env.update({"LAL_METRICS_PORT": str(port), "LAL_LOG_FORMAT": "json"})
+    env.start_worker("w1")
+    token = request_id_var.set("req-from-api")
+    try:
+        job = env.queue.submit("detect_track", payload(env.folder, stop=5), "drive")
+    finally:
+        request_id_var.reset(token)
+    assert wait_for(env.queue, job, lambda s: s.state == "done", logs=env.logs).state == "done"
+    metrics = urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=10).read().decode()
+    assert 'lal_gpu_jobs_total{kind="detect_track",state="done"} 1.0' in metrics
+    assert 'lal_job_duration_seconds_count{kind="detect_track",queue="gpu",state="done"} 1.0' in metrics
+    assert "lal_gpu_jobs_running 0.0" in metrics
+    lines = [json.loads(x) for x in (tmp_path / "w1.log").read_text(errors="replace").splitlines() if x.startswith("{")]
+    mine = [x for x in lines if x.get("job_id") == job]
+    assert {x["msg"] for x in mine} >= {"job started", "job finished"}
+    assert all(x["request_id"] == "req-from-api" for x in mine)

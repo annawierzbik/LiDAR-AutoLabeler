@@ -15,3 +15,4 @@ kombu==5.7.0
 redis==6.2.0
 packaging==26.3          # imported by kombu's redis transport (installed by other packages on Windows)
 boto3==1.44.3
+prometheus-client==0.26.0

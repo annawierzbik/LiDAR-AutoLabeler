@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     work = Path(tempfile.mkdtemp(prefix="lal-smoke-"))
     env_file = write_env(work, args.https_port, args.http_port, args.gpu)
     make(work / "certs", days=2)
-    files = ["-f", str(ROOT / "docker-compose.yml")]
+    files = ["-f", str(ROOT / "docker-compose.yml"), "--profile", "monitoring"]
     if args.gpu:
         files = [*files, "--profile", "gpu"]
     else:
@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         log("building and starting the stack (the first build takes a while)")
         subprocess.run([*compose, "up", "-d", "--build"], check=True)
-        wait_healthy(compose, ["api", "nginx", "worker-cpu", "scheduler",
+        wait_healthy(compose, ["api", "nginx", "worker-cpu", "scheduler", "prometheus",
                                "worker-gpu" if args.gpu else "worker-fake-gpu"], args.timeout)
         log("stack healthy; creating the user admin")
         admin_password = secrets.token_urlsafe(18)

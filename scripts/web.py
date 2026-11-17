@@ -33,13 +33,15 @@ def main() -> None:
     import uvicorn
 
     from api.app import create_app
+    from infra.observability import configure_logging
 
+    configure_logging()                      # LAL_LOG_FORMAT (json, or text for reading in a console)
     app = create_app()                       # fails here with a clear message when a setting is missing
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}"
     print(f"Open {url}   (Ctrl+C to stop)")
     if not args.no_browser:
         webbrowser.open(url)
-    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning", log_config=None, access_log=False)
 
 
 if __name__ == "__main__":

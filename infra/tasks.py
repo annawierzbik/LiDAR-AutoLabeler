@@ -279,7 +279,17 @@ TASKS: dict[str, tuple[str, Callable[[dict, TaskContext], dict]]] = {
 }
 
 
+def with_request_id(payload: dict) -> dict:
+    """The payload plus the id of the request (or of the job's own request) being served, so the
+    worker logs the job with it (docs/adr/0023)."""
+    from infra.observability import request_id_var
+
+    rid = request_id_var.get()
+    return {**payload, "request_id": rid} if rid and "request_id" not in payload else payload
+
+
 def dedupe_key(kind: str, payload: dict) -> str:
-    """Jobs with the same kind and payload are the same job: a duplicate submit returns the first."""
-    body = {k: v for k, v in payload.items() if k != "job_id"}
+    """Jobs with the same kind and payload are the same job: a duplicate submit returns the first.
+    The job id and the request id (which request submitted it, for the logs) are not part of it."""
+    body = {k: v for k, v in payload.items() if k not in ("job_id", "request_id")}
     return hashlib.sha1(json.dumps([kind, body], sort_keys=True, default=str).encode()).hexdigest()[:24]

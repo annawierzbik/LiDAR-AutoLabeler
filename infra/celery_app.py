@@ -27,8 +27,16 @@ import threading
 import time
 
 from celery import Celery
-from celery.signals import worker_ready
+from celery.signals import setup_logging, worker_ready
 
+from infra.observability import (
+    GPU_JOBS_RUNNING,
+    configure_logging,
+    job_id_var,
+    observe_job,
+    request_id_var,
+    start_metrics_server,
+)
 from infra.settings import get_settings
 
 log = logging.getLogger(__name__)
@@ -125,25 +133,40 @@ def run_job(job_id: str, worker: str | None = None, store=None, send=None) -> st
     if payload is None:
         return "skipped"
     kind = store.status(job_id).kind
+    queue = TASKS[kind][0] if kind in TASKS else "?"
+    tokens = (job_id_var.set(job_id), request_id_var.set(payload.get("request_id")))
+    started = time.perf_counter()
+    if queue == "gpu":
+        GPU_JOBS_RUNNING.inc()
+    log.info("job started", extra={"kind": kind, "queue": queue})
     ctx = _WorkerContext(store, job_id, send)
+    state = "failed"
     try:
         result = TASKS[kind][1](payload, ctx)
         ctx.close()
         store.finish(job_id, result)
-        return "done"
+        state = "done"
     except JobCancelled as exc:
         ctx.close()
         store.cancelled(job_id, str(exc) or "cancelled")
-        return "cancelled"
+        state = "cancelled"
     except (DetectorMismatch, TaskFailed) as exc:
         ctx.close()
         store.fail(job_id, str(exc))
-        return "failed"
     except Exception as exc:
         ctx.close()
         log.exception("job %s failed", job_id)
         store.fail(job_id, f"{type(exc).__name__}: {exc}")
-        return "failed"
+    finally:
+        seconds = time.perf_counter() - started
+        if queue == "gpu":
+            GPU_JOBS_RUNNING.dec()
+        observe_job(kind, queue, state, seconds)
+        log.info("job finished", extra={"kind": kind, "queue": queue, "state": state,
+                                        "duration_ms": round(seconds * 1000, 1)})
+        job_id_var.reset(tokens[0])
+        request_id_var.reset(tokens[1])
+    return state
 
 
 @app.task(name="lal.run_job", bind=True)
@@ -160,6 +183,21 @@ def prune_exports_task() -> int:
     if gone:
         log.info("deleted %d expired export(s)", len(gone))
     return len(gone)
+
+
+@setup_logging.connect
+def _logging(**_) -> None:
+    """Workers and the scheduler log JSON lines like the API (LAL_LOG_FORMAT, docs/adr/0023)."""
+    configure_logging()
+
+
+@worker_ready.connect
+def _metrics_on_start(sender=None, **_) -> None:
+    try:
+        if start_metrics_server(settings.metrics_port):
+            log.info("metrics on port %s", settings.metrics_port)
+    except Exception:
+        log.exception("starting the metrics server failed")
 
 
 @worker_ready.connect

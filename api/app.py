@@ -80,6 +80,7 @@ def create_app(svc: Services | None = None) -> FastAPI:
                               "{\"items\", \"total\", \"limit\", \"offset\"}.")
     app.state.services = svc or make_services()
     errors.install(app)
+    _observe(app)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     for r in (routes_auth.router, routes_sequences.router, routes_tabs.router, routes_jobs.router,
               routes_jobs.health):
@@ -119,6 +120,60 @@ def page_csp(path) -> str:
             "frame-ancestors 'none'")
 
 
+def _observe(app: FastAPI) -> None:
+    """Request id, one log line per request, the latency histogram, and GET /metrics
+    (docs/adr/0023)."""
+    import logging
+    import time
+
+    from fastapi import Request
+    from fastapi.responses import Response
+    from prometheus_client import (
+        CONTENT_TYPE_LATEST,
+        REGISTRY,
+        CollectorRegistry,
+        generate_latest,
+    )
+
+    from infra.observability import (
+        REQUEST_SECONDS,
+        QueueCollector,
+        request_id_from,
+        request_id_var,
+    )
+
+    log = logging.getLogger("api.request")
+    queue_registry = CollectorRegistry(auto_describe=False)
+    queue_registry.register(QueueCollector(app.state.services.engine))
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):
+        rid = request_id_from(request.headers.get("x-request-id"))
+        token = request_id_var.set(rid)
+        started = time.perf_counter()
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            response.headers["X-Request-ID"] = rid
+            return response
+        finally:
+            seconds = time.perf_counter() - started
+            route = getattr(request.scope.get("route"), "path", None) or "unmatched"
+            REQUEST_SECONDS.labels(request.method, route, str(status)).observe(seconds)
+            log.info("request", extra={"method": request.method, "route": route, "status": status,
+                                       "duration_ms": round(seconds * 1000, 1)})
+            request_id_var.reset(token)
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics():
+        """Prometheus text format; scraped on the internal network (nginx does not forward it)."""
+        return Response(generate_latest(REGISTRY) + generate_latest(queue_registry), media_type=CONTENT_TYPE_LATEST)
+
+
 def app_factory() -> FastAPI:
-    """For `uvicorn --factory api.app:app_factory`."""
+    """For `uvicorn --factory api.app:app_factory`: also configures the JSON logs."""
+    from infra.observability import configure_logging
+
+    configure_logging()
     return create_app()

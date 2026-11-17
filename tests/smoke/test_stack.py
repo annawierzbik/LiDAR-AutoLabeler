@@ -200,6 +200,51 @@ def test_worker_cpu_scales_to_3_and_exports_still_run(url, compose):
     print(f"worker-cpu replicas: {rows}; workers that answered ping: {cpu}")
 
 
+# ------------------------------------------------------------------ logs, metrics
+def test_one_request_id_in_nginx_api_and_worker_logs_and_metrics_stay_inside(url, compose):
+    """nginx makes the request id, the API answers and logs it and stores it in the job, the
+    worker logs the job with it (docs/adr/0023); /metrics is not reachable through the gateway but
+    is inside, and Prometheus scrapes every API replica and worker."""
+    import json
+
+    anna = api_login(url, "anna", PASSWORD)
+    with client(url) as c:
+        assert c.get("/metrics").status_code == 404
+    r = anna.post("/api/v1/tabs", json={"sequence_id": STATE["anna_sequence"], "mode": "manual"})
+    rid = r.headers["x-request-id"]
+    until(lambda: anna.get(f"/api/v1/tabs/{r.json()['sid']}").json()["status"] == "ready", timeout=60, what="open")
+
+    def lines(service):
+        out = compose("logs", "--no-log-prefix", service).stdout.splitlines()
+        return [json.loads(x) for x in out if x.startswith("{")]
+
+    def seen():
+        nginx = [x for x in lines("nginx") if x.get("request_id") == rid]
+        api = [x for x in lines("api") if x.get("request_id") == rid and x["msg"] == "request"]
+        worker = [x for x in lines("worker-cpu") if x.get("request_id") == rid and x["msg"] == "job finished"]
+        assert nginx and api and worker, (len(nginx), len(api), len(worker))
+        return nginx[0], api[0], worker[0]
+
+    nginx, api_line, worker = wait_until(seen, timeout=30, step=1)
+    assert nginx["uri"] == "/api/v1/tabs" and api_line["route"] == "/api/v1/tabs" and api_line["status"] == 201
+    assert worker["job_id"] == r.json()["job_id"] and worker["kind"] == "open_session"
+
+    inside = compose("exec", "-T", "api", "python", "-c",
+                     "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())").stdout
+    assert 'lal_http_request_duration_seconds_count{method="POST",route="/api/v1/tabs",status="201"}' in inside
+    assert "lal_queue_length{" in inside
+
+    def targets():
+        raw = compose("exec", "-T", "prometheus", "wget", "-qO-", "http://127.0.0.1:9090/api/v1/targets").stdout
+        active = json.loads(raw)["data"]["activeTargets"]
+        jobs = [(t["labels"]["job"], t["health"]) for t in active]
+        assert sum(1 for j, h in jobs if j == "api" and h == "up") >= 1, jobs
+        assert sum(1 for j, h in jobs if j == "workers" and h == "up") == 3 and all(h == "up" for _, h in jobs), jobs
+        return jobs
+
+    print(f"prometheus targets: {wait_until(targets, timeout=90, step=5)}")
+
+
 # ----------------------------------------------------------------- rate limit (last)
 def test_login_attempts_are_rate_limited_by_the_gateway(url):
     codes = []

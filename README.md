@@ -242,6 +242,22 @@ docker compose up -d                       # restart usług na nowych obrazach
 Przed aktualizacją zrób kopię zapasową. Migracje idą tylko do przodu; powrót do starszej wersji
 to odtworzenie kopii.
 
+### Logi i metryki
+
+Każdy proces loguje na stdout jeden obiekt JSON na linię (`LAL_LOG_FORMAT=json`, albo `text` do
+czytania w konsoli) z `request_id` i `job_id`. Ten sam identyfikator żądania pojawia się w logach
+nginx, API i workera, który wykonał zadanie z tego żądania:
+
+```bash
+docker compose logs api worker-cpu nginx | grep <request_id>     # z nagłówka X-Request-ID odpowiedzi
+docker compose --profile monitoring up -d                         # Prometheus (bez publicznego portu)
+docker compose exec prometheus wget -qO- localhost:9090/api/v1/targets
+```
+
+Metryki: opóźnienie żądań API, długość kolejek (z tabeli zadań), czas trwania zadań i liczba
+zadań GPU (`docs/adr/0023-structured-logs-and-metrics.md`). `/metrics` nie jest dostępne przez
+nginx.
+
 ### Test dymny całego stosu
 
 ```bash

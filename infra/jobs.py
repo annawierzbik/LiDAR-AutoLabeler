@@ -83,10 +83,11 @@ class ThreadTaskQueue:
 
     def submit(self, kind: str, payload: dict, title: str = "",
                reuse_done: Callable[[dict | None], bool] | None = None) -> str:
-        from infra.tasks import dedupe_key
+        from infra.tasks import dedupe_key, with_request_id
 
         if kind not in self.tasks:
             raise KeyError(f"unknown task {kind!r}")
+        payload = with_request_id(payload)
         dkey = dedupe_key(kind, payload)
         with self._mutex:
             old = self._dedupe.get(dkey)

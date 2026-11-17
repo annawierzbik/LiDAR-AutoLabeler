@@ -59,6 +59,10 @@ class Settings(BaseSettings):
     detector_fingerprint_ttl_seconds: float = 90.0   # a GPU worker refreshes it every third of this
     export_prune_minutes: float = 15.0        # the scheduler (celery beat) deletes expired exports this often
     page_max: int = 200                       # largest page of a list endpoint
+    # logs and metrics (docs/adr/0023)
+    log_format: Literal["json", "text"] = "json"
+    log_level: str = "INFO"
+    metrics_port: int | None = None           # a worker serves /metrics on this port (the API on /metrics)
     assisted_mode: bool = True                # false without a GPU worker (cpu-only): assisted openings are refused
 
     @field_validator("results_dir")

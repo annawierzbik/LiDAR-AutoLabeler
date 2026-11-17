@@ -32,6 +32,8 @@ x-app-env: &app-env
   LAL_ASSISTED_MODE: ${LAL_ASSISTED_MODE:-false}      # true only together with --profile gpu
   LAL_ACCESS_TOKEN_MINUTES: ${LAL_ACCESS_TOKEN_MINUTES:-15}
   LAL_REFRESH_TOKEN_DAYS: ${LAL_REFRESH_TOKEN_DAYS:-7}
+  LAL_LOG_FORMAT: ${LAL_LOG_FORMAT:-json}
+  LAL_METRICS_PORT: "9100"                       # workers serve /metrics here; the API on :8000/metrics
 
 x-app: &app
   image: lidar-autolabeler/app:${LAL_IMAGE_TAG:-local}
@@ -151,6 +153,23 @@ services:
               capabilities: [gpu]
     healthcheck: *worker-health
 
+  # metrics of every API replica and worker (docker compose --profile monitoring up -d); no
+  # published port: docker compose exec prometheus wget -qO- localhost:9090/api/v1/targets
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["monitoring"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus",
+              "--storage.tsdb.retention.time=${LAL_METRICS_RETENTION:-15d}"]
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
   nginx:
     image: nginx:1.27.3-alpine
     ports:
@@ -179,3 +198,4 @@ services:
 volumes:
   pgdata:
   miniodata:
+  promdata:

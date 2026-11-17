@@ -345,3 +345,47 @@ def test_a_cached_result_is_built_on_the_cpu_queue_once_the_gpu_worker_published
     assert first["job_id"] != b["job_id"]
     view = api.login("bob", "tab-bbbbbbbb").get(f"/api/v1/jobs/{b['job_id']}").json()
     assert view["kind"] == "open_session" and "next_job" not in view["result"]
+
+
+def test_request_ids_logs_and_metrics(api, anna):
+    """X-Request-ID is answered (kept when sane), stored in the jobs the request submits, and the
+    worker logs the job as JSON with both ids; /metrics has latency, queue length and job duration."""
+    import io
+    import json
+    import logging
+
+    from infra.observability import JsonFormatter
+
+    seq = upload(anna)
+    r = anna.post("/api/v1/tabs", {"sequence_id": seq["id"], "mode": "manual"}, headers={"X-Request-ID": "trace-42"})
+    assert r.headers["x-request-id"] == "trace-42"
+    assert len(anna.get("/api/v1/sequences", headers={"X-Request-ID": "bad id!"}).headers["x-request-id"]) == 32
+    job = r.json()["job_id"]
+    from sqlalchemy import select
+
+    from infra.db import JobRow
+
+    with api.svc.engine.connect() as c:
+        assert c.execute(select(JobRow.payload).where(JobRow.id == job)).scalar()["request_id"] == "trace-42"
+    metrics = anna.get("/metrics").text
+    assert 'lal_queue_length{queue="cpu",state="queued"} 1.0' in metrics
+    assert 'lal_http_request_duration_seconds_count{method="POST",route="/api/v1/tabs",status="201"}' in metrics
+
+    out = io.StringIO()
+    handler = logging.StreamHandler(out)
+    handler.setFormatter(JsonFormatter())
+    worker_log = logging.getLogger("infra.celery_app")
+    level = worker_log.level
+    worker_log.addHandler(handler)
+    worker_log.setLevel("INFO")
+    try:
+        assert api.drain() == ["done"]
+    finally:
+        worker_log.removeHandler(handler)
+        worker_log.setLevel(level)
+    lines = [json.loads(x) for x in out.getvalue().splitlines()]
+    finished = next(x for x in lines if x["msg"] == "job finished")
+    assert finished["job_id"] == job and finished["request_id"] == "trace-42" and finished["state"] == "done"
+    metrics = anna.get("/metrics").text
+    assert 'lal_queue_length{queue="cpu",state="queued"} 0.0' in metrics
+    assert 'lal_job_duration_seconds_count{kind="open_session",queue="cpu",state="done"}' in metrics

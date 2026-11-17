@@ -18,4 +18,4 @@ COPY --chown=lal:lal . /app
 USER lal
 EXPOSE 8000
 CMD ["uvicorn", "--factory", "api.app:app_factory", "--host", "0.0.0.0", "--port", "8000", \
-     "--proxy-headers", "--forwarded-allow-ips", "*"]
+     "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]

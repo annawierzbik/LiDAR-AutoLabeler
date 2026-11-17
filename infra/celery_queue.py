@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 from infra.jobs import JobStatus
 from infra.pg_jobs import PgJobStore
-from infra.tasks import TASKS, dedupe_key
+from infra.tasks import TASKS, dedupe_key, with_request_id
 
 
 class CeleryTaskQueue:
@@ -19,6 +19,7 @@ class CeleryTaskQueue:
         if kind not in TASKS:
             raise KeyError(f"unknown task {kind!r}")
         queue = TASKS[kind][0]
+        payload = with_request_id(payload)
         job_id, created = self.store.create(kind, queue, payload, title, dedupe_key(kind, payload), reuse_done)
         if created:
             self.send(job_id, queue)
