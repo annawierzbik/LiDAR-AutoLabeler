@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: lal
+    folder: LiDAR AutoLabeler
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

@@ -1,4 +1,5 @@
-"""A self-signed TLS certificate for https://localhost (local deployment and the smoke test only).
+"""A self-signed TLS certificate for https://localhost and the ops hosts db., s3., metrics. and
+swagger.localhost (local deployment and the smoke test only).
 
     python scripts/make_dev_cert.py                   # writes deploy/nginx/certs/tls.crt and tls.key
     python scripts/make_dev_cert.py --out D:/certs --days 7
@@ -18,6 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# the app and the ops hosts of the gateway (deploy/nginx/templates, docs/adr/0027)
+HOSTS = ("localhost", "db.localhost", "s3.localhost", "metrics.localhost", "swagger.localhost")
+
+
 def make(out: Path, days: int = 30, host: str = "localhost") -> tuple[Path, Path]:
     openssl = shutil.which("openssl")
     if openssl is None:
@@ -26,7 +31,7 @@ def make(out: Path, days: int = 30, host: str = "localhost") -> tuple[Path, Path
     crt, key = out / "tls.crt", out / "tls.key"
     subprocess.run([openssl, "req", "-x509", "-newkey", "rsa:2048", "-sha256", "-nodes", "-days", str(days),
                     "-keyout", str(key), "-out", str(crt), "-subj", f"/CN={host}",
-                    "-addext", f"subjectAltName=DNS:{host},IP:127.0.0.1"],
+                    "-addext", "subjectAltName=" + ",".join([f"DNS:{h}" for h in dict.fromkeys((host, *HOSTS))] + ["IP:127.0.0.1"])],
                    check=True, capture_output=True, text=True)
     return crt, key
 

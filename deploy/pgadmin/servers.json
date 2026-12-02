@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "lal",
+      "Group": "LiDAR AutoLabeler",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "lal",
+      "Username": "lal",
+      "SSLMode": "prefer",
+      "Comment": "The application database. No password is saved: pgAdmin asks for LAL_DB_PASSWORD."
+    }
+  }
+}

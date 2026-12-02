@@ -1,0 +1,150 @@
+# Ops hosts on the same HTTPS port as the app, chosen by host name (docs/adr/0027):
+#   db.localhost       pgAdmin           (docker-compose.ops.yml, profile ops)
+#   s3.localhost       MinIO console     (inside the minio service, port 9001)
+#   metrics.localhost  Grafana           (docker-compose.ops.yml, profile ops)
+#   swagger.localhost  the API with its docs (/api/v1/docs, /api/v1/openapi.json)
+# /etc/nginx/ops/gate.conf (deploy/nginx/ops-gate.sh) is "return 404" without the ops layer, and
+# otherwise an address allowlist plus basic auth. Every tool keeps its own login behind it. The
+# gateway's Authorization header is not passed on (it is the gateway's, not the tool's).
+
+map $http_upgrade $lal_connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name db.localhost;
+    server_tokens off;
+    ssl_certificate     /etc/nginx/certs/tls.crt;
+    ssl_certificate_key /etc/nginx/certs/tls.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    include /etc/nginx/ops/gate.conf;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $upstream http://pgadmin:80;
+
+    client_max_body_size 50m;                 # pgAdmin imports
+    proxy_read_timeout 300s;                  # long queries
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Authorization "";
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $lal_connection_upgrade;
+    add_header Strict-Transport-Security "max-age=${LAL_HSTS_MAX_AGE}" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    error_page 502 503 504 = @unavailable;
+
+    location / { proxy_pass $upstream; }
+    location @unavailable {
+        default_type application/json;
+        return 503 '{"error": {"code": "unavailable", "message": "pgAdmin is not running (docker compose ... --profile ops)", "details": null}}';
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name s3.localhost;
+    server_tokens off;
+    ssl_certificate     /etc/nginx/certs/tls.crt;
+    ssl_certificate_key /etc/nginx/certs/tls.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    include /etc/nginx/ops/gate.conf;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $upstream http://minio:9001;
+
+    client_max_body_size 1g;                  # uploads through the console's object browser
+    proxy_read_timeout 300s;
+    proxy_request_buffering off;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Authorization "";
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $lal_connection_upgrade;
+    add_header Strict-Transport-Security "max-age=${LAL_HSTS_MAX_AGE}" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    error_page 502 503 504 = @unavailable;
+
+    location / { proxy_pass $upstream; }
+    location @unavailable {
+        default_type application/json;
+        return 503 '{"error": {"code": "unavailable", "message": "the MinIO console is not reachable", "details": null}}';
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name metrics.localhost;
+    server_tokens off;
+    ssl_certificate     /etc/nginx/certs/tls.crt;
+    ssl_certificate_key /etc/nginx/certs/tls.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    include /etc/nginx/ops/gate.conf;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $upstream http://grafana:3000;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header Authorization "";
+    proxy_set_header Upgrade $http_upgrade;               # Grafana Live
+    proxy_set_header Connection $lal_connection_upgrade;
+    add_header Strict-Transport-Security "max-age=${LAL_HSTS_MAX_AGE}" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    error_page 502 503 504 = @unavailable;
+
+    location / { proxy_pass $upstream; }
+    location @unavailable {
+        default_type application/json;
+        return 503 '{"error": {"code": "unavailable", "message": "Grafana is not running (docker compose ... --profile ops)", "details": null}}';
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name swagger.localhost;
+    server_tokens off;
+    ssl_certificate     /etc/nginx/certs/tls.crt;
+    ssl_certificate_key /etc/nginx/certs/tls.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    include /etc/nginx/ops/gate.conf;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $upstream http://api:8000;
+
+    # the API itself, so "Try it out" works on this host; its own login, roles and ownership apply
+    client_max_body_size ${LAL_UPLOAD_MAX_BYTES};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Request-ID $request_id;
+    proxy_set_header Authorization "";
+    add_header Strict-Transport-Security "max-age=${LAL_HSTS_MAX_AGE}" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    error_page 502 503 504 = @unavailable;
+
+    location = /metrics { return 404; }
+    location / { proxy_pass $upstream; }
+    location @unavailable {
+        default_type application/json;
+        return 503 '{"error": {"code": "unavailable", "message": "the API is not reachable", "details": null}}';
+    }
+}

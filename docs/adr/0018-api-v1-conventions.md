@@ -16,7 +16,8 @@ Status: accepted (phase 4)
 - **Pagination.** List endpoints (`/sequences`, `/jobs`, `/sessions`, `/users`) take `limit`
   (1..`LAL_PAGE_MAX`, default 50) and `offset` and answer `{"items", "total", "limit", "offset"}`,
   newest first (users: by id).
-- **OpenAPI** at `/api/v1/openapi.json`, UI at `/api/v1/docs`; endpoints carry descriptions, the
+- **OpenAPI** at `/api/v1/openapi.json`, UI at `/api/v1/docs` (behind the gateway only on the ops
+  host swagger.localhost, ADR 0027); endpoints carry descriptions, the
   error responses and the `ErrorResponse` schema.
 - **Health.** `GET /healthz` answers 200 while the process runs (no dependency checked);
   `GET /readyz` checks the database (`SELECT 1`), Redis (`PING`) and the three blob areas, and

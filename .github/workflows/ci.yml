@@ -92,6 +92,11 @@ jobs:
           printf 'LAL_DB_PASSWORD=a\nLAL_REDIS_PASSWORD=b\nLAL_JWT_SECRET=%s\nLAL_MINIO_USER=c\nLAL_MINIO_PASSWORD=dddddddd\n' \
             "$(head -c 48 /dev/urandom | base64 | tr -dc A-Za-z0-9)" > ci.env
           docker compose --env-file ci.env --profile gpu --profile monitoring config --quiet
+          if docker compose --env-file ci.env -f docker-compose.yml -f docker-compose.ops.yml --profile ops config > /dev/null 2>&1; then
+            echo "the ops layer started without its secrets"; exit 1
+          fi
+          printf 'LAL_OPS_PASSWORD=e\nLAL_PGADMIN_EMAIL=ops@example.com\nLAL_PGADMIN_PASSWORD=f\nLAL_GRAFANA_PASSWORD=g\n' >> ci.env
+          docker compose --env-file ci.env -f docker-compose.yml -f docker-compose.ops.yml --profile ops config --quiet
       - run: docker build -f deploy/Dockerfile -t lidar-autolabeler/app:ci .
       - run: docker build -t lidar-autolabeler/minio:ci deploy/minio
       - name: the app image imports and has consistent requirements

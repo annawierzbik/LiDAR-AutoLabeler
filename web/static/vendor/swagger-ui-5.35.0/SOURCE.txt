@@ -1,0 +1,3 @@
+swagger-ui-dist 5.35.0 from https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.35.0.tgz
+(sha1 5c3b487ae5a2121b2c668d6f92b550707521876a, as published by the registry). Apache-2.0, see LICENSE and NOTICE.
+Only the files the API docs page loads are kept (docs/adr/0027).

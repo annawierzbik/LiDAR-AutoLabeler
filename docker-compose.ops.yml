@@ -1,0 +1,85 @@
+# The ops layer (docs/adr/0027): operator tools behind the gateway, off by default.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.ops.yml --profile ops up -d
+#   (or COMPOSE_FILE=docker-compose.yml:docker-compose.ops.yml and COMPOSE_PROFILES=ops in .env)
+#
+# https://db.localhost:<port>       pgAdmin (server "lal" pre-configured; its password is asked)
+# https://s3.localhost:<port>       MinIO console (runs inside the minio service)
+# https://metrics.localhost:<port>  Grafana (Prometheus data source, dashboard "LiDAR AutoLabeler")
+# https://swagger.localhost:<port>  API docs (Swagger UI) and the API
+# Each behind basic auth of the gateway (LAL_OPS_USER / LAL_OPS_PASSWORD) and an address allowlist
+# (LAL_OPS_ALLOW), and each with its own login. No ops tool publishes a port.
+#
+# The secrets are required here, not in docker-compose.yml: compose checks required variables (the ":?"
+# form) in every file it reads, whatever the profile, so the normal stack must not depend on them.
+services:
+  nginx:
+    environment:
+      LAL_OPS_USER: ${LAL_OPS_USER:-ops}
+      LAL_OPS_PASSWORD: ${LAL_OPS_PASSWORD:?set LAL_OPS_PASSWORD in .env (gateway password of the ops hosts)}
+      LAL_OPS_ALLOW: ${LAL_OPS_ALLOW:-}
+
+  prometheus:
+    profiles: ["monitoring", "ops"]
+
+  minio:
+    environment:
+      MINIO_BROWSER_REDIRECT_URL: https://s3.localhost:${LAL_HTTPS_PORT:-443}
+
+  pgadmin:
+    image: dpage/pgadmin4:9.10
+    profiles: ["ops"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${LAL_PGADMIN_EMAIL:?set LAL_PGADMIN_EMAIL in .env (pgAdmin login, an e-mail address)}
+      PGADMIN_DEFAULT_PASSWORD: ${LAL_PGADMIN_PASSWORD:?set LAL_PGADMIN_PASSWORD in .env}
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+      PGADMIN_DISABLE_POSTFIX: "true"
+      PGADMIN_CONFIG_PROXY_X_PROTO_COUNT: "1"
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: "1"
+      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: "False"
+    volumes:
+      - ./deploy/pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmindata:/var/lib/pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/misc/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  grafana:
+    image: grafana/grafana:12.2.1
+    profiles: ["ops"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${LAL_GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${LAL_GRAFANA_PASSWORD:?set LAL_GRAFANA_PASSWORD in .env}
+      GF_SERVER_ROOT_URL: https://metrics.localhost:${LAL_HTTPS_PORT:-443}/
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    restart: unless-stopped
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  pgadmindata:
+  grafanadata:

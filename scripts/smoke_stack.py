@@ -2,6 +2,7 @@
 
     python scripts/smoke_stack.py                 # fake detector (tests/smoke/docker-compose.smoke.yml)
     python scripts/smoke_stack.py --keep          # leave the stack running afterwards
+    python scripts/smoke_stack.py --ops           # also the ops layer (pgAdmin, Grafana, ops hosts)
     python scripts/smoke_stack.py --gpu           # the real GPU worker (--profile gpu) instead of the
                                                   # fake one, on 6 frames of KITTI tracking 0000
                                                   # (data/raw): only when no experiment uses the GPU
@@ -85,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--env", action="append", default=[], metavar="KEY=VALUE",
                    help="override a setting of the generated .env (e.g. LAL_LOGIN_RATE=600r/m)")
     p.add_argument("--gpu", action="store_true", help="real GPU worker instead of the fake detector")
+    p.add_argument("--ops", action="store_true",
+                   help="also the ops layer (docker-compose.ops.yml: pgAdmin, Grafana, ops hosts of the gateway)")
     p.add_argument("--https-port", type=int, default=8443)
     p.add_argument("--http-port", type=int, default=8080)
     p.add_argument("--project", default="lal-smoke")
@@ -95,6 +98,10 @@ def main(argv: list[str] | None = None) -> int:
 
     work = Path(tempfile.mkdtemp(prefix="lal-smoke-"))
     extra = dict(kv.split("=", 1) for kv in args.env)
+    if args.ops:                                       # random secrets of the ops layer, like the others
+        extra = {"LAL_OPS_USER": "ops", "LAL_OPS_PASSWORD": secrets.token_urlsafe(18),
+                 "LAL_PGADMIN_EMAIL": "ops@example.com", "LAL_PGADMIN_PASSWORD": secrets.token_urlsafe(18),
+                 "LAL_GRAFANA_USER": "admin", "LAL_GRAFANA_PASSWORD": secrets.token_urlsafe(18), **extra}
     env_file = write_env(work, args.https_port, args.http_port, args.gpu, extra)
     args.keep = args.keep or args.up_only
     make(work / "certs", days=2)
@@ -103,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         files = [*files, "--profile", "gpu"]
     else:
         files = [*files, "-f", str(ROOT / "tests" / "smoke" / "docker-compose.smoke.yml")]
+    if args.ops:
+        files = [*files, "-f", str(ROOT / "docker-compose.ops.yml"), "--profile", "ops"]
     compose = ["docker", "compose", "-p", args.project, "--project-directory", str(ROOT), "--env-file", str(env_file),
                *files]
     code = 1
@@ -110,7 +119,8 @@ def main(argv: list[str] | None = None) -> int:
         log("building and starting the stack (the first build takes a while)")
         subprocess.run([*compose, "up", "-d", "--build"], check=True)
         wait_healthy(compose, ["api", "nginx", "worker-cpu", "scheduler", "prometheus",
-                               "worker-gpu" if args.gpu else "worker-fake-gpu"], args.timeout)
+                               "worker-gpu" if args.gpu else "worker-fake-gpu",
+                               *(["pgadmin", "grafana"] if args.ops else [])], args.timeout)
         log("stack healthy; creating the user admin")
         admin_password = secrets.token_urlsafe(18)
         subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "scripts.create_user", "admin", "--role", "admin",
@@ -121,10 +131,24 @@ def main(argv: list[str] | None = None) -> int:
                     "LAL_SMOKE_ADMIN_PASSWORD": admin_password,
                     "LAL_SMOKE_UPLOAD_MAX_BYTES": str(UPLOAD_MAX_BYTES_GPU if args.gpu else UPLOAD_MAX_BYTES),
                     "LAL_SMOKE_COMPOSE": json.dumps(compose)}
+        values = dict(line.split("=", 1) for line in env_file.read_text(encoding="utf-8").splitlines() if "=" in line)
+        if args.ops:
+            test_env.update({"LAL_SMOKE_OPS": "1", "LAL_SMOKE_OPS_USER": values["LAL_OPS_USER"],
+                             "LAL_SMOKE_OPS_PASSWORD": values["LAL_OPS_PASSWORD"],
+                             "LAL_SMOKE_GRAFANA_USER": values["LAL_GRAFANA_USER"],
+                             "LAL_SMOKE_GRAFANA_PASSWORD": values["LAL_GRAFANA_PASSWORD"],
+                             "LAL_SMOKE_MINIO_USER": values["LAL_MINIO_USER"],
+                             "LAL_SMOKE_MINIO_PASSWORD": values["LAL_MINIO_PASSWORD"]})
         if args.gpu:                                             # the real model needs real point clouds
             test_env["LAL_SMOKE_FRAMES_DIR"] = str(ROOT / "data" / "raw" / "training" / "velodyne" / "0000")
         if args.up_only:
             log(f"up at https://localhost:{args.https_port}; user admin, password {admin_password}")
+            if args.ops:
+                log(f"ops hosts db. s3. metrics. swagger.localhost:{args.https_port}: gateway user "
+                    f"{values['LAL_OPS_USER']} / {values['LAL_OPS_PASSWORD']}; pgAdmin {values['LAL_PGADMIN_EMAIL']} / "
+                    f"{values['LAL_PGADMIN_PASSWORD']}; Grafana {values['LAL_GRAFANA_USER']} / "
+                    f"{values['LAL_GRAFANA_PASSWORD']}; MinIO console {values['LAL_MINIO_USER']} / "
+                    f"{values['LAL_MINIO_PASSWORD']}; the secrets are in {env_file}")
             return 0
         log("running tests/smoke through nginx")
         code = subprocess.run([sys.executable, "-m", "pytest", "-m", "smoke", "tests/smoke", "-v", "-s",

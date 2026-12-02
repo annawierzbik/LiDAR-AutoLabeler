@@ -5,3 +5,5 @@ deploy/** text eol=lf
 docker-compose*.yml text eol=lf
 .env.example text eol=lf
 *.patch -text
+# vendored third-party files are stored byte for byte
+web/static/vendor/swagger-ui-*/** -text

@@ -131,7 +131,8 @@ Workery potrzebują tych samych zmiennych `LAL_*` co serwer.
   sesje, tylko admin z `force=true` (sesje też są usuwane). Usuwane są klatki i wpisy cache detekcji.
 - Każdy użytkownik widzi tylko swoje sekwencje, sesje i zadania; admin widzi wszystko
   (`docs/adr/0017-ownership-tabs-and-session-locks.md`).
-- Dokumentacja API: `/api/v1/docs`; stan: `/healthz` i `/readyz`
+- Dokumentacja API (Swagger UI): `/api/v1/docs` przy lokalnym `scripts.web`; we wdrożeniu tylko na
+  hoście ops `swagger.localhost` (sekcja „Operations tools”); stan: `/healthz` i `/readyz`
   (`docs/adr/0018-api-v1-conventions.md`). Serwer nie trzyma stanu między żądaniami, więc kilka
   procesów API może działać za load balancerem.
 
@@ -259,6 +260,38 @@ docker compose up -d                       # restart usług na nowych obrazach
 Przed aktualizacją zrób kopię zapasową. Migracje idą tylko do przodu; powrót do starszej wersji
 to odtworzenie kopii.
 
+### Operations tools
+
+Narzędzia operatora są domyślnie wyłączone i działają tylko z drugim plikiem compose:
+
+```bash
+# w .env: LAL_OPS_PASSWORD, LAL_PGADMIN_EMAIL, LAL_PGADMIN_PASSWORD, LAL_GRAFANA_PASSWORD (bez nich odmowa startu)
+python scripts/make_dev_cert.py           # certyfikat z nazwami db., s3., metrics., swagger.localhost
+docker compose -f docker-compose.yml -f docker-compose.ops.yml --profile ops up -d
+```
+
+| adres (ten sam port HTTPS co aplikacja) | narzędzie | własne logowanie |
+|---|---|---|
+| `https://db.localhost` | pgAdmin, serwer „lal” skonfigurowany | `LAL_PGADMIN_EMAIL` / `LAL_PGADMIN_PASSWORD`; hasło bazy (`LAL_DB_PASSWORD`) przy połączeniu |
+| `https://s3.localhost` | konsola MinIO | `LAL_MINIO_USER` / `LAL_MINIO_PASSWORD` |
+| `https://metrics.localhost` | Grafana z Prometheusem i dashboardem „LiDAR AutoLabeler” | `LAL_GRAFANA_USER` / `LAL_GRAFANA_PASSWORD` |
+| `https://swagger.localhost/api/v1/docs` | dokumentacja API (Swagger UI) | logowanie aplikacji |
+
+Przed każdym z tych adresów brama pyta o login i hasło HTTP (`LAL_OPS_USER` / `LAL_OPS_PASSWORD`) i
+wpuszcza tylko adresy z `LAL_OPS_ALLOW` (domyślnie 127.0.0.1 i host Dockera). Bez warstwy ops te
+adresy odpowiadają 404. Żadne narzędzie, ani PostgreSQL, Redis i API MinIO, nie publikuje portu.
+Przeglądarki kierują `*.localhost` na 127.0.0.1 same. Na porcie innym niż 443 dopisz go do adresu
+(np. `https://db.localhost:8443`).
+
+**Swagger UI:** najpierw `POST /api/v1/auth/login` → „Try it out” (nazwa i hasło użytkownika
+aplikacji). Ciasteczka logowania działają potem dla każdego wywołania ze strony, a strona sama dodaje
+nagłówek `X-CSRF-Token` (z ciasteczka `lal_csrf`) i `X-Client-Id`. Bez tego nagłówka API odrzuca
+zmiany (403). Ukrycie dokumentacji ogranicza ekspozycję, ale nie jest kontrolą dostępu: każdy
+endpoint sam sprawdza logowanie, rolę i właściciela.
+
+W prawdziwym wdrożeniu zamiast hasła bramy byłby VPN albo SSO przed narzędziami
+(`docs/adr/0027-ops-layer.md`).
+
 ### Logi i metryki
 
 Każdy proces loguje na stdout jeden obiekt JSON na linię (`LAL_LOG_FORMAT=json`, albo `text` do
@@ -289,6 +322,7 @@ Surowe wyniki trafiają do CSV; metoda i wyniki z 2026-11-17: `docs/adr/0025-loa
 
 ```bash
 python scripts/smoke_stack.py              # stawia stos z losowymi sekretami, testuje przez nginx, sprząta
+python scripts/smoke_stack.py --ops        # to samo z warstwą ops (pgAdmin, Grafana, hosty ops)
 ```
 
 Skrypt tworzy admina, uruchamia scenariusz w przeglądarce na `https://localhost:8443` (dwóch

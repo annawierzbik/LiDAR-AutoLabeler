@@ -72,12 +72,13 @@ def create_app(svc: Services | None = None) -> FastAPI:
     from api import routes_auth, routes_jobs, routes_sequences, routes_tabs
 
     app = FastAPI(title="LiDAR-AutoLabeler", version="1", openapi_url="/api/v1/openapi.json",
-                  docs_url="/api/v1/docs", redoc_url=None,
+                  docs_url=None, redoc_url=None,
                   description="Review and correct 3D boxes proposed for LiDAR sequences. Log in with "
                               "POST /api/v1/auth/login; the cookies it sets authenticate the other calls. "
-                              "POST requests need the header X-CSRF-Token (the value of the lal_csrf cookie). "
-                              "Errors: {\"error\": {\"code\", \"message\", \"details\"}}. Lists: "
-                              "{\"items\", \"total\", \"limit\", \"offset\"}.")
+                              "Every method but GET / HEAD needs the header X-CSRF-Token (the value of the "
+                              "lal_csrf cookie; the docs page adds it). Errors: {\"error\": {\"code\", "
+                              "\"message\", \"details\"}}. Lists: {\"items\", \"total\", \"limit\", \"offset\"}.")
+    app.openapi = lambda: _openapi_with_security(app)
     app.state.services = svc or make_services()
     errors.install(app)
     _observe(app)
@@ -86,7 +87,14 @@ def create_app(svc: Services | None = None) -> FastAPI:
               routes_jobs.health):
         app.include_router(r)
 
-    csp = {page: page_csp(STATIC / page) for page in ("home.html", "login.html", "annotate.html", "admin.html")}
+    csp = {page: page_csp(STATIC / page)
+           for page in ("home.html", "login.html", "annotate.html", "admin.html", "swagger.html")}
+
+    @app.get("/api/v1/docs", include_in_schema=False)
+    def api_docs():
+        """Swagger UI from vendored files (docs/adr/0027). Behind the gateway it is served only on
+        the ops host swagger.localhost; nginx answers 404 for it on the main host."""
+        return FileResponse(STATIC / "swagger.html", headers={"Content-Security-Policy": csp["swagger.html"]})
 
     @app.get("/", include_in_schema=False)
     def home():
@@ -107,6 +115,37 @@ def create_app(svc: Services | None = None) -> FastAPI:
         return FileResponse(STATIC / "annotate.html", headers={"Content-Security-Policy": csp["annotate.html"]})
 
     return app
+
+
+def _openapi_with_security(app: FastAPI) -> dict:
+    """The OpenAPI document with the two credentials the API checks (docs/adr/0016): the login
+    cookie, and the X-CSRF-Token header on every method but GET / HEAD. Login itself needs neither;
+    refresh needs the CSRF header (its cookie is the refresh token)."""
+    if app.openapi_schema:
+        return app.openapi_schema
+    from fastapi.openapi.utils import get_openapi
+
+    schema = get_openapi(title=app.title, version=app.version, description=app.description, routes=app.routes)
+    schemes = schema.setdefault("components", {}).setdefault("securitySchemes", {})
+    schemes["session"] = {"type": "apiKey", "in": "cookie", "name": "lal_access",
+                          "description": "HttpOnly cookie set by POST /api/v1/auth/login (renewed by /auth/refresh)."}
+    schemes["csrf"] = {"type": "apiKey", "in": "header", "name": "X-CSRF-Token",
+                       "description": "The value of the lal_csrf cookie set at login. Required on every method "
+                                      "but GET / HEAD; the docs page sends it by itself."}
+    for path, operations in schema.get("paths", {}).items():
+        if not path.startswith("/api/v1/"):
+            continue                                       # /healthz, /readyz: public
+        for method, op in operations.items():
+            if path == "/api/v1/auth/login":
+                op["security"] = []
+            elif path == "/api/v1/auth/refresh":
+                op["security"] = [{"csrf": []}]
+            elif method in ("get", "head"):
+                op["security"] = [{"session": []}]
+            else:
+                op["security"] = [{"session": [], "csrf": []}]
+    app.openapi_schema = schema
+    return schema
 
 
 _INLINE_SCRIPT = re.compile(r"<script\b[^>]*>(.*?)</script>", re.DOTALL | re.IGNORECASE)

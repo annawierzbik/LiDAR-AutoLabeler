@@ -75,7 +75,6 @@ def test_tls_redirect_health_and_security_headers(url):
         assert h["x-content-type-options"] == "nosniff" and h["x-frame-options"] == "DENY"
         assert h["referrer-policy"] == "same-origin" and "nginx/" not in h.get("server", "")   # no version
         assert re.search(r"script-src 'self' 'sha256-[A-Za-z0-9+/=]+'", h["content-security-policy"])
-        assert c.get("/api/v1/openapi.json").json()["info"]["title"] == "LiDAR-AutoLabeler"
 
 
 def test_body_limits_of_the_gateway(url):

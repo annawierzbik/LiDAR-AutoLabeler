@@ -172,6 +172,10 @@ services:
 
   nginx:
     image: nginx:1.27.3-alpine
+    # ops-gate.sh writes the access rules of the ops hosts (404 here; docker-compose.ops.yml turns
+    # them on), then runs the image's own entrypoint
+    entrypoint: ["sh", "/opt/lal/ops-gate.sh"]
+    command: ["nginx", "-g", "daemon off;"]
     ports:
       - "${LAL_HTTPS_PORT:-443}:443"
       - "${LAL_HTTP_PORT:-80}:80"
@@ -184,6 +188,7 @@ services:
       NGINX_ENVSUBST_FILTER: "^LAL_"
     volumes:
       - ./deploy/nginx/templates:/etc/nginx/templates:ro
+      - ./deploy/nginx/ops-gate.sh:/opt/lal/ops-gate.sh:ro
       - ${LAL_TLS_DIR:-./deploy/nginx/certs}:/etc/nginx/certs:ro
     restart: unless-stopped
     depends_on:
