@@ -35,17 +35,19 @@ async function refresh() {
   return refreshing;
 }
 
-// api(path) -> GET; api(path, { json }) -> POST with a JSON body; api(path, { body, type }) -> POST raw.
+// api(path) -> GET; api(path, { json }) -> POST with a JSON body; api(path, { body, type }) -> POST raw;
+// api(path, { method: 'DELETE' }) -> any other method. Every method but GET carries the CSRF header.
 // Resolves to the Response; rejects with ApiError (status, code, message) for every non-2xx answer.
 // An expired access token is renewed once with the refresh cookie; without a valid login the page
 // goes to /login.
 export async function api(path, opts = {}) {
   const post = opts.method === 'POST' || opts.json !== undefined || opts.body !== undefined;
+  const method = opts.method || (post ? 'POST' : 'GET');
   const send = () => fetch(path, {
-    method: opts.method || (post ? 'POST' : 'GET'),
+    method,
     headers: {
       'X-Client-Id': CLIENT_ID,
-      ...(post ? { 'X-CSRF-Token': csrfToken() } : {}),
+      ...(method !== 'GET' && method !== 'HEAD' ? { 'X-CSRF-Token': csrfToken() } : {}),
       ...(opts.json !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(opts.type ? { 'Content-Type': opts.type } : {}),
     },

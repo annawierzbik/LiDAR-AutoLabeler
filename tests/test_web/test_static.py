@@ -7,7 +7,7 @@ import pytest
 
 from api.app import STATIC
 
-PAGES = ("home.html", "login.html", "annotate.html")
+PAGES = ("home.html", "login.html", "annotate.html", "admin.html")
 
 
 def test_pages_need_no_cdn():

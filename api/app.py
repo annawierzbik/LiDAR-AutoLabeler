@@ -86,7 +86,7 @@ def create_app(svc: Services | None = None) -> FastAPI:
               routes_jobs.health):
         app.include_router(r)
 
-    csp = {page: page_csp(STATIC / page) for page in ("home.html", "login.html", "annotate.html")}
+    csp = {page: page_csp(STATIC / page) for page in ("home.html", "login.html", "annotate.html", "admin.html")}
 
     @app.get("/", include_in_schema=False)
     def home():
@@ -95,6 +95,12 @@ def create_app(svc: Services | None = None) -> FastAPI:
     @app.get("/login", include_in_schema=False)
     def login_page():
         return FileResponse(STATIC / "login.html", headers={"Content-Security-Policy": csp["login.html"]})
+
+    @app.get("/admin", include_in_schema=False)
+    def admin_page():
+        """The admin panel (docs/adr/0026). The page itself is static; its data comes from the API,
+        which refuses the admin endpoints to everyone else."""
+        return FileResponse(STATIC / "admin.html", headers={"Content-Security-Policy": csp["admin.html"]})
 
     @app.get("/annotate", include_in_schema=False)
     def annotate():

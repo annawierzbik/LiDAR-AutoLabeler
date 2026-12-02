@@ -40,6 +40,7 @@
 
   #who { display:flex; gap:14px; align-items:center; justify-content:flex-end; color:var(--muted); font-size:16px; margin-bottom:24px; }
   #who button { padding:6px 14px; font-size:16px; }
+  #who a { color:var(--text); }
   section { margin-top:34px; border-top:1px solid var(--line); padding-top:20px; }
   #seqs { list-style:none; margin:10px 0 0; padding:0; }
   #seqs li { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
@@ -55,7 +56,7 @@
 <body>
 <main>
   <div>
-    <div id="who"><span id="me"></span><button id="logout">Log out</button></div>
+    <div id="who"><a id="adminLink" href="/admin" hidden>Admin</a><span id="me"></span><button id="logout">Log out</button></div>
     <h1>LiDAR AutoLabeler</h1>
     <p class="lead">The system proposes 3D boxes for a LiDAR sequence. You check each one, fix what is wrong and accept the rest.</p>
 
@@ -191,6 +192,7 @@ $('logout').onclick = logout;
     $('me').textContent = `${me.username} (${me.role})`;
     if (me.role === 'admin') {
       $('admin').hidden = false;
+      $('adminLink').hidden = false;           // a convenience only: the API refuses admin data to others
       $('regPath').value = store.get('lastRegistered', '');
       for (const u of (await getJson('/api/v1/users?limit=200')).items) {
         const o = document.createElement('option'); o.value = u.id; o.textContent = u.username; o.selected = u.id === me.id;

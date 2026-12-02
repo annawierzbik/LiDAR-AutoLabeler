@@ -75,12 +75,12 @@ class PgJobStore:
             return None
         return row.id
 
-    VIEW = (JobRow.id, JobRow.kind, JobRow.title, JobRow.state, JobRow.progress, JobRow.message, JobRow.result,
-            JobRow.attempts, JobRow.owner_id, JobRow.created_at, JobRow.finished_at)
+    VIEW = (JobRow.id, JobRow.kind, JobRow.queue, JobRow.title, JobRow.state, JobRow.progress, JobRow.message,
+            JobRow.result, JobRow.attempts, JobRow.owner_id, JobRow.created_at, JobRow.finished_at)
 
     @staticmethod
     def _view(r) -> dict:
-        return {"id": r.id, "kind": r.kind, "title": r.title, "state": r.state, "progress": r.progress,
+        return {"id": r.id, "kind": r.kind, "queue": r.queue, "title": r.title, "state": r.state, "progress": r.progress,
                 "message": r.message, "result": r.result, "attempts": r.attempts, "owner_id": r.owner_id,
                 "created_at": r.created_at.isoformat(),
                 "finished_at": r.finished_at.isoformat() if r.finished_at else None}

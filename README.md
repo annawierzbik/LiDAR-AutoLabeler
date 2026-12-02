@@ -116,13 +116,14 @@ python -m scripts.web                                  # http://127.0.0.1:8000, 
 docker compose -f docker-compose.db.yml down           # stop (dane zostają; -v usuwa wolumen)
 ```
 
-Hasło `lal_local` dotyczy tylko lokalnego kontenera (inne: zmienna `LAL_DB_PASSWORD` przy starcie).
+Hasło `lal_local` dotyczy tylko lokalnego kontenera (inne: zmienna `LAL_DEV_DB_PASSWORD` przy starcie;
+nazwy są inne niż we wdrożeniowym `.env`, żeby ten plik nie zmieniał haseł kontenerów do testów).
 Workery potrzebują tych samych zmiennych `LAL_*` co serwer.
 
 - Logowanie: role `annotator` i `admin`; hasła jako skróty argon2. Tokeny JWT są wyłącznie w
   ciasteczkach HttpOnly, żądania zmieniające stan niosą nagłówek CSRF
-  (`docs/adr/0016-auth-tokens-and-csrf.md`). Kolejnych użytkowników dodaje admin
-  (`POST /api/v1/users`) lub `scripts.create_user`.
+  (`docs/adr/0016-auth-tokens-and-csrf.md`). Kolejnych użytkowników dodaje admin w panelu
+  `/admin`, w API (`POST /api/v1/users`) lub `scripts.create_user`.
 - Sekwencje: użytkownik wgrywa archiwum `.zip` z plikami `.bin` (limit rozmiaru, bezpieczne
   rozpakowanie), admin rejestruje folder leżący pod `LAL_DATA_ROOT` dla wybranego użytkownika
   (`docs/adr/0003-sequence-sources.md`). Wpisywanie dowolnej ścieżki zostało usunięte.
@@ -188,7 +189,23 @@ wszystkich portów localhost.
 docker compose exec api python -m scripts.create_user admin --role admin    # pyta o hasło dwa razy
 ```
 
-Kolejnych użytkowników dodaje admin w API (`POST /api/v1/users`) albo tym samym poleceniem.
+Kolejnych użytkowników dodaje admin w panelu administratora albo tym samym poleceniem.
+
+### Panel administratora (`/admin`)
+
+Admin widzi na stronie głównej link „Admin”. Inni użytkownicy go nie widzą, a API i tak odmawia
+im danych administracyjnych (`docs/adr/0026-admin-panel.md`).
+
+| zadanie | w przeglądarce (`/admin`) | tylko CLI / API |
+|---|---|---|
+| lista użytkowników, nowy użytkownik (nazwa, hasło, rola) | tak | `scripts.create_user`, `POST /api/v1/users` |
+| pierwszy administrator | — | `scripts.create_user … --role admin` |
+| zmiana roli, hasła, usunięcie użytkownika | — | brak endpointu (baza danych) |
+| lista wszystkich sekwencji, usunięcie wgranej (także razem z sesjami) | tak | `DELETE /api/v1/sequences/<id>[?force=true]` |
+| rejestracja folderu z serwera | na stronie głównej | `POST /api/v1/sequences/register` |
+| zadania wszystkich użytkowników, anulowanie | tak | `POST /api/v1/jobs/<id>/cancel` |
+| sesje wszystkich użytkowników (podgląd) | tak | `GET /api/v1/sessions` |
+| przypisanie starych sesji do użytkownika | — | `scripts.assign_session_owner` |
 
 ### Skalowanie
 

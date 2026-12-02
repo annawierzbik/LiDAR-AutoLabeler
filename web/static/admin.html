@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — LiDAR AutoLabeler</title>
+<link href="/static/vendor/schibsted-grotesk/font.css" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0d10; --panel:#12161b; --raised:#1a2027; --raised-hover:#222a33; --line:#242d36; --line-strong:#3a4753;
+    --text:#dde4ea; --muted:#7f8c99; --bad-text:#ffb3b3; --amber:#ffa600;
+    font-family:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-size:18px; line-height:1.5; }
+  button, input, select { font:inherit; color:inherit; }
+
+  main { max-width:1200px; margin:0 auto; padding:40px 32px 56px; }
+  h1 { font-size:44px; line-height:1.1; font-weight:700; margin:0 0 8px; letter-spacing:-.015em; }
+  .lead { color:var(--muted); font-size:19px; margin:0 0 8px; }
+  h2 { font-size:21px; font-weight:600; margin:0 0 6px; }
+  .hint { color:var(--muted); font-size:16px; margin:0 0 12px; }
+  a { color:var(--text); }
+
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=text], input[type=password] { flex:1; min-width:160px; background:#0e1216; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:17px; }
+  select { background:#0e1216; border:1px solid var(--line); border-radius:8px; padding:9px; font-size:17px; }
+  button { border:1px solid var(--line); background:var(--raised); border-radius:8px; padding:9px 18px; cursor:pointer; font-size:16px; }
+  button:hover { background:var(--raised-hover); border-color:var(--line-strong); }
+  button.primary { background:var(--text); color:#0a0d10; border-color:var(--text); font-weight:600; }
+  button.primary:hover { background:#fff; }
+  button.danger { border-color:#7a3434; color:var(--bad-text); }
+  button:disabled { opacity:.5; cursor:default; }
+  input:focus-visible, button:focus-visible, select:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+
+  .msg { margin-top:10px; min-height:1.5em; white-space:pre-wrap; color:var(--muted); font-size:16px; }
+  .msg.err { color:var(--bad-text); }
+
+  #who { display:flex; gap:14px; align-items:center; justify-content:flex-end; color:var(--muted); font-size:16px; margin-bottom:24px; }
+  #who button { padding:6px 14px; }
+  section { margin-top:34px; border-top:1px solid var(--line); padding-top:20px; }
+
+  table { width:100%; border-collapse:collapse; font-size:16px; margin-top:8px; }
+  th { text-align:left; color:var(--muted); font-weight:500; padding:6px 10px 6px 0; border-bottom:1px solid var(--line-strong); }
+  td { padding:7px 10px 7px 0; border-bottom:1px solid var(--line); vertical-align:middle; }
+  td.num, th.num { text-align:right; }
+  td.act { text-align:right; white-space:nowrap; }
+  td.act button { margin-left:6px; padding:5px 12px; font-size:15px; }
+  td .confirm { color:var(--amber); margin-right:6px; }
+  .pager { display:flex; gap:10px; align-items:center; color:var(--muted); font-size:15px; margin-top:8px; }
+  .pager button { padding:4px 12px; font-size:15px; }
+  .empty { color:var(--muted); font-size:16px; padding:8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <div id="who"><a href="/">Sequences</a><span id="me"></span><button id="logout">Log out</button></div>
+  <h1>Admin</h1>
+  <p class="lead">Users, sequences, jobs and sessions of everyone.</p>
+  <div class="msg err" id="denied" role="alert" hidden></div>
+
+  <div id="panel" hidden>
+    <section aria-labelledby="hUsers">
+      <h2 id="hUsers">Users</h2>
+      <table aria-label="Users"><thead><tr><th>Name</th><th>Role</th><th>Created</th></tr></thead><tbody id="users"></tbody></table>
+      <div class="pager" id="usersPager"></div>
+      <h2 style="margin-top:20px">Create a user</h2>
+      <p class="hint">The password needs at least 8 characters.</p>
+      <div class="row">
+        <input type="text" id="newName" placeholder="User name" aria-label="New user name" autocomplete="off">
+        <input type="password" id="newPassword" placeholder="Password" aria-label="New user password" autocomplete="new-password">
+        <select id="newRole" aria-label="New user role"><option value="annotator">annotator</option><option value="admin">admin</option></select>
+        <button id="createUser" class="primary">Create</button>
+      </div>
+      <div class="msg" id="userMsg" role="status"></div>
+    </section>
+
+    <section aria-labelledby="hSeqs">
+      <h2 id="hSeqs">Sequences</h2>
+      <p class="hint">Uploaded sequences can be deleted with their frames and detection cache. Registered server folders stay.</p>
+      <table aria-label="Sequences"><thead><tr><th>Name</th><th>Owner</th><th>Source</th><th class="num">Frames</th><th></th></tr></thead><tbody id="seqs"></tbody></table>
+      <div class="pager" id="seqsPager"></div>
+      <div class="msg" id="seqMsg" role="status"></div>
+    </section>
+
+    <section aria-labelledby="hJobs">
+      <h2 id="hJobs">Jobs</h2>
+      <p class="hint">Newest first, refreshed every few seconds while this page is visible.</p>
+      <table aria-label="Jobs"><thead><tr><th>Kind</th><th>Queue</th><th>State</th><th class="num">Progress</th><th>Owner</th><th>Age</th><th></th></tr></thead><tbody id="jobs"></tbody></table>
+      <div class="pager" id="jobsPager"></div>
+      <div class="msg" id="jobMsg" role="status"></div>
+    </section>
+
+    <section aria-labelledby="hSessions">
+      <h2 id="hSessions">Sessions</h2>
+      <table aria-label="Sessions"><thead><tr><th>Owner</th><th>Sequence</th><th>Mode</th><th>Status</th><th>Last change</th></tr></thead><tbody id="sessions"></tbody></table>
+      <div class="pager" id="sessionsPager"></div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { api, getJson, postJson, logout, loggedIn, toLogin } from '/static/client.js';
+
+const $ = id => document.getElementById(id);
+const PAGE = 20;
+const say = (el, text, kind = 'info') => { el.className = 'msg ' + (kind === 'err' ? 'err' : ''); el.textContent = text; };
+
+// Every value from the API goes in as text: el() only ever sets textContent.
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  if (cls) e.className = cls;
+  return e;
+}
+function button(text, onclick, cls) { const b = el('button', text, cls); b.onclick = onclick; return b; }
+function row(cells) { const tr = document.createElement('tr'); for (const c of cells) tr.appendChild(c); return tr; }
+function td(text, cls) { return el('td', text, cls); }
+
+function age(iso) {
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (s < 60) return `${Math.round(s)} s ago`;
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} d ago`;
+}
+function errorText(e) {
+  if (Array.isArray(e.details) && e.details.length) return e.details.map(d => `${d.field}: ${d.message}`).join('\n');
+  return e.message;
+}
+
+// A paged table: load(offset) -> page; draw(items) fills the body; the pager shows where we are.
+function pagedTable(path, bodyId, pagerId, draw, emptyText) {
+  const state = { offset: 0, total: 0 };
+  async function load() {
+    const page = await getJson(`${path}${path.includes('?') ? '&' : '?'}limit=${PAGE}&offset=${state.offset}`);
+    state.total = page.total;
+    if (state.offset > 0 && page.items.length === 0) { state.offset = Math.max(0, state.offset - PAGE); return load(); }
+    const body = $(bodyId); body.replaceChildren();
+    if (page.items.length === 0) { const tr = row([td(emptyText, 'empty')]); tr.firstChild.colSpan = 7; body.appendChild(tr); }
+    draw(page.items, body);
+    const pager = $(pagerId); pager.replaceChildren();
+    if (state.total > PAGE) {
+      pager.append(
+        button('Previous', () => { state.offset = Math.max(0, state.offset - PAGE); load(); }),
+        el('span', `${state.offset + 1}–${Math.min(state.offset + PAGE, state.total)} of ${state.total}`),
+        button('Next', () => { if (state.offset + PAGE < state.total) { state.offset += PAGE; load(); } }));
+      pager.firstChild.disabled = state.offset === 0;
+      pager.lastChild.disabled = state.offset + PAGE >= state.total;
+    }
+  }
+  return { load };
+}
+
+// Names for ids (owners, sequences): every page of the list, kept for this page view.
+const names = { users: new Map(), seqs: new Map() };
+async function loadAll(path, into, key) {
+  into.clear();
+  for (let offset = 0; ; offset += 200) {
+    const page = await getJson(`${path}?limit=200&offset=${offset}`);
+    for (const item of page.items) into.set(item.id, item[key]);
+    if (offset + 200 >= page.total) break;
+  }
+}
+const owner = id => id == null ? '—' : (names.users.get(id) ?? `user ${id}`);
+
+// ------------------------------------------------------------------------ users
+const users = pagedTable('/api/v1/users', 'users', 'usersPager', (items, body) => {
+  for (const u of items) body.appendChild(row([td(u.username), td(u.role), td(age(u.created_at))]));
+}, 'No users.');
+
+$('createUser').onclick = async () => {
+  const username = $('newName').value.trim(), password = $('newPassword').value, role = $('newRole').value;
+  if (!username) return say($('userMsg'), 'Enter a user name.', 'err');
+  $('createUser').disabled = true;
+  try {
+    const u = await postJson('/api/v1/users', { username, password, role });
+    say($('userMsg'), `Created ${u.username} (${u.role}).`);
+    $('newName').value = ''; $('newPassword').value = '';
+    await loadAll('/api/v1/users', names.users, 'username');
+    await users.load();
+  } catch (e) { say($('userMsg'), errorText(e), 'err'); }
+  $('createUser').disabled = false;
+};
+
+// -------------------------------------------------------------------- sequences
+const seqs = pagedTable('/api/v1/sequences', 'seqs', 'seqsPager', (items, body) => {
+  for (const s of items) {
+    const act = td('', 'act');
+    if (s.source === 'upload') act.appendChild(button('Delete', () => askDelete(s, act), 'danger'));
+    const tr = row([td(s.name), td(owner(s.owner_id)), td(s.source === 'upload' ? 'upload' : 'folder'), td(s.num_frames, 'num'), act]);
+    tr.dataset.id = s.id;
+    body.appendChild(tr);
+  }
+}, 'No sequences.');
+
+function confirmIn(cell, question, yesText, onYes) {
+  cell.replaceChildren(el('span', question, 'confirm'), button(yesText, onYes, 'danger'),
+                       button('Keep', () => seqs.load()));
+}
+function askDelete(s, cell) {
+  confirmIn(cell, `Delete ${s.name}?`, 'Yes, delete', () => doDelete(s, cell, false));
+}
+async function doDelete(s, cell, force) {
+  for (const b of cell.querySelectorAll('button')) b.disabled = true;
+  try {
+    const r = await (await api(`/api/v1/sequences/${s.id}${force ? '?force=true' : ''}`, { method: 'DELETE' })).json();
+    const sessions = r.sessions_deleted.length;
+    say($('seqMsg'), `Deleted ${s.name}: ${r.frames_deleted} frames` + (sessions ? `, ${sessions} session(s)` : '') + '.');
+    await Promise.all([seqs.load(), sessionsTable.load(), loadAll('/api/v1/sequences', names.seqs, 'name')]);
+  } catch (e) {
+    if (e.status === 409 && e.code === 'in_use' && e.details && e.details.sessions) {
+      const n = e.details.sessions.length;
+      say($('seqMsg'), `${s.name} has ${n} session(s) of annotators. Deleting it deletes their work too.`, 'err');
+      cell.replaceChildren(el('span', `${n} session(s)`, 'confirm'),
+        button('Delete with sessions', () => confirmIn(cell, `Delete ${s.name} and ${n} session(s)? This cannot be undone.`,
+                                                       'Yes, delete everything', () => doDelete(s, cell, true)), 'danger'),
+        button('Keep', () => seqs.load()));
+    } else {
+      say($('seqMsg'), errorText(e), 'err');
+      await seqs.load();
+    }
+  }
+}
+
+// ------------------------------------------------------------------------- jobs
+const jobsTable = pagedTable('/api/v1/jobs', 'jobs', 'jobsPager', (items, body) => {
+  for (const j of items) {
+    const act = td('', 'act');
+    if (j.state === 'queued' || j.state === 'running') {
+      act.appendChild(button('Cancel', async (ev) => {
+        ev.target.disabled = true;
+        try { await postJson(`/api/v1/jobs/${j.id}/cancel`); say($('jobMsg'), `Cancel requested for ${j.kind} ${j.id}.`); }
+        catch (e) { say($('jobMsg'), errorText(e), 'err'); }
+        await jobsTable.load();
+      }));
+    }
+    const tr = row([td(j.kind), td(j.queue), td(j.state), td(`${Math.round((j.progress || 0) * 100)} %`, 'num'),
+                    td(owner(j.owner_id)), td(age(j.created_at)), act]);
+    tr.dataset.id = j.id;
+    body.appendChild(tr);
+  }
+}, 'No jobs.');
+
+let timer = null;
+function refreshJobs() {
+  clearInterval(timer);
+  if (document.visibilityState === 'visible') {
+    jobsTable.load().catch(e => say($('jobMsg'), errorText(e), 'err'));
+    timer = setInterval(() => jobsTable.load().catch(e => say($('jobMsg'), errorText(e), 'err')), 3000);
+  }
+}
+document.addEventListener('visibilitychange', refreshJobs);
+
+// --------------------------------------------------------------------- sessions
+const sessionsTable = pagedTable('/api/v1/sessions', 'sessions', 'sessionsPager', (items, body) => {
+  for (const s of items) {
+    const seq = s.sequence_id != null && names.seqs.has(s.sequence_id) ? names.seqs.get(s.sequence_id) : (s.sequence ?? '—');
+    body.appendChild(row([td(owner(s.owner_id)), td(seq), td(s.mode ?? '—'), td(s.status), td(age(s.updated_at))]));
+  }
+}, 'No sessions.');
+
+// ------------------------------------------------------------------------ start
+$('logout').onclick = logout;
+(async function start() {
+  if (!loggedIn()) return toLogin();
+  try {
+    const me = await getJson('/api/v1/auth/me');
+    $('me').textContent = `${me.username} (${me.role})`;
+    if (me.role !== 'admin') {
+      $('denied').hidden = false;
+      $('denied').textContent = 'This page is for administrators.';
+      return;
+    }
+    await Promise.all([loadAll('/api/v1/users', names.users, 'username'), loadAll('/api/v1/sequences', names.seqs, 'name')]);
+    $('panel').hidden = false;
+    await Promise.all([users.load(), seqs.load(), sessionsTable.load()]);
+    refreshJobs();
+  } catch (e) {
+    if (e.status === 403) { $('denied').hidden = false; $('denied').textContent = 'This page is for administrators.'; }
+    else if (e.status !== 401) { $('denied').hidden = false; $('denied').textContent = errorText(e); }
+  }
+})();
+</script>
+</body>
+</html>
