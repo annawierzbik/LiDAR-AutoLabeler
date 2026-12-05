@@ -10,6 +10,29 @@ files and write thesis tables (`outputs/tables/*.tex`, booktabs) and figures
 All commands are run from the repository root in PowerShell with the venv active
 (`.\venv\Scripts\Activate.ps1`). Extra packages: `pip install -r experiments/requirements.txt "numpy==1.26.4"`.
 
+## Code version and shared resources
+
+The experiment runs use a fixed code version in a separate worktree, not the main checkout:
+`C:\Users\aniaw\LiDAR-AutoLabeler-exp` at the tag `experiments-v2.1` (`experiments-v2` plus only
+this run metadata and note). Later work on main does not change it. Run every command from that
+worktree with the main repo's venv.
+
+* `OpenPCDet/`, `checkpoints/`, `data/raw/training` and `data/raw/testing` in the worktree are
+  **junctions to the main repo** (`C:\Users\aniaw\LiDAR-AutoLabeler\...`). Every result file records
+  this (`environment.shared_resources`: link or not, real path), the OpenPCDet commit
+  (`openpcdet_git`), whether `openpcdet_windows_fixes.patch` is applied
+  (`environment.openpcdet_patch.state`: applied / not_applied / unknown) and `nvidia-smi` at the
+  start of the run (`environment.nvidia_smi`).
+* **Nothing in the main repo's `OpenPCDet/` may change until the experiments are finished** (no
+  checkout, no pull, no rebuild of its ops, no patch change, no edits of its configs): the worktree
+  uses it as it is.
+* Where outputs land: result files and caches in the **worktree's** `results/<E>/`
+  (`results/<E>/cache/` for detections); training outputs of `run_train_detector` in
+  `OpenPCDet/output/<cfg_group>/<name>/<tag>/`, which through the junction is the **main repo's**
+  `OpenPCDet/output/`.
+* Notebooks read results from the worktree's `results/`. The old E0 results in the main repo's
+  `results/` (runs before the rebuild) are used only where a notebook says so explicitly.
+
 ## Data locations
 
 | Data | Path |

@@ -1,7 +1,9 @@
-"""Git state, library versions and hardware, recorded in every result file."""
+"""Git state, library versions, hardware, nvidia-smi and the shared resources (links to another
+checkout, state of the OpenPCDet patch), recorded in every result file."""
 from __future__ import annotations
 
 import importlib
+import os
 import platform
 import subprocess
 import sys
@@ -65,6 +67,57 @@ def cuda_info() -> dict:
     }
 
 
+NVIDIA_FIELDS = ("name", "driver_version", "memory.used", "memory.total", "utilization.gpu", "temperature.gpu")
+
+# resources the experiments read that are not versioned with the code and may be links to the main
+# checkout (the experiments worktree, experiments/README.md "Code version and shared resources")
+SHARED = ("OpenPCDet", "checkpoints", "data/raw/training", "data/raw/testing")
+PATCH_FILE = PROJECT_ROOT / "openpcdet_windows_fixes.patch"
+
+
+def nvidia_smi() -> dict | None:
+    """The GPU state when the run starts (nvidia-smi --query-gpu, one dict per GPU, values as
+    printed, memory in MiB); None without nvidia-smi."""
+    try:
+        out = subprocess.run(["nvidia-smi", f"--query-gpu={','.join(NVIDIA_FIELDS)}", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=30, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    gpus = [dict(zip(NVIDIA_FIELDS, (v.strip() for v in line.split(",")), strict=False))
+            for line in out.splitlines() if line.strip()]
+    return {"gpus": gpus}
+
+
+def shared_resources(root: Path = PROJECT_ROOT, names=SHARED) -> dict:
+    """For each shared resource: whether it exists, whether it is a link (symlink or Windows
+    junction) and where it really is. A link means another checkout's copy is used."""
+    out = {}
+    for name in names:
+        path = root / name
+        real = os.path.realpath(path)
+        out[name] = {"exists": path.exists(), "link": os.path.normcase(real) != os.path.normcase(os.path.abspath(path)),
+                     "target": real}
+    return out
+
+
+def openpcdet_patch(repo: Path = OPENPCDET_ROOT, patch: Path = PATCH_FILE) -> dict:
+    """Whether the project's OpenPCDet patch is applied to `repo`: "applied" (it reverses cleanly),
+    "not_applied" (it applies cleanly), otherwise "unknown" (partly applied or changed)."""
+    if not patch.exists() or not (repo / ".git").exists():
+        return {"state": "unknown", "patch": str(patch), "reason": "no patch file or no OpenPCDet git checkout"}
+
+    def check(*args) -> bool:
+        try:
+            subprocess.run(["git", "-C", str(repo), "apply", "--check", *args, str(patch)],
+                           capture_output=True, text=True, timeout=60, check=True)
+            return True
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+    state = "applied" if check("--reverse") else "not_applied" if check() else "unknown"
+    return {"state": state, "patch": patch.name}
+
+
 def environment() -> dict:
     """Everything except the experiment-specific part of a result file's metadata."""
     return {
@@ -74,6 +127,9 @@ def environment() -> dict:
         "openpcdet_git": git_info(OPENPCDET_ROOT),
         "libraries": library_versions(),
         "cuda": cuda_info(),
+        "nvidia_smi": nvidia_smi(),
+        "shared_resources": shared_resources(),
+        "openpcdet_patch": openpcdet_patch(),
     }
 
 
