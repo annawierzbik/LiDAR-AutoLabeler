@@ -65,3 +65,29 @@ def test_every_run_records_them():
     env = envinfo.environment()
     assert {"nvidia_smi", "shared_resources", "openpcdet_patch"} <= set(env)
     assert set(env["shared_resources"]) == set(envinfo.SHARED)
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_untracked_results_do_not_make_the_code_dirty(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    (repo / "code.py").write_text("x = 1\n")
+    git("add", "code.py")
+    git("commit", "-qm", "base")
+    (repo / "results" / "E1").mkdir(parents=True)
+    (repo / "results" / "E1" / "run.json").write_text("{}")
+    info = envinfo.git_info(repo)
+    assert info["dirty"] is False and info["untracked_results"] == ["results/"]
+    (repo / "notes.py").write_text("y = 2\n")                    # untracked code outside results/
+    assert envinfo.git_info(repo)["dirty"] is True
+    (repo / "notes.py").unlink()
+    (repo / "code.py").write_text("x = 2\n")                     # modified tracked file
+    info = envinfo.git_info(repo)
+    assert info["dirty"] is True and info["dirty_files"] == ["code.py"]

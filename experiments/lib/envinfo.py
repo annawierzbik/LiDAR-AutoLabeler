@@ -24,15 +24,25 @@ def _git(repo: Path, *args: str) -> str | None:
     return out.stdout.strip()
 
 
-def git_info(repo: Path = PROJECT_ROOT) -> dict:
-    """{"commit", "dirty", "dirty_files"}; commit is None when `repo` is not a git checkout.
+RESULT_DIRS = ("results/",)   # where runs write; untracked files there do not make the code dirty
 
-    Untracked files count as dirty only if they are not ignored (git status --porcelain)."""
+
+def git_info(repo: Path = PROJECT_ROOT) -> dict:
+    """{"commit", "dirty", "dirty_files", "untracked_results"}; commit is None when `repo` is not a
+    git checkout.
+
+    dirty = a tracked file is modified, or an untracked, not ignored file exists outside the result
+    folders (git status --porcelain). Untracked result files (the runs' own output) are listed in
+    `untracked_results` instead; they say nothing about the code that ran."""
     commit = _git(repo, "rev-parse", "HEAD")
     status = _git(repo, "status", "--porcelain")
     lines = status.splitlines() if status else []
-    return {"commit": commit, "dirty": bool(lines) if status is not None else None,
-            "dirty_files": [ln[3:] for ln in lines][:50]}
+    # "XY path"; the leading blank of " M path" may have been stripped from the first line
+    entries = [(ln.startswith("??"), ln[2:].lstrip()) for ln in lines]
+    results = [path for untracked, path in entries if untracked and path.startswith(RESULT_DIRS)]
+    code = [path for untracked, path in entries if not (untracked and path.startswith(RESULT_DIRS))]
+    return {"commit": commit, "dirty": bool(code) if status is not None else None,
+            "dirty_files": code[:50], "untracked_results": results[:50]}
 
 
 def library_versions(names=LIBRARIES) -> dict:
