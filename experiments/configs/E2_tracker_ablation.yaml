@@ -1,0 +1,25 @@
+# E2 tracker ablations on the v2 dev split, detections of E1 (clean_666, camera crop) from its cache.
+# One factor at a time against the default tracker (tracking.tracker.Tracker defaults); values equal
+# to the default are not repeated. Metrics as in E1 plus the E3 effort counts.
+experiment_id: E2
+seed: 0
+cache_experiment: E1
+detector_fov: auto
+model: clean_666
+sequences: kitti_tracking_dev_test_v2.json:dev
+threshold: 0.5                     # score threshold of the tracker input (system default; E3 sweeps it)
+match_iou: 0.3                     # CLEAR MOT matching, as E1
+base_tracker: {}                   # the default tracker
+only: null                         # a list of combination names to run a subset
+grid:
+  min_hits: [1, 2, 3, 5]
+  max_age: [1, 2, 3, 5]
+  iou_threshold: [0.01, 0.1, 0.25]
+  association: [iou_3d, bev_iou, center_distance]   # center_distance: per-class limits below
+  max_center_distance: []          # filled only through --set; the defaults of ADR 0030 are used otherwise
+  size_ema: [true, false]          # EMA alpha 0.3 (tracking.tracker.DIM_ALPHA) vs last detection size
+  motion_model: [constant_velocity, static]
+effort: {}                         # experiments/lib/effort.py defaults (thresholds and unit weights)
+models:
+  clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

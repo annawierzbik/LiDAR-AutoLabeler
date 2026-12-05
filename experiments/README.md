@@ -119,7 +119,10 @@ tau_fix <= tau_match are invalid and are listed as skipped, not run. Table in
 | E1 tracking | `run_e1_tracking.py` | `E1_tracking.yaml` | `results/E1/*_tracking_*.json`, `*_per_sequence.csv` | `20_tracking.ipynb` | – |
 | E1 detection | `run_e1_detection.py` | `E1_detection.yaml` | `results/E1/*_detection_val_*.json` | `10_detectors.ipynb` | – |
 | E1 matching check | `run_e1_matching_check.py` | `E1_matching_check.yaml` | `results/E1/*_matching_check_*.json` | `20_tracking.ipynb` | – |
-| E2–E8 | Stages C–G | | | | |
+| E2 tracker ablation | `run_e2_tracker_ablation.py` | `E2_tracker_ablation.yaml` | `results/E2/*_e2_*.json`, `*_e2_grid_*.csv` | `20_tracking.ipynb` | – |
+| E3 threshold + effort | `run_e3_threshold_effort.py` | `E3_threshold_effort.yaml` | `results/E3/*_e3_*.json`, `*_e3_sweep_*.csv` | `30_effort.ipynb` | – |
+| E5 timing | `run_e5_timing.py` | `E5_timing.yaml` | `results/E5/*_timing_*.json` | `99_results_overview.ipynb` | – |
+| E4, E6–E8 | Stages D–G | | | | |
 
 ## Layout
 

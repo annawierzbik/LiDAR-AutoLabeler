@@ -1,0 +1,15 @@
+# E5 end-to-end performance of the system path (read -> detect -> track -> export) on the v2 dev
+# sequences with clean_666 and the camera crop; nothing cached. Run alone on the GPU.
+experiment_id: E5
+seed: 0
+detector_fov: auto
+model: clean_666
+sequences: kitti_tracking_dev_test_v2.json:dev
+raw_threshold: 0.1                 # Detector score threshold (as everywhere in the experiments)
+threshold: 0.5                     # tracker input threshold (system default)
+tracker: {}
+warmup_frames: 10                  # first frames of the warm run, reported apart
+cold_repeats: 3                    # fresh processes for the cold start
+models:
+  clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

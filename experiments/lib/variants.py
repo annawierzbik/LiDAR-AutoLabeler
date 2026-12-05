@@ -1,0 +1,93 @@
+"""Tracker / threshold variants on cached detections (E2, E3): no detector run, CPU only.
+
+The detections come from the E1 tracking cache (same model, crop and split; ADR 0028). For one
+variant (score threshold + tracker parameters) `score_variant` returns what E1 reports (CLEAR MOT
+per sequence and pooled, detection AP40 and precision/recall at the threshold) plus the effort
+counts of experiments/lib/effort.py. The tracker is run twice on the same input (once inside
+evaluate_sequences, once here for the effort model); it is deterministic, so both see the same tracks.
+
+Effort model inputs per frame: GT = the evaluated classes of evaluation.ground_truth.load_frame_gt
+(Car, Pedestrian, Cyclist, with their KITTI track ids); predictions = confirmed tracks inside the
+camera FOV (as in the tracking evaluation). Tracks on ignore classes (Van, Truck, ...) count as
+false tracks there, i.e. one delete each: an annotator labelling only the three classes would
+delete them too.
+"""
+from __future__ import annotations
+
+from detection.fov import sequence_mode
+from evaluation.ground_truth import filter_to_camera_fov, load_frame_gt
+from experiments.lib.effort import DEFAULT_THRESHOLDS, effort_counts, pool_effort
+from experiments.lib.paths import KITTI_TRACKING_ROOT, PROJECT_ROOT
+from experiments.lib.tracking_eval import (
+    cache_meta,
+    detection_cache,
+    evaluate_sequences,
+    load_cached_detections,
+)
+from ingestion.calibration import Calibration
+from ingestion.loader import parse_tracking_labels
+from ingestion.sequence import SequenceLoader
+from tracking.tracker import Tracker
+
+_GT: dict[str, tuple[list, Calibration]] = {}
+
+
+def load_cached(cfg: dict, seqs: list[str]) -> tuple[dict, dict]:
+    """({seq: detections}, {seq: resolved crop}) from the cache of cfg["cache_experiment"]; an error
+    if a sequence was not detected with these settings (run run_e1_tracking first)."""
+    model = cfg["models"][cfg["model"]]
+    cfg_file, weights = PROJECT_ROOT / model["cfg"], PROJECT_ROOT / model["weights"]
+    detections, resolved = {}, {}
+    for s in seqs:
+        loader = SequenceLoader(KITTI_TRACKING_ROOT, "training", s)
+        resolved[s] = sequence_mode(loader, cfg["detector_fov"])
+        dets, _used, reasons = load_cached_detections(
+            detection_cache(cfg["cache_experiment"], cfg["model"], resolved[s], s),
+            cache_meta(cfg_file, weights, resolved[s]), len(loader))
+        if dets is None:
+            raise SystemExit(f"{s}: no cached detections with these settings {reasons}; run run_e1_tracking first")
+        detections[s] = dets
+    return detections, resolved
+
+
+def gt_frames(seq: str, n_frames: int) -> tuple[list[list], Calibration]:
+    if seq not in _GT:
+        root = KITTI_TRACKING_ROOT / "training"
+        calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
+        labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
+        _GT[seq] = ([load_frame_gt(labels.get(i, []), calib)[0] for i in range(n_frames)], calib)
+    return _GT[seq]
+
+
+def tracks_per_frame(dets: list[list], threshold: float, tracker_kwargs: dict) -> list[list]:
+    tracker = Tracker(**tracker_kwargs)
+    return [tracker.update([d for d in f if d.score >= threshold]) for f in dets]
+
+
+def effort_for(seq: str, dets: list[list], threshold: float, tracker_kwargs: dict,
+               thresholds: dict | None = None, weights: dict | None = None) -> dict:
+    gts, calib = gt_frames(seq, len(dets))
+    preds = [filter_to_camera_fov(t, calib) for t in tracks_per_frame(dets, threshold, tracker_kwargs)]
+    return effort_counts(gts, preds, thresholds or DEFAULT_THRESHOLDS, weights)
+
+
+def score_variant(seqs: list[str], detections: dict, threshold: float, tracker_kwargs: dict, match_iou: float,
+                  effort_thresholds: dict | None = None, effort_weights: dict | None = None) -> dict:
+    res = evaluate_sequences(seqs, detections, threshold, tracker_kwargs, match_iou)
+    eff = {s: effort_for(s, detections[s], threshold, tracker_kwargs, effort_thresholds, effort_weights) for s in seqs}
+    for s in seqs:
+        res["per_sequence"][s]["effort"] = eff[s]
+    res["pooled_effort"] = pool_effort(list(eff.values()))
+    return res
+
+
+def headline(res: dict) -> dict:
+    """The pooled numbers a table row needs."""
+    t, d, e = res["pooled_tracking"], res["pooled_detection"], res["pooled_effort"]
+    return {"MOTA": t["MOTA"], "MOTP_mean_iou": t["MOTP_mean_iou"], "IDS": t["id_switches"],
+            "FRAG": t["fragmentations"], "MT": t["mostly_tracked"], "ML": t["mostly_lost"],
+            "precision": t["precision"], "recall": t["recall"], "FP": t["false_positives"],
+            "FN": t["false_negatives"], "Car_AP40": d["Car"]["AP40"], "mAP40": d.get("mAP40"),
+            "det_precision_Car": d["Car"]["precision"], "det_recall_Car": d["Car"]["recall"],
+            "effort_ratio": e["effort_ratio"], **{k: e[k] for k in ("n_delete", "n_add_tracks", "n_missing_boxes",
+                                                                     "n_fix_boxes", "n_id_switches", "n_manual_boxes")}}
