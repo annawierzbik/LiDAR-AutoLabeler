@@ -13,8 +13,9 @@ All commands are run from the repository root in PowerShell with the venv active
 ## Code version and shared resources
 
 The experiment runs use a fixed code version in a separate worktree, not the main checkout:
-`C:\Users\aniaw\LiDAR-AutoLabeler-exp` at the tag `experiments-v2.1` (`experiments-v2` plus only
-this run metadata and note). Later work on main does not change it. Run every command from that
+`C:\Users\aniaw\LiDAR-AutoLabeler-exp` at the tag `experiments-v2.2` (`experiments-v2`, plus the run
+metadata and this note in `v2.1`, plus the strict detection cache in `v2.2`, ADR 0028). Later work on
+main does not change it. Run every command from that
 worktree with the main repo's venv.
 
 * `OpenPCDet/`, `checkpoints/`, `data/raw/training` and `data/raw/testing` in the worktree are
@@ -27,7 +28,8 @@ worktree with the main repo's venv.
   checkout, no pull, no rebuild of its ops, no patch change, no edits of its configs): the worktree
   uses it as it is.
 * Where outputs land: result files and caches in the **worktree's** `results/<E>/`
-  (`results/<E>/cache/` for detections); training outputs of `run_train_detector` in
+  (`results/<E>/cache/` for detections, reused only when made with the same checkpoint, config,
+  score threshold and FOV crop; files without that metadata are never reused, ADR 0028); training outputs of `run_train_detector` in
   `OpenPCDet/output/<cfg_group>/<name>/<tag>/`, which through the junction is the **main repo's**
   `OpenPCDet/output/`.
 * Notebooks read results from the worktree's `results/`. The old E0 results in the main repo's

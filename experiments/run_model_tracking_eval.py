@@ -3,7 +3,9 @@
     python -m experiments.run_model_tracking_eval --config experiments/configs/E0_leakage_tracking.yaml --set model=clean_666
 
 One model per process: detection.detector.Detector writes into pcdet's global config, so models must
-not share a process. Detections are cached in results/<experiment_id>/cache/<model>/<seq>.json.
+not share a process. Detections are cached in results/<experiment_id>/cache/<model>/[fov_<crop>/]<seq>.json
+with the settings they were made with; a cache made with other settings or without them is not reused
+(experiments/lib/tracking_eval.py).
 The tracker runs with the system's default parameters and is not tuned here, so evaluating sequences
 of the v2 test split does not use them for tuning; the result file records this as `split_access`.
 """
@@ -17,6 +19,7 @@ from experiments.lib.paths import KITTI_TRACKING_ROOT, PROJECT_ROOT, SPLITS_DIR
 from experiments.lib.results_io import finish_run, start_run
 from experiments.lib.tracking_eval import (
     RAW_THRESHOLD,
+    cache_meta,
     detect_sequence,
     detection_cache,
     evaluate_sequences,
@@ -48,14 +51,20 @@ def main() -> None:
                     detector_fov=next(iter(set(resolved.values()))) if len(set(resolved.values())) == 1 else resolved)
 
     detector = None
-    detections, det_seconds = {}, {}
-    for s in seqs:
-        cache = detection_cache(cfg["experiment_id"], cfg["model"], resolved[s], s)
-        if detector is None and not cache.exists():
+
+    def make_detector():
+        nonlocal detector
+        if detector is None:
             from detection.detector import Detector  # heavy import, only when detecting
             detector = Detector(cfg_file=PROJECT_ROOT / model["cfg"], checkpoint=PROJECT_ROOT / model["weights"],
                                 score_threshold=RAW_THRESHOLD, fov=fov)
-        detections[s], det_seconds[s] = detect_sequence(detector, s, cache)
+        return detector
+
+    detections, det_seconds = {}, {}
+    for s in seqs:
+        cache = detection_cache(cfg["experiment_id"], cfg["model"], resolved[s], s)
+        meta = cache_meta(PROJECT_ROOT / model["cfg"], PROJECT_ROOT / model["weights"], resolved[s])
+        detections[s], det_seconds[s] = detect_sequence(make_detector, s, cache, meta)
         print(f"  {s}: {len(detections[s])} frames" + (f", detected in {det_seconds[s]:.0f} s" if det_seconds[s] else " (cache)"))
 
     trk = cfg["tracking"]
