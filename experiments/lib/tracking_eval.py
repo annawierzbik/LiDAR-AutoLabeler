@@ -75,13 +75,16 @@ def load_cached_detections(path: Path, meta: dict, n_frames: int) -> tuple[list 
     return None, None, reasons
 
 
-def save_detections(path: Path, meta: dict, dets: list) -> Path:
+def save_detections(path: Path, meta: dict, dets: list, seconds_per_frame: list[float] | None = None) -> Path:
     """Write detections with their settings; `path` itself unless a file with other or unknown
-    settings is there (then <seq>_c<key>.json next to it, the old file is kept)."""
+    settings is there (then <seq>_c<key>.json next to it, the old file is kept). `seconds_per_frame`
+    (detector time of each frame) is stored for information, it is not compared."""
     out = cache_meta_lib.output_path(path, meta)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"start": 0, "stop": len(dets), "frames": [[asdict(b) for b in f] for f in dets],
-                               "meta": meta}))
+    data = {"start": 0, "stop": len(dets), "frames": [[asdict(b) for b in f] for f in dets], "meta": meta}
+    if seconds_per_frame is not None:
+        data["seconds_per_frame"] = list(seconds_per_frame)
+    out.write_text(json.dumps(data))
     return out
 
 

@@ -59,6 +59,22 @@ OpenPCDet infos were generated once with
   `experiments.lib.splits.check_split_access("test", final=True, frozen_from=<dev run id>)`;
   scripts expose it as `--final --frozen-from <run_id>` and log it in the result file.
 
+## Model choice for E1-E5
+
+Decided after the E0 leakage control (`results/E0/README.md`): on the 7 tracking sequences that
+neither model saw, full_666 - clean_666 is -0.10 pp Car AP40 (val: +0.26 pp moderate), on the 14
+sequences that full_666 was trained on it is +21.06 pp, so models trained on the full train split
+are contaminated on most tracking sequences.
+
+* **All main results of E1-E5 use `clean_666` (trained on `ImageSets/train_clean.txt`, seed 666)
+  with the camera crop** (`detector_fov: auto`, which resolves to `camera` on KITTI) on the v2
+  split (`splits/kitti_tracking_dev_test_v2.json`, all 21 sequences are clean for this model).
+* `zoo` and `full_666` appear only as a reference and only on the 7 clean sequences
+  (0001 0004 0007 0008 0015 0019 0020).
+* Only seed 666 exists for both trained models; a second clean seed is optional, after E1-E5.
+* Every run writes `results/<E>/<run_id>.start.json` (git commits, nvidia-smi, shared resources)
+  before it starts working, and `<run_id>.json` at the end.
+
 ## E0 (Stage B)
 
 ```powershell
@@ -100,7 +116,8 @@ tau_fix <= tau_match are invalid and are listed as skipped, not run. Table in
 | E0 env | `run_env_report.py` | `E0_env.yaml` | `results/E0/*_env_*.json` | `00_sanity_checks.ipynb` | – |
 | E0 leakage + split | `run_leakage_check.py` | `E0_leakage.yaml` | `results/E0/*_leakage_*.json`, `splits/*.json` | `00_sanity_checks.ipynb` | `tab:e0_tracking_overlap` |
 | E0 metric cross-check | `run_metric_crosscheck.py` | `E0_metric_crosscheck.yaml` | `results/E0/*_metric_crosscheck_*.json` | `00_sanity_checks.ipynb` | `tab:e0_metric_crosscheck`, `tab:e0_crosscheck_decomposition`, `tab:e0_metric_sensitivity_*`, `fig e0_metric_crosscheck_diff` |
-| E1–E8 | Stages C–G | | | | |
+| E1 tracking | `run_e1_tracking.py` | `E1_tracking.yaml` | `results/E1/*_tracking_*.json`, `*_per_sequence.csv` | `20_tracking.ipynb` | – |
+| E1 detection, E2–E8 | Stages C–G | | | | |
 
 ## Layout
 

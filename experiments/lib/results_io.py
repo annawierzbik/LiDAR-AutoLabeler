@@ -75,6 +75,20 @@ def start_run(experiment_id: str, config: dict, seed: int = 0, tag: str = "", *,
     }
 
 
+def log_start(run: dict, root: Path = RESULTS_ROOT) -> Path:
+    """Write <run_id>.start.json next to where the result will go, before the run does any work:
+    git commit (repo and OpenPCDet), nvidia-smi, shared resources and the config. Kept when the run
+    fails, so a missing result file can still be traced."""
+    env = run.get("environment", {})
+    record = {k: run.get(k) for k in ("experiment_id", "run_id", "timestamp", "git", "openpcdet_git",
+                                      "config", "model", "weights", "split", "detector_fov")}
+    record.update({k: env.get(k) for k in ("nvidia_smi", "shared_resources", "openpcdet_patch")})
+    path = Path(root) / run["experiment_id"] / f"{run['run_id']}.start.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(_jsonable(record), indent=2, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
 def finish_run(run: dict, metrics: dict | None = None, timing: dict | None = None, notes: str = "",
                root: Path = RESULTS_ROOT, **extra) -> Path:
     run = dict(run)
@@ -94,4 +108,5 @@ def finish_run(run: dict, metrics: dict | None = None, timing: dict | None = Non
 def load_results(experiment_id: str, root: Path = RESULTS_ROOT) -> list[dict]:
     """All run records of one experiment, oldest first (run ids sort by time)."""
     folder = Path(root) / experiment_id
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))
+            if not p.name.endswith(".start.json")]

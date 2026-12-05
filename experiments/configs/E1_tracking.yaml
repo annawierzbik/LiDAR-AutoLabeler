@@ -1,0 +1,20 @@
+# E1 tracking baseline: Detector + Tracker with system defaults on the v2 dev sequences.
+# Model choice (experiments/README.md "Model choice for E1-E5"): clean_666 with the camera crop;
+# zoo / full_666 only as a reference and only on the 7 clean sequences (--set model=... and
+# "sequences=['0001','0004','0007','0008','0015','0019','0020']").
+experiment_id: E1
+seed: 0
+purpose: baseline
+detector_fov: auto                 # camera crop: every KITTI tracking sequence has a calibration
+model: clean_666
+sequences: kitti_tracking_dev_test_v2.json:dev   # test only with --final --frozen-from <dev run id>
+models:
+  clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  zoo:          {cfg: OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml, weights: checkpoints/pointpillar_7728.pth}
+  full_666:     {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_full.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_full/seed666/pointpillar_train_full_seed666.pth}
+tracking:
+  threshold: 0.5                   # score threshold of the detections given to the tracker (system default)
+  match_iou: 0.3                   # CLEAR MOT matching: 3D IoU >= match_iou (parameter)
+  tracker: {}                      # tracking.tracker.Tracker defaults: iou_threshold 0.1, max_age 3, min_hits 3
