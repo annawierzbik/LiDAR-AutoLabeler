@@ -1,0 +1,814 @@
+{
+  "experiment_id": "E0",
+  "run_id": "20261205-141503_metric_crosscheck_5d22ae",
+  "timestamp": "2026-12-05T14:15:03+01:00",
+  "git": {
+    "commit": "a5032540feefc4a60844c1bd43d4a6a1a346e1f4",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "cdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ]
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pya503254",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    }
+  },
+  "config": {
+    "seed": 0,
+    "split": "val",
+    "weights": "checkpoints/pointpillar_7728.pth",
+    "openpcdet_result": "OpenPCDet/output/kitti_models/pointpillar/e0_crosscheck/eval/epoch_7728/val/default/result.pkl",
+    "reference_eval_dict": "results/E0/cache/reference_eval_dict.pkl",
+    "iou_check_frames": 300,
+    "variants": {
+      "repo_default": {},
+      "no_fov_filter": {
+        "fov_filter": false
+      },
+      "ignore_none": {
+        "ignore": "none"
+      },
+      "ignore_kitti_classes": {
+        "ignore": "kitti"
+      },
+      "ignore_kitti_classes_class_iou": {
+        "ignore": "kitti",
+        "ignore_iou": "class"
+      },
+      "dontcare_2d": {
+        "dontcare_2d": 0.5
+      },
+      "difficulty_moderate": {
+        "difficulty": "moderate"
+      },
+      "difficulty_hard": {
+        "difficulty": "hard"
+      },
+      "kitti_rules_no_difficulty": {
+        "ignore": "kitti",
+        "ignore_iou": "class",
+        "fov_filter": false
+      },
+      "repo_default_bev": {
+        "iou": "bev"
+      }
+    },
+    "aligned_rules": {
+      "ignore": "kitti",
+      "ignore_iou": "class",
+      "fov_filter": false,
+      "dontcare_2d": null
+    },
+    "tracking_dev": {
+      "enabled": true,
+      "detector_fov": "none",
+      "variants": {
+        "repo_default": {},
+        "ignore_person": {
+          "extra_ignore": [
+            "Person"
+          ]
+        },
+        "ignore_none": {
+          "ignore": "none"
+        },
+        "ignore_kitti_classes": {
+          "ignore": "kitti"
+        }
+      }
+    }
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_object",
+  "split": "val",
+  "model": "pointpillar",
+  "weights": "checkpoints/pointpillar_7728.pth",
+  "detector_fov": {
+    "val": "openpcdet_fov_points_only",
+    "tracking_dev": "none"
+  },
+  "metrics": {
+    "openpcdet": {
+      "R40": {
+        "Car": {
+          "3d": {
+            "easy": 87.75049430829156,
+            "moderate": 78.38602783498894,
+            "hard": 75.18113592371499
+          },
+          "bev": {
+            "easy": 92.03982389458056,
+            "moderate": 88.04627507570467,
+            "hard": 86.66170531879762
+          }
+        },
+        "Pedestrian": {
+          "3d": {
+            "easy": 57.291314425380115,
+            "moderate": 51.41773402443721,
+            "hard": 46.8644150016439
+          },
+          "bev": {
+            "easy": 61.59104757066418,
+            "moderate": 56.00929259389098,
+            "hard": 52.046363894859326
+          }
+        },
+        "Cyclist": {
+          "3d": {
+            "easy": 81.57148072615087,
+            "moderate": 62.94012159249157,
+            "hard": 58.976270017601664
+          },
+          "bev": {
+            "easy": 85.27434605172326,
+            "moderate": 66.34984958470787,
+            "hard": 62.363185688906576
+          }
+        }
+      },
+      "all": {
+        "Car_aos/easy_R40": 95.63351657097769,
+        "Car_aos/moderate_R40": 92.03510986446378,
+        "Car_aos/hard_R40": 90.96979501418316,
+        "Car_3d/easy_R40": 87.75049430829156,
+        "Car_3d/moderate_R40": 78.38602783498894,
+        "Car_3d/hard_R40": 75.18113592371499,
+        "Car_bev/easy_R40": 92.03982389458056,
+        "Car_bev/moderate_R40": 88.04627507570467,
+        "Car_bev/hard_R40": 86.66170531879762,
+        "Car_image/easy_R40": 95.65690590205892,
+        "Car_image/moderate_R40": 92.24572328562337,
+        "Car_image/hard_R40": 91.318701615023,
+        "Pedestrian_aos/easy_R40": 45.81728819693181,
+        "Pedestrian_aos/moderate_R40": 42.9834138996574,
+        "Pedestrian_aos/hard_R40": 40.02413867140396,
+        "Pedestrian_3d/easy_R40": 57.291314425380115,
+        "Pedestrian_3d/moderate_R40": 51.41773402443721,
+        "Pedestrian_3d/hard_R40": 46.8644150016439,
+        "Pedestrian_bev/easy_R40": 61.59104757066418,
+        "Pedestrian_bev/moderate_R40": 56.00929259389098,
+        "Pedestrian_bev/hard_R40": 52.046363894859326,
+        "Pedestrian_image/easy_R40": 66.58386043758246,
+        "Pedestrian_image/moderate_R40": 62.428330353110105,
+        "Pedestrian_image/hard_R40": 58.795810877571085,
+        "Cyclist_aos/easy_R40": 87.90348411719157,
+        "Cyclist_aos/moderate_R40": 71.98481829871814,
+        "Cyclist_aos/hard_R40": 67.82476375923065,
+        "Cyclist_3d/easy_R40": 81.57148072615087,
+        "Cyclist_3d/moderate_R40": 62.94012159249157,
+        "Cyclist_3d/hard_R40": 58.976270017601664,
+        "Cyclist_bev/easy_R40": 85.27434605172326,
+        "Cyclist_bev/moderate_R40": 66.34984958470787,
+        "Cyclist_bev/hard_R40": 62.363185688906576,
+        "Cyclist_image/easy_R40": 88.56342939486274,
+        "Cyclist_image/moderate_R40": 74.04403393799339,
+        "Cyclist_image/hard_R40": 69.81623743640381
+      },
+      "text": "Car AP@0.70, 0.70, 0.70:\nbbox AP:90.7821, 89.8122, 88.7948\nbev  AP:89.6601, 87.1623, 84.3731\n3d   AP:86.4583, 77.2761, 74.6539\naos  AP:90.77, 89.62, 88.48\nCar AP_R40@0.70, 0.70, 0.70:\nbbox AP:95.6569, 92.2457, 91.3187\nbev  AP:92.0398, 88.0463, 86.6617\n3d   AP:87.7505, 78.3860, 75.1811\naos  AP:95.63, 92.04, 90.97\nCar AP@0.70, 0.50, 0.50:\nbbox AP:90.7821, 89.8122, 88.7948\nbev  AP:90.7894, 90.1813, 89.4641\n3d   AP:90.7894, 90.0675, 89.2500\naos  AP:90.77, 89.62, 88.48\nCar AP_R40@0.70, 0.50, 0.50:\nbbox AP:95.6569, 92.2457, 91.3187\nbev  AP:95.6929, 94.7065, 93.9985\n3d   AP:95.6816, 94.3708, 93.4252\naos  AP:95.63, 92.04, 90.97\nPedestrian AP@0.50, 0.50, 0.50:\nbbox AP:66.5577, 62.4874, 59.3026\nbev  AP:61.6242, 56.2708, 52.6025\n3d   AP:57.7378, 52.2963, 47.9006\naos  AP:48.57, 45.61, 42.93\nPedestrian AP_R40@0.50, 0.50, 0.50:\nbbox AP:66.5839, 62.4283, 58.7958\nbev  AP:61.5910, 56.0093, 52.0464\n3d   AP:57.2913, 51.4177, 46.8644\naos  AP:45.82, 42.98, 40.02\nPedestrian AP@0.50, 0.25, 0.25:\nbbox AP:66.5577, 62.4874, 59.3026\nbev  AP:72.5103, 69.5073, 66.4554\n3d   AP:72.4406, 69.3280, 65.3153\naos  AP:48.57, 45.61, 42.93\nPedestrian AP_R40@0.50, 0.25, 0.25:\nbbox AP:66.5839, 62.4283, 58.7958\nbev  AP:73.8700, 70.4749, 66.6432\n3d   AP:73.7867, 70.2118, 66.0447\naos  AP:45.82, 42.98, 40.02\nCyclist AP@0.50, 0.50, 0.50:\nbbox AP:85.2661, 72.9950, 69.0303\nbev  AP:82.2716, 66.2668, 62.6416\n3d   AP:80.0483, 62.6863, 59.6888\naos  AP:84.72, 71.11, 67.17\nCyclist AP_R40@0.50, 0.50, 0.50:\nbbox AP:88.5634, 74.0440, 69.8162\nbev  AP:85.2743, 66.3498, 62.3632\n3d   AP:81.5715, 62.9401, 58.9763\naos  AP:87.90, 71.98, 67.82\nCyclist AP@0.50, 0.25, 0.25:\nbbox AP:85.2661, 72.9950, 69.0303\nbev  AP:86.6180, 70.6053, 66.9205\n3d   AP:86.6180, 70.6053, 66.9205\naos  AP:84.72, 71.11, 67.17\nCyclist AP_R40@0.50, 0.25, 0.25:\nbbox AP:88.5634, 74.0440, 69.8162\nbev  AP:88.8979, 71.7383, 67.7695\n3d   AP:88.8979, 71.7383, 67.7695\naos  AP:87.90, 71.98, 67.82\n",
+      "num_frames": 3769,
+      "vs_unmodified_evaluator": {
+        "keys": 36,
+        "max_abs_diff_pp": 0.0,
+        "nonzero": []
+      }
+    },
+    "gt_conversion": {
+      "num_objects": 20870,
+      "max_abs_center_m": 0.022188433124901152,
+      "max_abs_dims_m": 0.0,
+      "max_abs_heading_rad": 4.440892098500626e-16
+    },
+    "iou": {
+      "3d": {
+        "frames": 300,
+        "pairs": 31336,
+        "overlapping_pairs": 1503,
+        "max_abs_diff": 0.028764963921025788,
+        "pairs_diff_gt_1e-3": 1188,
+        "pairs_diff_gt_1e-2": 102
+      },
+      "bev": {
+        "frames": 300,
+        "pairs": 31336,
+        "overlapping_pairs": 1503,
+        "max_abs_diff": 0.03470156920776535,
+        "pairs_diff_gt_1e-3": 1216,
+        "pairs_diff_gt_1e-2": 148
+      }
+    },
+    "repo_default": {
+      "runner_path": {
+        "Car": {
+          "AP40": 66.84681122204229,
+          "num_gt": 14385
+        },
+        "Pedestrian": {
+          "AP40": 44.94050350876476,
+          "num_gt": 2280
+        },
+        "Cyclist": {
+          "AP40": 54.73827616841511,
+          "num_gt": 893
+        }
+      },
+      "variant_machinery": {
+        "Car": {
+          "AP40": 66.84681122204229,
+          "num_gt": 14385
+        },
+        "Pedestrian": {
+          "AP40": 44.94050350876476,
+          "num_gt": 2280
+        },
+        "Cyclist": {
+          "AP40": 54.73827616841511,
+          "num_gt": 893
+        }
+      },
+      "identical": true
+    },
+    "variants": {
+      "repo_default": {
+        "rules": {
+          "ignore": "repo",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 66.84681122204229,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 44.94050350876476,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 54.73827616841511,
+            "num_gt": 893
+          }
+        }
+      },
+      "no_fov_filter": {
+        "rules": {
+          "ignore": "repo",
+          "ignore_iou": 0.3,
+          "fov_filter": false,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 67.06949701314514,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 44.94050350876476,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 54.80649760170395,
+            "num_gt": 893
+          }
+        }
+      },
+      "ignore_none": {
+        "rules": {
+          "ignore": "none",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 65.90660084694845,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 44.920777352618735,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 54.70720080047481,
+            "num_gt": 893
+          }
+        }
+      },
+      "ignore_kitti_classes": {
+        "rules": {
+          "ignore": "kitti",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 66.83315593981263,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 44.94050350876476,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 54.70720080047481,
+            "num_gt": 893
+          }
+        }
+      },
+      "ignore_kitti_classes_class_iou": {
+        "rules": {
+          "ignore": "kitti",
+          "ignore_iou": "class",
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 66.77605895449041,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 44.92670412824614,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 54.70720080047481,
+            "num_gt": 893
+          }
+        }
+      },
+      "dontcare_2d": {
+        "rules": {
+          "ignore": "repo",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": 0.5,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 67.03205522607185,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 45.4548834692557,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 56.28311372314698,
+            "num_gt": 893
+          }
+        }
+      },
+      "difficulty_moderate": {
+        "rules": {
+          "ignore": "repo",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": "moderate",
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 78.27360216001023,
+            "num_gt": 7874
+          },
+          "Pedestrian": {
+            "AP40": 51.870487818447906,
+            "num_gt": 1739
+          },
+          "Cyclist": {
+            "AP40": 62.941566474751006,
+            "num_gt": 544
+          }
+        }
+      },
+      "difficulty_hard": {
+        "rules": {
+          "ignore": "repo",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": "hard",
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 74.53485035254545,
+            "num_gt": 10960
+          },
+          "Pedestrian": {
+            "AP40": 46.802253474224095,
+            "num_gt": 2172
+          },
+          "Cyclist": {
+            "AP40": 59.02532104956582,
+            "num_gt": 600
+          }
+        }
+      },
+      "kitti_rules_no_difficulty": {
+        "rules": {
+          "ignore": "kitti",
+          "ignore_iou": "class",
+          "fov_filter": false,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "3d"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 67.00175005925757,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 44.92670412824614,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 54.775028668693615,
+            "num_gt": 893
+          }
+        }
+      },
+      "repo_default_bev": {
+        "rules": {
+          "ignore": "repo",
+          "ignore_iou": 0.3,
+          "fov_filter": true,
+          "dontcare_2d": null,
+          "difficulty": null,
+          "iou": "bev"
+        },
+        "AP": {
+          "Car": {
+            "AP40": 79.85718531261276,
+            "num_gt": 14385
+          },
+          "Pedestrian": {
+            "AP40": 49.7578128971805,
+            "num_gt": 2280
+          },
+          "Cyclist": {
+            "AP40": 57.330739982939896,
+            "num_gt": 893
+          }
+        }
+      }
+    },
+    "aligned": {
+      "rules": {
+        "ignore": "kitti",
+        "ignore_iou": "class",
+        "fov_filter": false,
+        "dontcare_2d": null
+      },
+      "results": {
+        "3d/easy": {
+          "Car": {
+            "repo_AP40": 86.98889022199536,
+            "openpcdet_R40": 87.75049430829156,
+            "diff_pp": -0.7616040862962024,
+            "num_gt_repo": 2906
+          },
+          "Pedestrian": {
+            "repo_AP40": 56.988839078851164,
+            "openpcdet_R40": 57.291314425380115,
+            "diff_pp": -0.3024753465289507,
+            "num_gt_repo": 1134
+          },
+          "Cyclist": {
+            "repo_AP40": 81.09888728192199,
+            "openpcdet_R40": 81.57148072615087,
+            "diff_pp": -0.4725934442288775,
+            "num_gt_repo": 281
+          }
+        },
+        "3d/moderate": {
+          "Car": {
+            "repo_AP40": 77.4931657012566,
+            "openpcdet_R40": 78.38602783498894,
+            "diff_pp": -0.8928621337323364,
+            "num_gt_repo": 7874
+          },
+          "Pedestrian": {
+            "repo_AP40": 51.28606791372097,
+            "openpcdet_R40": 51.41773402443721,
+            "diff_pp": -0.1316661107162389,
+            "num_gt_repo": 1739
+          },
+          "Cyclist": {
+            "repo_AP40": 62.51932250184944,
+            "openpcdet_R40": 62.94012159249157,
+            "diff_pp": -0.4207990906421344,
+            "num_gt_repo": 544
+          }
+        },
+        "3d/hard": {
+          "Car": {
+            "repo_AP40": 74.08527315025084,
+            "openpcdet_R40": 75.18113592371499,
+            "diff_pp": -1.0958627734641482,
+            "num_gt_repo": 10960
+          },
+          "Pedestrian": {
+            "repo_AP40": 46.67223808636959,
+            "openpcdet_R40": 46.8644150016439,
+            "diff_pp": -0.19217691527430958,
+            "num_gt_repo": 2172
+          },
+          "Cyclist": {
+            "repo_AP40": 58.66961831428563,
+            "openpcdet_R40": 58.976270017601664,
+            "diff_pp": -0.3066517033160352,
+            "num_gt_repo": 600
+          }
+        },
+        "bev/easy": {
+          "Car": {
+            "repo_AP40": 91.10028966263555,
+            "openpcdet_R40": 92.03982389458056,
+            "diff_pp": -0.939534231945018,
+            "num_gt_repo": 2906
+          },
+          "Pedestrian": {
+            "repo_AP40": 61.30804669174867,
+            "openpcdet_R40": 61.59104757066418,
+            "diff_pp": -0.28300087891550874,
+            "num_gt_repo": 1134
+          },
+          "Cyclist": {
+            "repo_AP40": 84.42720462463909,
+            "openpcdet_R40": 85.27434605172326,
+            "diff_pp": -0.8471414270841677,
+            "num_gt_repo": 281
+          }
+        },
+        "bev/moderate": {
+          "Car": {
+            "repo_AP40": 87.17366564644605,
+            "openpcdet_R40": 88.04627507570467,
+            "diff_pp": -0.8726094292586168,
+            "num_gt_repo": 7874
+          },
+          "Pedestrian": {
+            "repo_AP40": 55.70995053674148,
+            "openpcdet_R40": 56.00929259389098,
+            "diff_pp": -0.29934205714950224,
+            "num_gt_repo": 1739
+          },
+          "Cyclist": {
+            "repo_AP40": 65.67906414014824,
+            "openpcdet_R40": 66.34984958470787,
+            "diff_pp": -0.6707854445596269,
+            "num_gt_repo": 544
+          }
+        },
+        "bev/hard": {
+          "Car": {
+            "repo_AP40": 85.5465617029499,
+            "openpcdet_R40": 86.66170531879762,
+            "diff_pp": -1.115143615847714,
+            "num_gt_repo": 10960
+          },
+          "Pedestrian": {
+            "repo_AP40": 51.63400495656356,
+            "openpcdet_R40": 52.046363894859326,
+            "diff_pp": -0.41235893829576753,
+            "num_gt_repo": 2172
+          },
+          "Cyclist": {
+            "repo_AP40": 61.59236072212981,
+            "openpcdet_R40": 62.363185688906576,
+            "diff_pp": -0.7708249667767646,
+            "num_gt_repo": 600
+          }
+        }
+      },
+      "max_abs_diff_pp": 1.115143615847714
+    },
+    "decomposition": {
+      "repo_gt_openpcdet": {
+        "easy": {
+          "Car": 86.97771546747678,
+          "Pedestrian": 57.22616705510675,
+          "Cyclist": 81.13523696898382
+        },
+        "moderate": {
+          "Car": 77.73914784953611,
+          "Pedestrian": 51.42044057032261,
+          "Cyclist": 62.763313829981534
+        },
+        "hard": {
+          "Car": 74.38868382669968,
+          "Pedestrian": 46.85430254121449,
+          "Cyclist": 58.922485256113234
+        }
+      },
+      "repo_gt_openpcdet_kitti_sampling": {
+        "easy": {
+          "Car": 87.8000742798195,
+          "Pedestrian": 57.33228659820476,
+          "Cyclist": 81.57148072615088
+        },
+        "moderate": {
+          "Car": 78.49747605226146,
+          "Pedestrian": 51.56622415657163,
+          "Cyclist": 63.01563008708931
+        },
+        "hard": {
+          "Car": 75.30568943084963,
+          "Pedestrian": 47.01030825883515,
+          "Cyclist": 59.05070862580877
+        }
+      },
+      "openpcdet_without_small_detections": {
+        "moderate": {
+          "Car": 78.38602783498894,
+          "Pedestrian": 51.41773402443721,
+          "Cyclist": 62.94012159249157
+        },
+        "hard": {
+          "Car": 75.18113592371499,
+          "Pedestrian": 46.8644150016439,
+          "Cyclist": 58.976270017601664
+        }
+      },
+      "openpcdet_R40_3d": {
+        "easy": {
+          "Car": 87.75049430829156,
+          "Pedestrian": 57.291314425380115,
+          "Cyclist": 81.57148072615087
+        },
+        "moderate": {
+          "Car": 78.38602783498894,
+          "Pedestrian": 51.41773402443721,
+          "Cyclist": 62.94012159249157
+        },
+        "hard": {
+          "Car": 75.18113592371499,
+          "Pedestrian": 46.8644150016439,
+          "Cyclist": 58.976270017601664
+        }
+      }
+    },
+    "tracking_dev": {
+      "split_access": {
+        "split": "dev",
+        "final": false,
+        "frozen_from": null
+      },
+      "sequences": [
+        "0008",
+        "0019",
+        "0020"
+      ],
+      "num_frames": 2286,
+      "label_counts": {
+        "DontCare": 5134,
+        "Car": 7470,
+        "Van": 1541,
+        "Misc": 534,
+        "Truck": 175,
+        "Pedestrian": 6088,
+        "Cyclist": 308,
+        "Person": 509,
+        "Tram": 417
+      },
+      "variants": {
+        "repo_default": {
+          "Car": {
+            "AP40": 62.69523793108034,
+            "num_gt": 7470
+          },
+          "Pedestrian": {
+            "AP40": 62.34690428589778,
+            "num_gt": 6088
+          },
+          "Cyclist": {
+            "AP40": 82.48993737141505,
+            "num_gt": 308
+          }
+        },
+        "ignore_person": {
+          "Car": {
+            "AP40": 62.69523793108034,
+            "num_gt": 7470
+          },
+          "Pedestrian": {
+            "AP40": 62.37630576313469,
+            "num_gt": 6088
+          },
+          "Cyclist": {
+            "AP40": 82.48993737141505,
+            "num_gt": 308
+          }
+        },
+        "ignore_none": {
+          "Car": {
+            "AP40": 61.98349095503543,
+            "num_gt": 7470
+          },
+          "Pedestrian": {
+            "AP40": 62.346467533158666,
+            "num_gt": 6088
+          },
+          "Cyclist": {
+            "AP40": 82.43858102073342,
+            "num_gt": 308
+          }
+        },
+        "ignore_kitti_classes": {
+          "Car": {
+            "AP40": 62.69512941044552,
+            "num_gt": 7470
+          },
+          "Pedestrian": {
+            "AP40": 62.346467533158666,
+            "num_gt": 6088
+          },
+          "Cyclist": {
+            "AP40": 82.43858102073342,
+            "num_gt": 308
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "openpcdet_eval_s": 91.2756090000039,
+    "checks_s": 26.112083400017582,
+    "repo_default_s": 7.664911600062624,
+    "variants_s": 8.790992200025357,
+    "aligned_s": 1.4906120999949053,
+    "decomposition_s": 78.19894819997717,
+    "tracking_dev_s": 6.242008600034751
+  },
+  "notes": "Predictions from OpenPCDet tools/test.py (result.pkl). OpenPCDet evaluator run with the CPU rotate_iou stand-in (experiments/lib/kitti_eval.py)."
+}

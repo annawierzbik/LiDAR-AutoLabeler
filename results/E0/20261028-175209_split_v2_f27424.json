@@ -1,0 +1,206 @@
+{
+  "experiment_id": "E0",
+  "run_id": "20261028-175209_split_v2_f27424",
+  "timestamp": "2026-10-28T17:52:09+01:00",
+  "git": {
+    "commit": "ab077003a1c0b3d0794f8096aa3ccbcd0b070148",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/",
+      "splits/",
+      "tests/test_experiments/"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "cdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ]
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pyab07700",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    }
+  },
+  "config": {
+    "name": "v2",
+    "file": "kitti_tracking_dev_test_v2.json",
+    "description": "All 21 KITTI tracking training sequences split by whole sequences. For detectors trained on ImageSets/train_clean.txt (no frames from the raw drives of any of these sequences). Tune on dev only; test needs --final.",
+    "tracking_split": "training",
+    "sequences": "all",
+    "test_fraction": 0.5,
+    "split_seed": 0
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_tracking",
+  "split": "training",
+  "model": null,
+  "weights": null,
+  "metrics": {
+    "name": "v2",
+    "description": "All 21 KITTI tracking training sequences split by whole sequences. For detectors trained on ImageSets/train_clean.txt (no frames from the raw drives of any of these sequences). Tune on dev only; test needs --final.",
+    "seed": 0,
+    "test_fraction": 0.5,
+    "sequences": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
+    "dev": [
+      "0001",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0012",
+      "0013",
+      "0015",
+      "0016",
+      "0020"
+    ],
+    "test": [
+      "0000",
+      "0002",
+      "0003",
+      "0009",
+      "0010",
+      "0011",
+      "0014",
+      "0017",
+      "0018",
+      "0019"
+    ],
+    "balance": {
+      "dev": {
+        "sequences": 11,
+        "frames": 4354,
+        "frame_fraction": 0.5439780109945027
+      },
+      "test": {
+        "sequences": 10,
+        "frames": 3650,
+        "frame_fraction": 0.45602198900549723
+      }
+    },
+    "label_counts": {
+      "dev": {
+        "boxes": {
+          "Car": 16059,
+          "Cyclist": 1286,
+          "DontCare": 10584,
+          "Misc": 627,
+          "Pedestrian": 4016,
+          "Person": 167,
+          "Tram": 51,
+          "Truck": 468,
+          "Van": 1729
+        },
+        "tracks": {
+          "Car": 363,
+          "Cyclist": 24,
+          "DontCare": 11,
+          "Misc": 14,
+          "Pedestrian": 83,
+          "Person": 14,
+          "Tram": 1,
+          "Truck": 10,
+          "Van": 32
+        }
+      },
+      "test": {
+        "boxes": {
+          "Car": 11241,
+          "Cyclist": 652,
+          "DontCare": 7455,
+          "Misc": 166,
+          "Pedestrian": 7454,
+          "Person": 509,
+          "Tram": 544,
+          "Truck": 721,
+          "Van": 1572
+        },
+        "tracks": {
+          "Car": 216,
+          "Cyclist": 13,
+          "DontCare": 10,
+          "Misc": 4,
+          "Pedestrian": 84,
+          "Person": 20,
+          "Tram": 11,
+          "Truck": 3,
+          "Van": 25
+        }
+      }
+    },
+    "frozen": true,
+    "created_by_run": "20261028-175209_split_v2_f27424"
+  },
+  "timing": {},
+  "notes": "split file: C:\\Users\\aniaw\\LiDAR-AutoLabeler\\splits\\kitti_tracking_dev_test_v2.json"
+}

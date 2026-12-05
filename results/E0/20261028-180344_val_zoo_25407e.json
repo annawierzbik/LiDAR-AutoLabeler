@@ -1,0 +1,183 @@
+{
+  "experiment_id": "E0",
+  "run_id": "20261028-180344_val_zoo_25407e",
+  "timestamp": "2026-10-28T18:03:44+01:00",
+  "git": {
+    "commit": "ab077003a1c0b3d0794f8096aa3ccbcd0b070148",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/",
+      "splits/",
+      "tests/test_experiments/"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "cdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ]
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pyab07700",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    }
+  },
+  "config": {
+    "experiment_id": "E0",
+    "seed": 0,
+    "model": "zoo",
+    "batch_size": 4,
+    "models": {
+      "zoo": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml",
+        "weights": "checkpoints/pointpillar_7728.pth"
+      },
+      "full_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_full.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_full/seed666/pointpillar_train_full_seed666.pth"
+      },
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      }
+    }
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_object",
+  "split": "val",
+  "model": "zoo",
+  "weights": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints\\pointpillar_7728.pth",
+  "metrics": {
+    "R40": {
+      "Car": {
+        "3d": {
+          "easy": 87.75049430829156,
+          "moderate": 78.38602783498894,
+          "hard": 75.18113592371499
+        },
+        "bev": {
+          "easy": 92.03982389458056,
+          "moderate": 88.04627507570467,
+          "hard": 86.66170531879762
+        }
+      },
+      "Pedestrian": {
+        "3d": {
+          "easy": 57.291314425380115,
+          "moderate": 51.41773402443721,
+          "hard": 46.8644150016439
+        },
+        "bev": {
+          "easy": 61.59104757066418,
+          "moderate": 56.00929259389098,
+          "hard": 52.046363894859326
+        }
+      },
+      "Cyclist": {
+        "3d": {
+          "easy": 81.57148072615087,
+          "moderate": 62.94012159249157,
+          "hard": 58.976270017601664
+        },
+        "bev": {
+          "easy": 85.27434605172326,
+          "moderate": 66.34984958470787,
+          "hard": 62.363185688906576
+        }
+      }
+    },
+    "all": {
+      "Car_aos/easy_R40": 95.63351657097769,
+      "Car_aos/moderate_R40": 92.03510986446378,
+      "Car_aos/hard_R40": 90.96979501418316,
+      "Car_3d/easy_R40": 87.75049430829156,
+      "Car_3d/moderate_R40": 78.38602783498894,
+      "Car_3d/hard_R40": 75.18113592371499,
+      "Car_bev/easy_R40": 92.03982389458056,
+      "Car_bev/moderate_R40": 88.04627507570467,
+      "Car_bev/hard_R40": 86.66170531879762,
+      "Car_image/easy_R40": 95.65690590205892,
+      "Car_image/moderate_R40": 92.24572328562337,
+      "Car_image/hard_R40": 91.318701615023,
+      "Pedestrian_aos/easy_R40": 45.81728819693181,
+      "Pedestrian_aos/moderate_R40": 42.9834138996574,
+      "Pedestrian_aos/hard_R40": 40.02413867140396,
+      "Pedestrian_3d/easy_R40": 57.291314425380115,
+      "Pedestrian_3d/moderate_R40": 51.41773402443721,
+      "Pedestrian_3d/hard_R40": 46.8644150016439,
+      "Pedestrian_bev/easy_R40": 61.59104757066418,
+      "Pedestrian_bev/moderate_R40": 56.00929259389098,
+      "Pedestrian_bev/hard_R40": 52.046363894859326,
+      "Pedestrian_image/easy_R40": 66.58386043758246,
+      "Pedestrian_image/moderate_R40": 62.428330353110105,
+      "Pedestrian_image/hard_R40": 58.795810877571085,
+      "Cyclist_aos/easy_R40": 87.90348411719157,
+      "Cyclist_aos/moderate_R40": 71.98481829871814,
+      "Cyclist_aos/hard_R40": 67.82476375923065,
+      "Cyclist_3d/easy_R40": 81.57148072615087,
+      "Cyclist_3d/moderate_R40": 62.94012159249157,
+      "Cyclist_3d/hard_R40": 58.976270017601664,
+      "Cyclist_bev/easy_R40": 85.27434605172326,
+      "Cyclist_bev/moderate_R40": 66.34984958470787,
+      "Cyclist_bev/hard_R40": 62.363185688906576,
+      "Cyclist_image/easy_R40": 88.56342939486274,
+      "Cyclist_image/moderate_R40": 74.04403393799339,
+      "Cyclist_image/hard_R40": 69.81623743640381
+    },
+    "text": "Car AP@0.70, 0.70, 0.70:\nbbox AP:90.7821, 89.8122, 88.7948\nbev  AP:89.6601, 87.1623, 84.3731\n3d   AP:86.4583, 77.2761, 74.6539\naos  AP:90.77, 89.62, 88.48\nCar AP_R40@0.70, 0.70, 0.70:\nbbox AP:95.6569, 92.2457, 91.3187\nbev  AP:92.0398, 88.0463, 86.6617\n3d   AP:87.7505, 78.3860, 75.1811\naos  AP:95.63, 92.04, 90.97\nCar AP@0.70, 0.50, 0.50:\nbbox AP:90.7821, 89.8122, 88.7948\nbev  AP:90.7894, 90.1813, 89.4641\n3d   AP:90.7894, 90.0675, 89.2500\naos  AP:90.77, 89.62, 88.48\nCar AP_R40@0.70, 0.50, 0.50:\nbbox AP:95.6569, 92.2457, 91.3187\nbev  AP:95.6929, 94.7065, 93.9985\n3d   AP:95.6816, 94.3708, 93.4252\naos  AP:95.63, 92.04, 90.97\nPedestrian AP@0.50, 0.50, 0.50:\nbbox AP:66.5577, 62.4874, 59.3026\nbev  AP:61.6242, 56.2708, 52.6025\n3d   AP:57.7378, 52.2963, 47.9006\naos  AP:48.57, 45.61, 42.93\nPedestrian AP_R40@0.50, 0.50, 0.50:\nbbox AP:66.5839, 62.4283, 58.7958\nbev  AP:61.5910, 56.0093, 52.0464\n3d   AP:57.2913, 51.4177, 46.8644\naos  AP:45.82, 42.98, 40.02\nPedestrian AP@0.50, 0.25, 0.25:\nbbox AP:66.5577, 62.4874, 59.3026\nbev  AP:72.5103, 69.5073, 66.4554\n3d   AP:72.4406, 69.3280, 65.3153\naos  AP:48.57, 45.61, 42.93\nPedestrian AP_R40@0.50, 0.25, 0.25:\nbbox AP:66.5839, 62.4283, 58.7958\nbev  AP:73.8700, 70.4749, 66.6432\n3d   AP:73.7867, 70.2118, 66.0447\naos  AP:45.82, 42.98, 40.02\nCyclist AP@0.50, 0.50, 0.50:\nbbox AP:85.2661, 72.9950, 69.0303\nbev  AP:82.2716, 66.2668, 62.6416\n3d   AP:80.0483, 62.6863, 59.6888\naos  AP:84.72, 71.11, 67.17\nCyclist AP_R40@0.50, 0.50, 0.50:\nbbox AP:88.5634, 74.0440, 69.8162\nbev  AP:85.2743, 66.3498, 62.3632\n3d   AP:81.5715, 62.9401, 58.9763\naos  AP:87.90, 71.98, 67.82\nCyclist AP@0.50, 0.25, 0.25:\nbbox AP:85.2661, 72.9950, 69.0303\nbev  AP:86.6180, 70.6053, 66.9205\n3d   AP:86.6180, 70.6053, 66.9205\naos  AP:84.72, 71.11, 67.17\nCyclist AP_R40@0.50, 0.25, 0.25:\nbbox AP:88.5634, 74.0440, 69.8162\nbev  AP:88.8979, 71.7383, 67.7695\n3d   AP:88.8979, 71.7383, 67.7695\naos  AP:87.90, 71.98, 67.82\n",
+    "result_pkl": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet\\output\\kitti_models\\pointpillar\\eval_zoo\\eval\\epoch_7728\\val\\default\\result.pkl",
+    "test_py_exit": 1
+  },
+  "timing": {
+    "test_py_s": 107.85930799995549,
+    "evaluation_s": 85.13059740001336
+  },
+  "notes": "test.py log: C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet\\output\\kitti_models\\pointpillar\\eval_zoo\\test_20261028-180344_val_zoo_25407e.log"
+}

@@ -51,6 +51,15 @@ Thumbs.db
 *.mp4
 *.gif
 results/
+# ...except the experiment result files (small JSON with metadata) and their notes; never the caches
+!/results/
+/results/*
+!/results/E*/
+/results/E*/**
+!/results/E*/**/
+!/results/E*/**/*.json
+!/results/E*/**/README.md
+/results/E*/cache/
 
 # --- Deployment (docker-compose.yml): secrets and TLS keys stay local ---
 .env

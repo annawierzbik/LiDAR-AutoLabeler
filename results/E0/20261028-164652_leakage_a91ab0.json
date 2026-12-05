@@ -1,0 +1,474 @@
+{
+  "experiment_id": "E0",
+  "run_id": "20261028-164652_leakage_a91ab0",
+  "timestamp": "2026-10-28T16:46:52+01:00",
+  "git": {
+    "commit": "ab077003a1c0b3d0794f8096aa3ccbcd0b070148",
+    "dirty": true,
+    "dirty_files": [
+      "experiments/"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "cdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ]
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pyab07700",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    }
+  },
+  "config": {
+    "seed": 0,
+    "tracking_split": "training",
+    "detector_train_split": "train",
+    "contamination_rule": "frame",
+    "test_fraction": 0.5,
+    "split_seed": 0
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_tracking+kitti_object",
+  "split": "training",
+  "model": null,
+  "weights": null,
+  "metrics": {
+    "sequences": {
+      "0000": {
+        "num_frames": 154,
+        "num_matched_frames": 10,
+        "raw_drives": [
+          "2011_09_26_drive_0005_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 10
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0001": {
+        "num_frames": 443,
+        "num_matched_frames": 287,
+        "raw_drives": [
+          "2011_09_26_drive_0009_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 287
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      },
+      "0002": {
+        "num_frames": 233,
+        "num_matched_frames": 89,
+        "raw_drives": [
+          "2011_09_26_drive_0011_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 89
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0003": {
+        "num_frames": 144,
+        "num_matched_frames": 23,
+        "raw_drives": [
+          "2011_09_26_drive_0013_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 23
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0004": {
+        "num_frames": 314,
+        "num_matched_frames": 235,
+        "raw_drives": [
+          "2011_09_26_drive_0014_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 235
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      },
+      "0005": {
+        "num_frames": 297,
+        "num_matched_frames": 215,
+        "raw_drives": [
+          "2011_09_26_drive_0015_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 215
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0006": {
+        "num_frames": 270,
+        "num_matched_frames": 154,
+        "raw_drives": [
+          "2011_09_26_drive_0018_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 154
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0007": {
+        "num_frames": 800,
+        "num_matched_frames": 321,
+        "raw_drives": [
+          "2011_09_26_drive_0022_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 321
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      },
+      "0008": {
+        "num_frames": 390,
+        "num_matched_frames": 187,
+        "raw_drives": [
+          "2011_09_26_drive_0032_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 187
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      },
+      "0009": {
+        "num_frames": 803,
+        "num_matched_frames": 240,
+        "raw_drives": [
+          "2011_09_26_drive_0036_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 240
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0010": {
+        "num_frames": 294,
+        "num_matched_frames": 197,
+        "raw_drives": [
+          "2011_09_26_drive_0056_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 197
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0011": {
+        "num_frames": 373,
+        "num_matched_frames": 178,
+        "raw_drives": [
+          "2011_09_26_drive_0059_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 178
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0012": {
+        "num_frames": 78,
+        "num_matched_frames": 18,
+        "raw_drives": [
+          "2011_09_26_drive_0060_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 18
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0013": {
+        "num_frames": 340,
+        "num_matched_frames": 128,
+        "raw_drives": [
+          "2011_09_26_drive_0091_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 128
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0014": {
+        "num_frames": 106,
+        "num_matched_frames": 65,
+        "raw_drives": [
+          "2011_09_28_drive_0001_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 65
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0015": {
+        "num_frames": 376,
+        "num_matched_frames": 107,
+        "raw_drives": [
+          "2011_09_28_drive_0002_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 107
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      },
+      "0016": {
+        "num_frames": 209,
+        "num_matched_frames": 20,
+        "raw_drives": [
+          "2011_09_28_drive_0021_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 20
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0017": {
+        "num_frames": 145,
+        "num_matched_frames": 17,
+        "raw_drives": [
+          "2011_09_28_drive_0043_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 17
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0018": {
+        "num_frames": 339,
+        "num_matched_frames": 103,
+        "raw_drives": [
+          "2011_09_29_drive_0004_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "train": 103
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": true
+      },
+      "0019": {
+        "num_frames": 1059,
+        "num_matched_frames": 208,
+        "raw_drives": [
+          "2011_09_29_drive_0071_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 208
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      },
+      "0020": {
+        "num_frames": 837,
+        "num_matched_frames": 296,
+        "raw_drives": [
+          "2011_10_03_drive_0047_sync"
+        ],
+        "frame_offsets": [
+          0
+        ],
+        "consistent_mapping": true,
+        "num_frames_in_object_split": {
+          "val": 296
+        },
+        "same_drive_object_frames_outside_sequence": {},
+        "contaminated": false
+      }
+    },
+    "split": {
+      "description": "KITTI tracking training sequences without frames of the detector's training split, divided by whole sequences. Tune on dev only; test needs --final.",
+      "contamination_rule": "frame",
+      "detector_train_split": "train",
+      "seed": 0,
+      "test_fraction": 0.5,
+      "excluded": [
+        "0000",
+        "0002",
+        "0003",
+        "0005",
+        "0006",
+        "0009",
+        "0010",
+        "0011",
+        "0012",
+        "0013",
+        "0014",
+        "0016",
+        "0017",
+        "0018"
+      ],
+      "dev": [
+        "0008",
+        "0019",
+        "0020"
+      ],
+      "test": [
+        "0001",
+        "0004",
+        "0007",
+        "0015"
+      ],
+      "balance": {
+        "dev": {
+          "sequences": 3,
+          "frames": 2286,
+          "frame_fraction": 0.5418345579521213
+        },
+        "test": {
+          "sequences": 4,
+          "frames": 1933,
+          "frame_fraction": 0.4581654420478786
+        }
+      },
+      "created_by_run": "20261028-164652_leakage_a91ab0"
+    }
+  },
+  "timing": {
+    "total_s": 60.15586939989589
+  },
+  "notes": "overlap report: C:\\Users\\aniaw\\LiDAR-AutoLabeler\\splits\\tracking_overlap_report.json; split: C:\\Users\\aniaw\\LiDAR-AutoLabeler\\splits\\kitti_tracking_dev_test.json"
+}

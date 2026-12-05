@@ -1,0 +1,458 @@
+{
+  "experiment_id": "E0",
+  "run_id": "20261108-140631_detector_path_check_zoo_3c41c8",
+  "timestamp": "2026-11-08T14:06:31+01:00",
+  "git": {
+    "commit": "ab077003a1c0b3d0794f8096aa3ccbcd0b070148",
+    "dirty": true,
+    "dirty_files": [
+      "etection/__init__.py",
+      "detection/detector.py",
+      "evaluation/runner.py",
+      "scripts/detect_frame.py",
+      "scripts/evaluate_all.py",
+      "scripts/evaluate_sequence.py",
+      "scripts/track_sequence.py",
+      "scripts/verify.py",
+      "tests/test_verification/test_build_session.py",
+      "tests/test_verification/test_controller.py",
+      "tests/test_web/test_manager.py",
+      "tests/test_web/test_server.py",
+      "verification/app.py",
+      "verification/controller.py",
+      "web/manager.py",
+      "web/service.py",
+      "detection/fov.py",
+      "detection/paths.py",
+      "experiments/",
+      "splits/",
+      "tests/test_detection/test_fov.py",
+      "tests/test_experiments/",
+      "tests/test_verification/test_cache.py",
+      "tests/test_verification/test_edit_steps.py",
+      "verification/cache.py",
+      "verification/edit_steps.py"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "cdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ]
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pyab07700",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    }
+  },
+  "config": {
+    "experiment_id": "E0",
+    "seed": 0,
+    "section": "model",
+    "model": "zoo",
+    "max_frames": null,
+    "score_threshold": 0.1,
+    "modes": [
+      "none",
+      "camera",
+      "azimuth"
+    ],
+    "azimuth_theta_deg": null,
+    "detector_fov": "per path",
+    "azimuth": {
+      "hist_bin_deg": 0.01,
+      "quantiles": [
+        50,
+        90,
+        99,
+        99.5,
+        99.9,
+        100
+      ],
+      "theta_quantile": 99.5
+    },
+    "models": {
+      "zoo": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml",
+        "weights": "checkpoints/pointpillar_7728.pth",
+        "val_result": "results/E0/20261028-180344_val_zoo_25407e.json"
+      },
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth",
+        "val_result": "results/E0/20261029-021254_val_clean_666_1b274f.json"
+      }
+    }
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_object",
+  "split": "val",
+  "model": "zoo",
+  "weights": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints\\pointpillar_7728.pth",
+  "detector_fov": {
+    "test_py": "openpcdet_fov_points_only",
+    "wrapper_none": "none",
+    "wrapper_camera": "camera",
+    "wrapper_azimuth": "azimuth:39.75",
+    "wrapper_none_box_fov": "none + box-center filter (get_fov_flag)"
+  },
+  "metrics": {
+    "test_py": {
+      "boxes": {
+        "score>=0.1": {
+          "boxes": 63888,
+          "per_frame_mean": 16.95091536216503,
+          "per_frame_median": 15.0,
+          "outside_fov": 1894,
+          "outside_fov_share": 0.029645629852241423
+        },
+        "score>=0.5": {
+          "boxes": 16734,
+          "per_frame_mean": 4.439904483947997,
+          "per_frame_median": 4.0,
+          "outside_fov": 773,
+          "outside_fov_share": 0.046193378749850605
+        }
+      },
+      "AP_R40": {
+        "Car": {
+          "3d": {
+            "easy": 87.75049430829156,
+            "moderate": 78.38602783498894,
+            "hard": 75.18113592371499
+          },
+          "bev": {
+            "easy": 92.03982389458056,
+            "moderate": 88.04627507570467,
+            "hard": 86.66170531879762
+          }
+        },
+        "Pedestrian": {
+          "3d": {
+            "easy": 57.291314425380115,
+            "moderate": 51.41773402443721,
+            "hard": 46.8644150016439
+          },
+          "bev": {
+            "easy": 61.59104757066418,
+            "moderate": 56.00929259389098,
+            "hard": 52.046363894859326
+          }
+        },
+        "Cyclist": {
+          "3d": {
+            "easy": 81.57148072615087,
+            "moderate": 62.94012159249157,
+            "hard": 58.976270017601664
+          },
+          "bev": {
+            "easy": 85.27434605172326,
+            "moderate": 66.34984958470787,
+            "hard": 62.363185688906576
+          }
+        }
+      }
+    },
+    "wrapper_none": {
+      "boxes": {
+        "score>=0.1": {
+          "boxes": 116920,
+          "per_frame_mean": 31.021491111700715,
+          "per_frame_median": 27.0,
+          "outside_fov": 53152,
+          "outside_fov_share": 0.4546014368799179
+        },
+        "score>=0.5": {
+          "boxes": 22277,
+          "per_frame_mean": 5.910586362430353,
+          "per_frame_median": 5.0,
+          "outside_fov": 6173,
+          "outside_fov_share": 0.2771019437087579
+        }
+      },
+      "AP_R40": {
+        "Car": {
+          "3d": {
+            "easy": 71.411401145084,
+            "moderate": 65.7994668263031,
+            "hard": 63.21670774575651
+          },
+          "bev": {
+            "easy": 74.46141597657439,
+            "moderate": 73.20637489739195,
+            "hard": 72.11017483791736
+          }
+        },
+        "Pedestrian": {
+          "3d": {
+            "easy": 42.9507776862217,
+            "moderate": 39.71359359626179,
+            "hard": 36.17995562430994
+          },
+          "bev": {
+            "easy": 46.17890446408835,
+            "moderate": 43.04813667748121,
+            "hard": 39.6479183367455
+          }
+        },
+        "Cyclist": {
+          "3d": {
+            "easy": 65.9719896074275,
+            "moderate": 50.54514708369796,
+            "hard": 47.091392733334345
+          },
+          "bev": {
+            "easy": 68.82062754356298,
+            "moderate": 53.11878268133425,
+            "hard": 50.02400572981798
+          }
+        }
+      }
+    },
+    "wrapper_camera": {
+      "boxes": {
+        "score>=0.1": {
+          "boxes": 63894,
+          "per_frame_mean": 16.952507296365084,
+          "per_frame_median": 15.0,
+          "outside_fov": 1896,
+          "outside_fov_share": 0.02967414780730585
+        },
+        "score>=0.5": {
+          "boxes": 16736,
+          "per_frame_mean": 4.440435128681348,
+          "per_frame_median": 4.0,
+          "outside_fov": 773,
+          "outside_fov_share": 0.046187858508604206
+        }
+      },
+      "AP_R40": {
+        "Car": {
+          "3d": {
+            "easy": 87.75277546642786,
+            "moderate": 78.39738753698342,
+            "hard": 75.18769596476548
+          },
+          "bev": {
+            "easy": 92.03908740508825,
+            "moderate": 88.05341471025355,
+            "hard": 86.66315113534094
+          }
+        },
+        "Pedestrian": {
+          "3d": {
+            "easy": 57.30771572710716,
+            "moderate": 51.41471506350918,
+            "hard": 46.86677969254508
+          },
+          "bev": {
+            "easy": 61.597789081744395,
+            "moderate": 56.02022888367129,
+            "hard": 52.047644609809126
+          }
+        },
+        "Cyclist": {
+          "3d": {
+            "easy": 81.56835401027021,
+            "moderate": 62.93036603139728,
+            "hard": 58.974571613788875
+          },
+          "bev": {
+            "easy": 85.26185760885522,
+            "moderate": 66.3493187063273,
+            "hard": 62.358894479087155
+          }
+        }
+      }
+    },
+    "wrapper_azimuth": {
+      "boxes": {
+        "score>=0.1": {
+          "boxes": 65844,
+          "per_frame_mean": 17.46988591138233,
+          "per_frame_median": 16.0,
+          "outside_fov": 4484,
+          "outside_fov_share": 0.06810035842293907
+        },
+        "score>=0.5": {
+          "boxes": 16608,
+          "per_frame_mean": 4.406473865746882,
+          "per_frame_median": 4.0,
+          "outside_fov": 711,
+          "outside_fov_share": 0.0428106936416185
+        }
+      },
+      "AP_R40": {
+        "Car": {
+          "3d": {
+            "easy": 87.66477409530586,
+            "moderate": 78.32984325792076,
+            "hard": 75.12738233218451
+          },
+          "bev": {
+            "easy": 91.89321199908832,
+            "moderate": 88.0161939568693,
+            "hard": 86.561336832939
+          }
+        },
+        "Pedestrian": {
+          "3d": {
+            "easy": 56.49674381187369,
+            "moderate": 51.137688657112164,
+            "hard": 46.74436870293175
+          },
+          "bev": {
+            "easy": 61.71827118753379,
+            "moderate": 56.264985520891585,
+            "hard": 52.12964622872461
+          }
+        },
+        "Cyclist": {
+          "3d": {
+            "easy": 81.4075233484528,
+            "moderate": 62.75182063250209,
+            "hard": 58.549733644690804
+          },
+          "bev": {
+            "easy": 85.42292768003819,
+            "moderate": 66.2305731499009,
+            "hard": 61.787604397613826
+          }
+        }
+      }
+    },
+    "wrapper_none_box_fov": {
+      "boxes": {
+        "score>=0.1": {
+          "boxes": 63768,
+          "per_frame_mean": 16.919076678163968,
+          "per_frame_median": 15.0,
+          "outside_fov": 0,
+          "outside_fov_share": 0.0
+        },
+        "score>=0.5": {
+          "boxes": 16104,
+          "per_frame_mean": 4.272751392942425,
+          "per_frame_median": 4.0,
+          "outside_fov": 0,
+          "outside_fov_share": 0.0
+        }
+      },
+      "AP_R40": {
+        "Car": {
+          "3d": {
+            "easy": 87.96208314474909,
+            "moderate": 78.56917280490885,
+            "hard": 75.54368783656629
+          },
+          "bev": {
+            "easy": 92.31548526276899,
+            "moderate": 88.28004644929152,
+            "hard": 87.0593148989132
+          }
+        },
+        "Pedestrian": {
+          "3d": {
+            "easy": 56.898285352413566,
+            "moderate": 52.06855727341962,
+            "hard": 47.669689464774194
+          },
+          "bev": {
+            "easy": 61.50354041432568,
+            "moderate": 56.803916100627546,
+            "hard": 52.568553980024625
+          }
+        },
+        "Cyclist": {
+          "3d": {
+            "easy": 80.73201186101588,
+            "moderate": 62.298855157447605,
+            "hard": 58.36015365634225
+          },
+          "bev": {
+            "easy": 84.81418063155861,
+            "moderate": 65.87311484751639,
+            "hard": 62.20102503556178
+          }
+        }
+      }
+    },
+    "gt_outside_azimuth": {
+      "theta_deg": 39.75,
+      "Car": {
+        "gt": 14385,
+        "outside": 806,
+        "share": 0.05603058741744873
+      },
+      "Pedestrian": {
+        "gt": 2280,
+        "outside": 25,
+        "share": 0.010964912280701754
+      },
+      "Cyclist": {
+        "gt": 893,
+        "outside": 10,
+        "share": 0.011198208286674132
+      },
+      "all": {
+        "gt": 17558,
+        "outside": 841,
+        "share": 0.04789839389452102
+      }
+    }
+  },
+  "timing": {
+    "wrapper_none_s": 74.71748870005831,
+    "wrapper_camera_s": 72.89683349989355,
+    "wrapper_azimuth_s": 57.566876700147986,
+    "evaluation_s": 575.1434929999523
+  },
+  "notes": "same KITTI val frames through tools/test.py and through detection.detector.Detector"
+}
