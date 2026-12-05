@@ -117,7 +117,9 @@ tau_fix <= tau_match are invalid and are listed as skipped, not run. Table in
 | E0 leakage + split | `run_leakage_check.py` | `E0_leakage.yaml` | `results/E0/*_leakage_*.json`, `splits/*.json` | `00_sanity_checks.ipynb` | `tab:e0_tracking_overlap` |
 | E0 metric cross-check | `run_metric_crosscheck.py` | `E0_metric_crosscheck.yaml` | `results/E0/*_metric_crosscheck_*.json` | `00_sanity_checks.ipynb` | `tab:e0_metric_crosscheck`, `tab:e0_crosscheck_decomposition`, `tab:e0_metric_sensitivity_*`, `fig e0_metric_crosscheck_diff` |
 | E1 tracking | `run_e1_tracking.py` | `E1_tracking.yaml` | `results/E1/*_tracking_*.json`, `*_per_sequence.csv` | `20_tracking.ipynb` | – |
-| E1 detection, E2–E8 | Stages C–G | | | | |
+| E1 detection | `run_e1_detection.py` | `E1_detection.yaml` | `results/E1/*_detection_val_*.json` | `10_detectors.ipynb` | – |
+| E1 matching check | `run_e1_matching_check.py` | `E1_matching_check.yaml` | `results/E1/*_matching_check_*.json` | `20_tracking.ipynb` | – |
+| E2–E8 | Stages C–G | | | | |
 
 ## Layout
 

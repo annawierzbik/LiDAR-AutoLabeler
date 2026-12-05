@@ -108,12 +108,13 @@ def detect_sequence(make_detector, seq: str, cache: Path, meta: dict,
 
 
 def evaluate_sequence(seq: str, detections: list, threshold: float, tracker_kwargs: dict,
-                      match_iou: float, det_eval: DetectionEvaluator, split: str = "training") -> dict:
+                      match_iou: float, det_eval: DetectionEvaluator, split: str = "training",
+                      evaluator_cls=TrackingEvaluator) -> dict:
     root = KITTI_TRACKING_ROOT / split
     calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
     labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
     seq_det = DetectionEvaluator()
-    trk_eval, tracker = TrackingEvaluator(match_iou=match_iou), Tracker(**tracker_kwargs)
+    trk_eval, tracker = evaluator_cls(match_iou=match_iou), Tracker(**tracker_kwargs)
     for i, dets in enumerate(detections):
         gt, ignore = load_frame_gt(labels.get(i, []), calib)
         in_fov = filter_to_camera_fov(dets, calib)
@@ -125,9 +126,12 @@ def evaluate_sequence(seq: str, detections: list, threshold: float, tracker_kwar
 
 
 def evaluate_sequences(seqs: list[str], detections: dict[str, list], threshold: float, tracker_kwargs: dict,
-                       match_iou: float) -> dict:
+                       match_iou: float, evaluator_cls=TrackingEvaluator) -> dict:
+    """`evaluator_cls`: the system's TrackingEvaluator (default) or a drop-in replacement
+    (experiments/lib/hungarian_eval.py)."""
     det_eval = DetectionEvaluator()
-    per_seq = {s: evaluate_sequence(s, detections[s], threshold, tracker_kwargs, match_iou, det_eval) for s in seqs}
+    per_seq = {s: evaluate_sequence(s, detections[s], threshold, tracker_kwargs, match_iou, det_eval,
+                                    evaluator_cls=evaluator_cls) for s in seqs}
     return {
         "per_sequence": per_seq,
         "pooled_tracking": pool_tracking_summaries([v["tracking"] for v in per_seq.values()]),

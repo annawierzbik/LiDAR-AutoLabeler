@@ -1,0 +1,13 @@
+# E1 detection baseline on KITTI object val (3769 frames) with the system's Detector wrapper.
+# Model choice (experiments/README.md "Model choice for E1-E5"): clean_666 with the camera crop.
+experiment_id: E1
+seed: 0
+detector_fov: auto                 # camera: every val frame has a calibration
+model: clean_666
+score_threshold: 0.1               # raw detections (= tools/test.py SCORE_THRESH); AP needs the whole range
+eval_threshold: 0.5                # for the detections-per-frame count (precision/recall use 0.5 as well)
+max_frames: null                   # null = all val frames; a number only for smoke tests
+distance_bins: [0, 20, 40, null]   # metres from the LiDAR, horizontal; null = no upper limit
+models:
+  clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

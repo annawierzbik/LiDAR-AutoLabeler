@@ -1,0 +1,16 @@
+# E1: greedy (system) vs Hungarian step 2 of the CLEAR MOT evaluator on the E1 dev tracks.
+# Uses the detections cached by run_e1_tracking (same model, crop and split as E1_tracking.yaml).
+experiment_id: E1
+seed: 0
+cache_experiment: E1
+detector_fov: auto
+model: clean_666
+sequences: kitti_tracking_dev_test_v2.json:dev
+gate_pp: 0.5                       # stop the queue if a pooled rate differs by more (decision of 2026-12-05)
+models:
+  clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+tracking:
+  threshold: 0.5
+  match_iou: 0.3
+  tracker: {}

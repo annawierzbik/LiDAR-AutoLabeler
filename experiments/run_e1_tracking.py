@@ -125,7 +125,9 @@ def main() -> None:
                               "detections_from": source[s]}
     all_det = [t for s in seqs for t in det_times[s]]
     all_trk = [t for s in seqs for t in trk_times[s]]
-    tracker_params = {k: getattr(Tracker(**trk.get("tracker", {})), k) for k in ("iou_threshold", "max_age", "min_hits")}
+    tracker_params = {k: getattr(Tracker(**trk.get("tracker", {})), k)
+                      for k in ("iou_threshold", "max_age", "min_hits", "association", "max_center_distance",
+                                "size_ema", "motion_model")}
     metrics = {
         "split_access": {**access, "purpose": cfg["purpose"], "tuned": False},
         "sequences": seqs,
