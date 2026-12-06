@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{E2 na dev (próg 0.5): MOTA, IDS i stosunek wysiłku według modeli v1, v2, v2.1}
+\label{tab:e2_effort_models}
+\begin{tabular}{lrrrrrr}
+\toprule
+Wariant & MOTA [\%] & IDS & v1 & v2 & v2.1 & reject\_track \\
+\midrule
+default & 51{,}52 & 78 & 0{,}40 & 0{,}86 & 0{,}73 & 100 \\
+min\_hits=1 & 43{,}58 & 792 & 0{,}53 & 1{,}27 & 1{,}09 & 267 \\
+min\_hits=2 & 51{,}18 & 127 & 0{,}42 & 0{,}89 & 0{,}75 & 124 \\
+min\_hits=5 & 51{,}11 & 54 & 0{,}41 & 0{,}83 & 0{,}72 & 87 \\
+max\_age=1 & 51{,}29 & 134 & 0{,}41 & 0{,}86 & 0{,}74 & 118 \\
+max\_age=2 & 51{,}42 & 97 & 0{,}41 & 0{,}85 & 0{,}73 & 102 \\
+max\_age=5 & 51{,}57 & 54 & 0{,}41 & 0{,}85 & 0{,}73 & 94 \\
+iou\_threshold=0.01 & 51{,}92 & 88 & 0{,}41 & 0{,}87 & 0{,}73 & 105 \\
+iou\_threshold=0.25 & 49{,}61 & 120 & 0{,}38 & 0{,}85 & 0{,}73 & 90 \\
+association=bev\_iou & 51{,}60 & 77 & 0{,}41 & 0{,}86 & 0{,}73 & 99 \\
+association=center\_distance & 49{,}49 & 99 & 0{,}40 & 0{,}86 & 0{,}73 & 94 \\
+size\_ema=False & 51{,}46 & 77 & 0{,}41 & 0{,}88 & 0{,}74 & 104 \\
+motion\_model=static & 39{,}16 & 612 & 0{,}68 & 1{,}54 & 1{,}14 & 301 \\
+\bottomrule
+\end{tabular}
+\end{table}

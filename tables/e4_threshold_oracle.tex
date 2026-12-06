@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{E4, przegląd progów na 7 czystych sekwencjach: najlepsze punkty krzywych (wyrocznie, górne ograniczenia wybrane na danych ewaluacyjnych, z sekwencją 0019 z podziału testowego v2; nieużywane do żadnego wyboru)}
+\label{tab:e4_threshold_oracle}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & próg & MOTA [\%] & próg & v2.1 & próg & MOTA Car [\%] & próg & v2.1 Car \\
+\midrule
+PointPillars clean (seed 666) & 0{,}50 & 49{,}94 & 0{,}60 & 0{,}67 & 0{,}50 & 58{,}31 & 0{,}70 & 0{,}63 \\
+PointPillars zoo & 0{,}50 & 54{,}44 & 0{,}60 & 0{,}64 & 0{,}50 & 59{,}51 & 0{,}70 & 0{,}62 \\
+SECOND (zoo) & 0{,}50 & 55{,}20 & 0{,}60 & 0{,}63 & 0{,}50 & 60{,}26 & 0{,}80 & 0{,}61 \\
+PV-RCNN (zoo) & 0{,}70 & 53{,}16 & 0{,}80 & 0{,}60 & 0{,}80 & 60{,}10 & 0{,}90 & 0{,}57 \\
+Voxel R-CNN Car (zoo) & 0{,}80 & 39{,}03 & 0{,}90 & 0{,}71 & 0{,}80 & 61{,}10 & 0{,}90 & 0{,}55 \\
+\bottomrule
+\end{tabular}
+\end{table}

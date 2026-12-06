@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{E4 na KITTI val: AP$_{R40}$ 3D (średnie) wg klas, AP$_{40}$ 3D samochodów wg odległości i mediana czasu detektora na klatkę (jeden przebieg na model, ta sama karta). Voxel R-CNN: tylko Car}
+\label{tab:e4_val}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & Car & Ped & Cyc & Car 0-20 m & Car 20-40 m & Car 40+ m & Mediana [ms] \\
+\midrule
+PointPillars clean (seed 666) & 78{,}26 & 43{,}57 & 55{,}85 & 83{,}31 & 69{,}94 & 17{,}91 & 16{,}87 \\
+PointPillars zoo & 78{,}40 & 51{,}41 & 62{,}93 & 83{,}31 & 70{,}33 & 21{,}79 & 16{,}87 \\
+SECOND (zoo) & 81{,}61 & 51{,}14 & 66{,}74 & 86{,}06 & 73{,}98 & 25{,}02 & 27{,}06 \\
+PV-RCNN (zoo) & 84{,}32 & 54{,}50 & 70{,}37 & 86{,}48 & 79{,}37 & 29{,}48 & 78{,}52 \\
+Voxel R-CNN Car (zoo) & 84{,}99 & -- & -- & 88{,}95 & 78{,}96 & 30{,}38 & 53{,}27 \\
+\bottomrule
+\end{tabular}
+\end{table}

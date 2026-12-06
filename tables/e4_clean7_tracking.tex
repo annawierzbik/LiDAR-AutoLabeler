@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{E4 na 7 czystych sekwencjach trackingu (0001 0004 0007 0008 0015 0019 0020), próg 0.5, tracker domyślny, bez strojenia; v2.1 = stosunek wysiłku (ADR 0034). Sekwencja 0019 należy do podziału testowego v2; nic nie było na niej dobierane}
+\label{tab:e4_clean7_tracking}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & MOTA [\%] & IDS & FP & FN & v2.1 & MOTA Car [\%] & IDS Car & v2.1 Car \\
+\midrule
+PointPillars clean (seed 666) & 49{,}94 & 95 & 3759 & 7216 & 0{,}68 & 58{,}31 & 32 & 0{,}66 \\
+PointPillars zoo & 54{,}44 & 86 & 2730 & 7259 & 0{,}65 & 59{,}51 & 33 & 0{,}66 \\
+SECOND (zoo) & 55{,}20 & 114 & 2582 & 7211 & 0{,}64 & 60{,}26 & 37 & 0{,}63 \\
+PV-RCNN (zoo) & 43{,}50 & 52 & 8000 & 4443 & 0{,}65 & 55{,}70 & 21 & 0{,}65 \\
+Voxel R-CNN Car (zoo) & 34{,}08 & 32 & 3808 & 10738 & 0{,}78 & 53{,}36 & 32 & 0{,}67 \\
+\bottomrule
+\end{tabular}
+\end{table}
