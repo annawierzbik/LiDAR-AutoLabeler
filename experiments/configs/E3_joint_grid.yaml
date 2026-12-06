@@ -1,0 +1,39 @@
+# E3 joint grid on the v2 dev split (CPU, cached E1 detections of clean_666, camera crop):
+# score threshold x min_hits x max_age, default association (3D IoU, iou_threshold 0.1), size EMA,
+# constant velocity. Every configuration is scored with CLEAR MOT and the effort models v1, v2, v2.1.
+# The selection rule below was written and committed BEFORE the grid was run (ADR 0034).
+experiment_id: E3
+seed: 0
+cache_experiment: E1
+detector_fov: auto
+model: clean_666
+sequences: kitti_tracking_dev_test_v2.json:dev
+match_iou: 0.3
+base_tracker: {}
+grid:
+  score_threshold: [0.5, 0.6, 0.7, 0.8]
+  min_hits: [3, 5]
+  max_age: [2, 3, 5]
+effort:
+  thresholds: null                 # experiments/lib/effort.py DEFAULT_THRESHOLDS
+  weights: null
+  weights_v2: null
+  weights_v21: null
+selection_rule:
+  text: >-
+    Among the configurations whose pooled effort v2.1 ratio on dev is within 2% (relative) of the
+    minimum, i.e. ratio <= 1.02 x minimum, choose the one with the highest pooled MOTA on dev.
+    Ties: lower effort v2.1 ratio, then lower score threshold, lower min_hits, lower max_age.
+  metric: v21_effort_ratio
+  tolerance_relative: 0.02
+stability:                         # how the choice changes; reported, not used to choose
+  tolerances_relative: [0.0, 0.01, 0.03, 0.05]
+  leave_one_sequence_out: true
+  tau_fix_shift: [-0.1, 0.1]       # effort v2.1 recomputed for every configuration with shifted tau_fix
+tau_fix_curve:                     # effort vs tau_fix, default configuration, assisted and manual
+  score_threshold: 0.5
+  tracker: {}
+  tau_fix_shift: [-0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2]
+models:
+  clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                 weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

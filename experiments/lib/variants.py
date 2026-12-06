@@ -18,6 +18,7 @@ from detection.fov import sequence_mode
 from evaluation.ground_truth import filter_to_camera_fov, load_frame_gt
 from experiments.lib.effort import DEFAULT_THRESHOLDS, effort_v1, pool_effort
 from experiments.lib.effort_v2 import effort_v2, pool_effort_v2, tool_initial_fill
+from experiments.lib.effort_v21 import effort_v21, pool_effort_v21
 from experiments.lib.paths import KITTI_TRACKING_ROOT, PROJECT_ROOT
 from experiments.lib.tracking_eval import (
     cache_meta,
@@ -67,35 +68,40 @@ def tracks_per_frame(dets: list[list], threshold: float, tracker_kwargs: dict) -
 
 def effort_for(seq: str, dets: list[list], threshold: float, tracker_kwargs: dict,
                thresholds: dict | None = None, weights: dict | None = None, weights_v2: dict | None = None,
-               models: tuple[str, ...] = ("v1", "v2")) -> dict:
-    """{"v1": effort_v1 counts, "v2": effort_v2 counts} of one sequence (ADR 0031, ADR 0032).
-    v1 scores the confirmed tracks inside the camera FOV; v2 first applies the annotation tool's
-    initial gap filling to the tracker output (as AnnotationSession.from_tracking), then the crop."""
+               models: tuple[str, ...] = ("v1", "v2", "v2.1"), weights_v21: dict | None = None) -> dict:
+    """{"v1": ..., "v2": ..., "v2.1": ...} effort counts of one sequence (ADR 0031, 0032, 0034).
+    v1 scores the confirmed tracks inside the camera FOV; v2 and v2.1 first apply the annotation
+    tool's initial gap filling to the tracker output (as AnnotationSession.from_tracking), then the crop."""
     gts, calib = gt_frames(seq, len(dets))
     tracks = tracks_per_frame(dets, threshold, tracker_kwargs)
     th = thresholds or DEFAULT_THRESHOLDS
     out = {}
     if "v1" in models:
         out["v1"] = effort_v1(gts, [filter_to_camera_fov(t, calib) for t in tracks], th, weights)
-    if "v2" in models:
+    if "v2" in models or "v2.1" in models:
         filled = tool_initial_fill(tracks)
         n_fill = sum(len(f) for f in filled) - sum(len(t) for t in tracks)
-        out["v2"] = effort_v2(gts, [filter_to_camera_fov(t, calib) for t in filled], th, weights_v2,
-                              n_initial_fill_boxes=n_fill)
+        preds = [filter_to_camera_fov(t, calib) for t in filled]
+        if "v2" in models:
+            out["v2"] = effort_v2(gts, preds, th, weights_v2, n_initial_fill_boxes=n_fill)
+        if "v2.1" in models:
+            out["v2.1"] = effort_v21(gts, preds, th, weights_v21, n_initial_fill_boxes=n_fill)
     return out
 
 
 def score_variant(seqs: list[str], detections: dict, threshold: float, tracker_kwargs: dict, match_iou: float,
                   effort_thresholds: dict | None = None, effort_weights: dict | None = None,
-                  effort_weights_v2: dict | None = None) -> dict:
+                  effort_weights_v2: dict | None = None, effort_weights_v21: dict | None = None) -> dict:
     res = evaluate_sequences(seqs, detections, threshold, tracker_kwargs, match_iou)
     eff = {s: effort_for(s, detections[s], threshold, tracker_kwargs, effort_thresholds, effort_weights,
-                         effort_weights_v2) for s in seqs}
+                         effort_weights_v2, weights_v21=effort_weights_v21) for s in seqs}
     for s in seqs:
         res["per_sequence"][s]["effort"] = eff[s]["v1"]
         res["per_sequence"][s]["effort_v2"] = eff[s]["v2"]
+        res["per_sequence"][s]["effort_v21"] = eff[s]["v2.1"]
     res["pooled_effort"] = pool_effort([e["v1"] for e in eff.values()])
     res["pooled_effort_v2"] = pool_effort_v2([e["v2"] for e in eff.values()])
+    res["pooled_effort_v21"] = pool_effort_v21([e["v2.1"] for e in eff.values()])
     return res
 
 
@@ -112,4 +118,8 @@ def headline(res: dict) -> dict:
             **({f"v2_{k}": res["pooled_effort_v2"][k] for k in (
                 "effort_ratio", "effort_ratio_per_box", "effort_cost", "n_delete", "n_fix_boxes", "n_id_switches",
                 "n_key_boxes", "n_add_tracks", "n_missing_boxes", "n_keys_copyable", "n_manual_keys")}
-               if "pooled_effort_v2" in res else {})}
+               if "pooled_effort_v2" in res else {}),
+            **({f"v21_{k}": res["pooled_effort_v21"][k] for k in (
+                "effort_ratio", "effort_ratio_per_box", "effort_cost", "n_delete", "n_reject_tracks", "n_fix_boxes",
+                "n_id_switches", "n_key_boxes", "n_gt_tracks_with_reject", "n_greedy_gt_tracks", "n_manual_keys")}
+               if "pooled_effort_v21" in res else {})}

@@ -6,7 +6,7 @@
 The grid file lists the factors and their values; every value that differs from the default gives
 one combination (default + that one change), plus the default itself. One result JSON per
 combination (results/E2/<run_id>.json, tag e2_<factor>=<value>), plus one CSV with a row per
-combination for the whole grid. Metrics as in E1 (CLEAR MOT, 3D IoU matching) and the E3 effort (models v1 and v2, ADR 0032)
+combination for the whole grid. Metrics as in E1 (CLEAR MOT, 3D IoU matching) and the E3 effort (models v1, v2 and v2.1, ADR 0032 / 0034)
 counts. Dev only; the test split is evaluated later, once, with the setting chosen here
 (--final --frozen-from in run_e1_tracking with the chosen tracker parameters).
 """
@@ -63,7 +63,7 @@ def main() -> None:
         log_start(run)
         res = score_variant(seqs, detections, cfg["threshold"], params, cfg["match_iou"],
                             cfg.get("effort", {}).get("thresholds"), cfg.get("effort", {}).get("weights"),
-                            cfg.get("effort", {}).get("weights_v2"))
+                            cfg.get("effort", {}).get("weights_v2"), cfg.get("effort", {}).get("weights_v21"))
         tracker = Tracker(**params)
         metrics = {"split_access": {**access, "purpose": "tracker ablation", "tuned": True},
                    "combination": name, "factor": next(iter(change), None), "value": next(iter(change.values()), None),
@@ -75,7 +75,8 @@ def main() -> None:
         rows.append({"combination": name, "run_id": run["run_id"], **h})
         print(f"  {name:32s} MOTA {h['MOTA'] * 100:6.2f}  IDS {h['IDS']:4d}  FRAG {h['FRAG']:4d}  "
               f"MT {h['MT']:3d}  ML {h['ML']:3d}  effort v1 {h['effort_ratio']:.4f}  v2 {h['v2_effort_ratio']:.4f} "
-              f"(keys {h['v2_n_key_boxes']}, fix {h['v2_n_fix_boxes']}, del {h['v2_n_delete']}, ids {h['v2_n_id_switches']})"
+              f"(keys {h['v2_n_key_boxes']}, fix {h['v2_n_fix_boxes']}, del {h['v2_n_delete']}, ids {h['v2_n_id_switches']})  "
+              f"v2.1 {h['v21_effort_ratio']:.4f} (rej {h['v21_n_reject_tracks']})"
               f"  -> {path.name}")
     csv_path = RESULTS_ROOT / "E2" / f"{grid_id}.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:

@@ -136,6 +136,14 @@ the minimum number of key boxes (add / copy / edit, one operation each) such tha
 interpolation between keys reaches tau_fix. The baseline is the same tool from scratch
 (`n_manual_keys`). v1 is kept (`effort.effort_v1`); E2 and E3 report both side by side, dev only.
 
+**Effort model v2.1 (ADR 0034)** adds the track-level alternative of the tool: per GT track, the
+cheapest choice of predicted tracks to reject (`reject_track`, one operation each) and draw again
+with key boxes instead of fixing them frame by frame (`experiments/lib/effort_v21.py`). E2 and E3
+report v1, v2 and v2.1. **Joint grid** (`run_e3_joint_grid.py`, `E3_joint_grid.yaml`): score threshold
+x min_hits x max_age on dev; the selection rule (within 2 % of the minimum v2.1 ratio, highest MOTA)
+is in the config and was committed before the run; the chosen configuration goes to
+`experiments/configs/frozen_test_config.yaml` (status `proposed` until approved).
+
 ## Overview
 
 | Experiment | Script | Config | Results | Notebook | Thesis output |
@@ -148,6 +156,7 @@ interpolation between keys reaches tau_fix. The baseline is the same tool from s
 | E1 matching check | `run_e1_matching_check.py` | `E1_matching_check.yaml` | `results/E1/*_matching_check_*.json` | `20_tracking.ipynb` | – |
 | E2 tracker ablation | `run_e2_tracker_ablation.py` | `E2_tracker_ablation.yaml` | `results/E2/*_e2_*.json`, `*_e2_grid_*.csv` | `20_tracking.ipynb` | – |
 | E3 threshold + effort | `run_e3_threshold_effort.py` | `E3_threshold_effort.yaml` | `results/E3/*_e3_*.json`, `*_e3_sweep_*.csv` | `30_effort.ipynb` | – |
+| E3 joint grid | `run_e3_joint_grid.py` | `E3_joint_grid.yaml` | `results/E3/*_e3_grid_*.json`, `*_e3_joint_grid_selection_*.json` | `30_effort.ipynb` | – |
 | E5 timing | `run_e5_timing.py` | `E5_timing.yaml` | `results/E5/*_timing_*.json` | `99_results_overview.ipynb` | – |
 | E4 detectors (val) | `run_e1_detection.py` | `E4_detection.yaml` | `results/E4/*_detection_val_*.json` | `10_detectors.ipynb` | – |
 | E4 detectors (7 clean seq.) | `run_e1_tracking.py` | `E4_tracking.yaml` | `results/E4/*_tracking_*.json` | `10_detectors.ipynb` | – |

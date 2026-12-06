@@ -19,7 +19,7 @@ grid:
   max_center_distance: []          # filled only through --set; the defaults of ADR 0030 are used otherwise
   size_ema: [true, false]          # EMA alpha 0.3 (tracking.tracker.DIM_ALPHA) vs last detection size
   motion_model: [constant_velocity, static]
-effort: {}                         # defaults: thresholds of effort.py, unit weights of v1 (`weights`) and v2 (`weights_v2`, ADR 0032)
+effort: {}                         # defaults: thresholds of effort.py, unit weights of v1 (`weights`), v2 (`weights_v2`, ADR 0032) and v2.1 (`weights_v21`, ADR 0034)
 models:
   clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
                  weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

@@ -13,6 +13,7 @@ effort:
   thresholds: null                 # experiments/lib/effort.py DEFAULT_THRESHOLDS (Car 0.5/0.7, Ped/Cyc 0.25/0.5)
   weights: null                    # v1: unit weights for all five operations
   weights_v2: null                 # v2 (ADR 0032): unit weights for delete, fix, id switch, key box
+  weights_v21: null                # v2.1 (ADR 0034): unit weights, plus reject_track
 operating_point_rule: "per effort model: lowest pooled effort ratio on dev; ties: higher MOTA, then lower threshold"
 sensitivity:                       # experiments/README.md "E3 effort model"
   tau_match: [0.25, 0.5]           # for all classes

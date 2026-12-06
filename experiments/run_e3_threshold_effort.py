@@ -5,7 +5,7 @@
 For every score threshold of the config (default 0.1 ... 0.9): detection precision/recall per class
 at that threshold (AP40 does not depend on it), CLEAR MOT of the default tracker fed with the
 detections >= threshold, and the effort counts of both effort models (v1: experiments/lib/effort.py,
-v2: experiments/lib/effort_v2.py, ADR 0032; proxies with equal unit weights, not time). One JSON per
+v2: experiments/lib/effort_v2.py, ADR 0032; v2.1: effort_v21.py, ADR 0034; proxies with equal unit weights, not time). One JSON per
 threshold (results/E3/<run_id>.json) and one CSV for the sweep. Operating point, per effort model:
 the threshold with the lowest pooled effort ratio on dev (rule in the config; ties: the higher MOTA,
 then the lower threshold). At each model's operating point that model's effort is recomputed for the
@@ -18,6 +18,7 @@ import csv
 from experiments.lib.config import base_parser, load_config
 from experiments.lib.effort import DEFAULT_THRESHOLDS, pool_effort, validate_thresholds
 from experiments.lib.effort_v2 import pool_effort_v2
+from experiments.lib.effort_v21 import pool_effort_v21
 from experiments.lib.paths import PROJECT_ROOT, RESULTS_ROOT
 from experiments.lib.results_io import finish_run, log_start, new_run_id, start_run
 from experiments.lib.splits import check_split_access
@@ -62,7 +63,7 @@ def main() -> None:
                         split=access["split"], model=cfg["model"], weights=PROJECT_ROOT / model_cfg["weights"], detector_fov=fov)
         log_start(run)
         res = score_variant(seqs, detections, thr, tracker, cfg["match_iou"], eff.get("thresholds"), eff.get("weights"),
-                            eff.get("weights_v2"))
+                            eff.get("weights_v2"), eff.get("weights_v21"))
         d = res["pooled_detection"]
         metrics = {"split_access": {**access, "purpose": "threshold sweep", "tuned": True}, "score_threshold": thr,
                    "match_iou": cfg["match_iou"], "tracker": tracker, "sweep_id": sweep_id, "sequences": seqs,
@@ -75,10 +76,12 @@ def main() -> None:
         print(f"  thr {thr:.1f}  MOTA {h['MOTA'] * 100:6.2f}  Car P {d['Car']['precision']:.3f} R {d['Car']['recall']:.3f}  "
               f"effort {h['effort_ratio']:.4f} (del {h['n_delete']}, add {h['n_add_tracks']}, miss {h['n_missing_boxes']}, "
               f"fix {h['n_fix_boxes']}, ids {h['n_id_switches']})  v2 {h['v2_effort_ratio']:.4f} (keys {h['v2_n_key_boxes']}, "
-              f"fix {h['v2_n_fix_boxes']}, del {h['v2_n_delete']}, ids {h['v2_n_id_switches']})  -> {path.name}")
+              f"fix {h['v2_n_fix_boxes']}, del {h['v2_n_delete']}, ids {h['v2_n_id_switches']})  v2.1 {h['v21_effort_ratio']:.4f} "
+              f"(rej {h['v21_n_reject_tracks']}, keys {h['v21_n_key_boxes']}, fix {h['v21_n_fix_boxes']})  -> {path.name}")
 
     ops = {}
-    for model, key, pool in (("v1", "effort_ratio", pool_effort), ("v2", "v2_effort_ratio", pool_effort_v2)):
+    for model, key, pool in (("v1", "effort_ratio", pool_effort), ("v2", "v2_effort_ratio", pool_effort_v2),
+                             ("v2.1", "v21_effort_ratio", pool_effort_v21)):
         best = min(rows, key=lambda r, k=key: (r[k], -r["MOTA"], r["threshold"]))
         op = best["threshold"]
         ops[model] = {"threshold": op, "effort_ratio": best[key], "MOTA": best["MOTA"], "IDS": best["IDS"]}
@@ -92,7 +95,7 @@ def main() -> None:
                 sens[name] = {"skipped": reason}
                 continue
             per = [effort_for(s, detections[s], op, tracker, th, eff.get("weights"), eff.get("weights_v2"),
-                              models=(model,))[model] for s in seqs]
+                              models=(model,), weights_v21=eff.get("weights_v21"))[model] for s in seqs]
             sens[name] = {"thresholds": th, "pooled_effort": pool(per)}
         finish_run(sens_run, metrics={"split_access": {**access, "purpose": "effort sensitivity", "tuned": False},
                                       "effort_model": model, "operating_point": op, "rule": cfg["operating_point_rule"],
