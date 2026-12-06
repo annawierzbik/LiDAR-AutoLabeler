@@ -1,0 +1,20 @@
+# E4 descriptive threshold sweep per detector on the 7 clean tracking sequences (CPU, cached E4
+# detections). No tuning: the best point of each curve is an oracle upper bound and chooses nothing.
+# Sequence 0019 is in the test split of the v2 tracking split; nothing is tuned on it.
+experiment_id: E4
+seed: 0
+cache_experiment: E4
+detector_fov: auto
+sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
+full_train_models: [zoo, full_666, second, pv_rcnn, voxel_rcnn_car]
+clean_sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
+run_models: [clean_666, zoo, second, pv_rcnn, voxel_rcnn_car]
+thresholds: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+tracking: {match_iou: 0.3, tracker: {}}
+models:
+  clean_666:      {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                   weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  zoo:            {cfg: OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml, weights: checkpoints/pointpillar_7728.pth}
+  second:         {cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
+  pv_rcnn:        {cfg: OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml, weights: checkpoints/model_zoo/pv_rcnn.pth}
+  voxel_rcnn_car: {cfg: OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml, weights: checkpoints/model_zoo/voxel_rcnn_car.pth}

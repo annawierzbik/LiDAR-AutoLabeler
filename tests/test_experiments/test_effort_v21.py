@@ -72,3 +72,22 @@ def test_selection_rule_within_tolerance_takes_highest_mota():
 def test_shifted_thresholds():
     th = shifted_thresholds(-0.1)
     assert th["Car"] == {"tau_match": 0.5, "tau_fix": 0.6} and th["Pedestrian"]["tau_fix"] == 0.4
+
+
+def test_oracle_marks_best_point():
+    from experiments.run_e4_threshold_sweep import oracle
+
+    pts = [{"threshold": 0.3, "MOTA": 0.4, "e": 0.9}, {"threshold": 0.5, "MOTA": 0.5, "e": 0.8},
+           {"threshold": 0.7, "MOTA": 0.5, "e": 0.8}]
+    assert oracle(pts, "MOTA") == {"threshold": 0.5, "MOTA": 0.5, "oracle": True}
+    assert oracle(pts, "e", min) == {"threshold": 0.5, "e": 0.8, "oracle": True}
+
+
+def test_e4_sweep_config_is_clean_only():
+    from experiments.lib.config import load_config
+    from experiments.lib.paths import PROJECT_ROOT
+    from experiments.lib.splits import check_model_sequences
+
+    cfg = load_config(PROJECT_ROOT / "experiments" / "configs" / "E4_threshold_sweep.yaml")
+    for m in cfg["run_models"]:
+        check_model_sequences(m, cfg["sequences"], cfg["full_train_models"], cfg["clean_sequences"])

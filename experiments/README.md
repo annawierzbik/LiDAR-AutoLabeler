@@ -88,6 +88,13 @@ numbers compare detectors; they are not comparable with the clean_666 results on
 the 7-sequence tracking set is small. Voxel R-CNN has no Pedestrian/Cyclist results; tracking is
 also reported for Car alone (`class_subsets`).
 
+**Sequence 0019 is in the test split of the v2 tracking split** (`splits/kitti_tracking_dev_test_v2.json`).
+It is one of the 7 clean sequences, so the E4 tracking table and the descriptive threshold sweep
+(`run_e4_threshold_sweep.py`, `E4_threshold_sweep.yaml`) include it. Nothing is tuned on these
+sequences: the sweep's best points are marked as oracle upper bounds and choose nothing, and every
+choice for the test split is made on dev only. Detector nondeterminism between identical runs:
+`run_e4_nondeterminism.py` (`E4_nondeterminism.yaml`).
+
 ```powershell
 python -m experiments.run_e1_detection --config experiments/configs/E4_detection.yaml --set model=second
 python -m experiments.run_e1_tracking  --config experiments/configs/E4_tracking.yaml  --set model=second

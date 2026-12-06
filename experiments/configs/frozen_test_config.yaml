@@ -1,0 +1,28 @@
+# Configuration for the single --final run on the test split of the v2 tracking split.
+# Written before any --final run. Status "proposed": nothing on test runs until it is "approved".
+status: proposed
+written: 2026-12-06
+criterion:
+  primary: "lowest pooled effort ratio, effort model v2 (ADR 0032), on the v2 dev split"
+  ties: "higher MOTA, then lower score threshold"
+  reported_next_to_it: [MOTA, IDS]
+  candidates: >-
+    the configurations evaluated on dev at experiments-v2.6: E3 score thresholds 0.1 ... 0.9 with the
+    default tracker, and the E2 one-factor grid at threshold 0.5. Not a joint search of threshold x
+    tracker parameters.
+model: clean_666                         # PointPillars on train_clean, seed 666, camera crop
+detector_fov: auto
+score_threshold: 0.7
+tracker: {}                              # tracking.tracker.Tracker defaults (iou_threshold 0.1, max_age 3, min_hits 3, iou_3d, size EMA, constant velocity)
+match_iou: 0.3                           # CLEAR MOT matching, as E1
+effort:
+  model: v2
+  thresholds: null                       # experiments/lib/effort.py DEFAULT_THRESHOLDS
+  weights_v2: null                       # unit weights
+frozen_from: 20261206-114809_e3_thr0.7_e1453e   # E3 dev run at threshold 0.7 (results/E3/)
+dev_evidence:
+  effort_v2_ratio: 0.7855
+  MOTA: 46.12
+  IDS: 75                                # CLEAR MOT identity switches
+  runner_up: {score_threshold: 0.8, effort_v2_ratio: 0.7864, MOTA: 36.60, IDS: 57}
+  default_system_setting: {score_threshold: 0.5, effort_v2_ratio: 0.8577, MOTA: 51.52, IDS: 78}

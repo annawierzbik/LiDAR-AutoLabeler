@@ -25,6 +25,7 @@ from experiments.lib.tracking_eval import (
     detection_cache,
     evaluate_sequences,
     load_cached_detections,
+    only_classes,
 )
 from ingestion.calibration import Calibration
 from ingestion.loader import parse_tracking_labels
@@ -68,12 +69,16 @@ def tracks_per_frame(dets: list[list], threshold: float, tracker_kwargs: dict) -
 
 def effort_for(seq: str, dets: list[list], threshold: float, tracker_kwargs: dict,
                thresholds: dict | None = None, weights: dict | None = None, weights_v2: dict | None = None,
-               models: tuple[str, ...] = ("v1", "v2", "v2.1"), weights_v21: dict | None = None) -> dict:
+               models: tuple[str, ...] = ("v1", "v2", "v2.1"), weights_v21: dict | None = None,
+               classes: tuple[str, ...] | None = None) -> dict:
     """{"v1": ..., "v2": ..., "v2.1": ...} effort counts of one sequence (ADR 0031, 0032, 0034).
     v1 scores the confirmed tracks inside the camera FOV; v2 and v2.1 first apply the annotation
     tool's initial gap filling to the tracker output (as AnnotationSession.from_tracking), then the crop."""
     gts, calib = gt_frames(seq, len(dets))
     tracks = tracks_per_frame(dets, threshold, tracker_kwargs)
+    if classes is not None:     # GT and tracks of these classes only; the tracker still saw every detection
+        gts = [only_classes(f, classes) for f in gts]
+        tracks = [only_classes(f, classes) for f in tracks]
     th = thresholds or DEFAULT_THRESHOLDS
     out = {}
     if "v1" in models:

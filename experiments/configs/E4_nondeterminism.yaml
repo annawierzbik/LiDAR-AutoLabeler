@@ -1,0 +1,20 @@
+# Detector nondeterminism: clean_666 on one clean sequence, detected four times in one process
+# (twice with cuDNN benchmark as start_run sets it by default, twice with deterministic cuDNN) and
+# compared with the cached detections of the E4 tracking run (another process). GPU job.
+experiment_id: E4
+seed: 0
+model: clean_666
+sequence: '0001'
+detector_fov: auto
+cache_experiment: E4
+full_train_models: [zoo, full_666, second, pv_rcnn, voxel_rcnn_car]
+clean_sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
+runs:
+  - {cudnn_deterministic: false}
+  - {cudnn_deterministic: false}
+  - {cudnn_deterministic: true}
+  - {cudnn_deterministic: true}
+tracking: {threshold: 0.5, match_iou: 0.3, tracker: {}}
+models:
+  clean_666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+              weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
