@@ -61,6 +61,12 @@ results/
 !/results/E*/**/*.json
 !/results/E*/**/README.md
 /results/E*/cache/
+# the single test-split run: JSON, README and its per-sequence table (no caches there)
+!/results/TEST/
+/results/TEST/**
+!/results/TEST/*.json
+!/results/TEST/*.csv
+!/results/TEST/README.md
 
 # --- Deployment (docker-compose.yml): secrets and TLS keys stay local ---
 .env
