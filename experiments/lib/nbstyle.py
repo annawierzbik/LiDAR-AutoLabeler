@@ -93,7 +93,7 @@ def provenance(runs: Iterable[dict], root: Path = EXP_RESULTS) -> list[list[str]
 def save_pdf(fig, name: str) -> Path:
     FIGURES.mkdir(parents=True, exist_ok=True)
     path = FIGURES / f"{name}.pdf"
-    fig.savefig(path)
+    fig.savefig(path, metadata={"CreationDate": None})   # same bytes when the data are the same
     return path
 
 
