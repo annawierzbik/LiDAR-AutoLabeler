@@ -1,0 +1,19 @@
+# E4 detector comparison on KITTI object val (3769 frames) with the system's Detector wrapper, same
+# protocol as E1_detection.yaml. Pretrained OpenPCDet weights: experiments/configs/model_zoo_sources.yaml
+# (sources, sha256). val is disjoint from the train split all of them were trained on.
+# Run once per model: --set model=<name>. clean_666 and zoo (PointPillars) are references.
+experiment_id: E4
+seed: 0
+detector_fov: auto
+model: second
+score_threshold: 0.1
+eval_threshold: 0.5
+max_frames: null
+distance_bins: [0, 20, 40, null]
+models:
+  clean_666:      {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                   weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  zoo:            {cfg: OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml, weights: checkpoints/pointpillar_7728.pth}
+  second:         {cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
+  pv_rcnn:        {cfg: OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml, weights: checkpoints/model_zoo/pv_rcnn.pth}
+  voxel_rcnn_car: {cfg: OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml, weights: checkpoints/model_zoo/voxel_rcnn_car.pth}

@@ -78,3 +78,19 @@ def fraction_summary(split: dict, frames_per_sequence: dict[str, int]) -> dict:
                    "frames": sum(frames_per_sequence[s] for s in split[side]),
                    "frame_fraction": sum(frames_per_sequence[s] for s in split[side]) / total}
             for side in ("dev", "test")}
+
+
+class LeakageError(PermissionError):
+    """A model trained on frames of a tracking sequence's raw drive was asked to evaluate it."""
+
+
+def check_model_sequences(model: str, sequences: list[str], full_train_models, clean_sequences) -> None:
+    """Raise LeakageError if `model` is one of `full_train_models` (trained on the full KITTI train
+    split, which shares raw drives with 14 of the 21 tracking sequences) and `sequences` contains a
+    sequence outside `clean_sequences` (the 7 seen by no model, results/E0/README.md)."""
+    if model not in set(full_train_models or ()):
+        return
+    bad = sorted(set(sequences) - set(clean_sequences or ()))
+    if bad:
+        raise LeakageError(f"{model} was trained on the full KITTI train split; sequences {bad} share raw drives "
+                           f"with it. Allowed: {sorted(clean_sequences or ())}")

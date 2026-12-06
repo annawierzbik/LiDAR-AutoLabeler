@@ -8,6 +8,9 @@ purpose: baseline
 detector_fov: auto                 # camera crop: every KITTI tracking sequence has a calibration
 model: clean_666
 sequences: kitti_tracking_dev_test_v2.json:dev   # test only with --final --frozen-from <dev run id>
+# models trained on the full KITTI train split may only see the 7 clean sequences (results/E0/README.md)
+full_train_models: [zoo, full_666]
+clean_sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
 models:
   clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
                  weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

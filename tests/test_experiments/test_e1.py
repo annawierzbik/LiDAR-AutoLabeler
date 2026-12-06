@@ -71,3 +71,12 @@ def test_time_stats():
     s = time_stats([0.010, 0.020, 0.030, 0.040])
     assert s["n"] == 4 and s["median_ms"] == pytest.approx(25.0) and s["max_ms"] == pytest.approx(40.0)
     assert time_stats([]) == {"n": 0}
+
+
+def test_only_classes_keeps_the_given_classes():
+    from common.boxes import BoundingBox3D
+    from experiments.lib.tracking_eval import only_classes
+
+    boxes = [BoundingBox3D(0, 0, 0, 4, 2, 1.5, 0, "Car"), BoundingBox3D(1, 0, 0, 1, 1, 1.7, 0, "Pedestrian")]
+    assert only_classes(boxes, None) == boxes
+    assert [b.label for b in only_classes(boxes, ("Car",))] == ["Car"]

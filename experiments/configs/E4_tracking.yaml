@@ -1,0 +1,26 @@
+# E4 detector comparison in the tracking pipeline: Detector + default Tracker as E1_tracking.yaml,
+# ONLY on the 7 tracking sequences that share no raw drive with the full KITTI train split
+# (results/E0/README.md). The pretrained models were trained on that split; the 14 other sequences
+# are refused by experiments.lib.splits.check_model_sequences.
+# Run once per model: --set model=<name>. clean_666 (main model) and zoo are references.
+# class_subsets [Car]: CLEAR MOT of Car alone, comparable for voxel_rcnn_car (Car only).
+experiment_id: E4
+seed: 0
+purpose: detector comparison
+detector_fov: auto
+model: second
+sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
+full_train_models: [zoo, full_666, second, pv_rcnn, voxel_rcnn_car]
+clean_sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
+class_subsets: [[Car]]
+models:
+  clean_666:      {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                   weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  zoo:            {cfg: OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml, weights: checkpoints/pointpillar_7728.pth}
+  second:         {cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
+  pv_rcnn:        {cfg: OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml, weights: checkpoints/model_zoo/pv_rcnn.pth}
+  voxel_rcnn_car: {cfg: OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml, weights: checkpoints/model_zoo/voxel_rcnn_car.pth}
+tracking:
+  threshold: 0.5
+  match_iou: 0.3
+  tracker: {}

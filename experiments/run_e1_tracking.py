@@ -6,7 +6,7 @@ sequences, CLEAR MOT with 3D IoU matching (evaluation/tracking_metrics.py), per 
 
 Per sequence and pooled: MOTA, MOTP (mean 3D IoU of matches), IDS, FRAG, MT, ML, precision/recall,
 detection AP40 per class (repo metric), detections per frame, detector and tracker time per frame.
-Detections are cached in results/E1/cache/<model>/fov_<crop>/ with their settings (ADR 0028); the
+Detections are cached in results/<experiment_id>/cache/<model>/fov_<crop>/ (experiment_id of the config, default E1) with their settings (ADR 0028); the
 detector time of each frame is stored with them, so a run that reads the cache still reports it.
 The test split needs --final and a frozen dev run (experiments/lib/splits.py).
 Writes results/E1/<run_id>.start.json first, then <run_id>.json and <run_id>_per_sequence.csv.
@@ -22,7 +22,7 @@ from detection.fov import sequence_mode
 from experiments.lib.config import base_parser, load_config
 from experiments.lib.paths import KITTI_TRACKING_ROOT, PROJECT_ROOT
 from experiments.lib.results_io import finish_run, log_start, start_run
-from experiments.lib.splits import check_split_access
+from experiments.lib.splits import check_model_sequences, check_split_access
 from experiments.lib.tracking_eval import (
     RAW_THRESHOLD,
     cache_meta,
@@ -72,10 +72,12 @@ def main() -> None:
     model = cfg["models"][cfg["model"]]
     cfg_file, weights = PROJECT_ROOT / model["cfg"], PROJECT_ROOT / model["weights"]
     seqs = resolve_sequences(cfg["sequences"])
+    check_model_sequences(cfg["model"], seqs, cfg.get("full_train_models"), cfg.get("clean_sequences"))
+    exp = cfg.get("experiment_id", "E1")
     fov = cfg["detector_fov"]
     loaders = {s: SequenceLoader(KITTI_TRACKING_ROOT, "training", s) for s in seqs}
     resolved = {s: sequence_mode(loaders[s], fov) for s in seqs}
-    run = start_run("E1", cfg, seed=cfg["seed"], tag=f"tracking_{cfg['model']}", dataset="kitti_tracking",
+    run = start_run(exp, cfg, seed=cfg["seed"], tag=f"tracking_{cfg['model']}", dataset="kitti_tracking",
                     split=access["split"], model=cfg["model"], weights=weights,   # "dev": --frozen-from checks it
                     detector_fov=next(iter(set(resolved.values()))) if len(set(resolved.values())) == 1 else resolved)
     print(f"start: {log_start(run)}")
@@ -85,7 +87,7 @@ def main() -> None:
     detections, det_times, trk_times, source = {}, {}, {}, {}
     for s in seqs:
         loader = loaders[s]
-        cache = detection_cache("E1", cfg["model"], resolved[s], s)
+        cache = detection_cache(exp, cfg["model"], resolved[s], s)
         meta = cache_meta(cfg_file, weights, resolved[s])
         dets, used, reasons = load_cached_detections(cache, meta, len(loader))
         for r in reasons:
@@ -138,6 +140,12 @@ def main() -> None:
         "pooled_detections": count_stats([f for s in seqs for f in detections[s]], trk["threshold"]),
         "pooled_time": {"detector": time_stats(all_det), "tracker": time_stats(all_trk)},
     }
+    for subset in cfg.get("class_subsets") or []:     # e.g. [Car]: CLEAR MOT of these classes only
+        sub = evaluate_sequences(seqs, detections, trk["threshold"], trk.get("tracker", {}), trk["match_iou"],
+                                 classes=tuple(subset))
+        metrics.setdefault("class_subsets", {})["+".join(subset)] = {
+            "per_sequence": {s: v["tracking"] for s, v in sub["per_sequence"].items()},
+            "pooled_tracking": sub["pooled_tracking"]}
 
     path = finish_run(run, metrics=metrics,
                       timing={"detector_s_total": sum(all_det), "tracker_s_total": sum(all_trk)},
@@ -164,6 +172,10 @@ def main() -> None:
     p, d = res["pooled_tracking"], res["pooled_detection"]
     print(f"pooled MOTA {p['MOTA']:.4f} MOTP {p['MOTP_mean_iou']:.4f} IDS {p['id_switches']} | AP40 " +
           ", ".join(f"{c} {d[c]['AP40'] * 100:.2f}" for c in CLASSES))
+    for name, sub in metrics.get("class_subsets", {}).items():
+        q = sub["pooled_tracking"]
+        print(f"pooled {name} only: MOTA {q['MOTA']:.4f} MOTP {q['MOTP_mean_iou']:.4f} IDS {q['id_switches']} "
+              f"MT {q['mostly_tracked']} ML {q['mostly_lost']}")
     print(f"result: {path}\ncsv: {csv_path}")
 
 

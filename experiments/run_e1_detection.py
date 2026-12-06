@@ -14,7 +14,7 @@ Reported on the same predictions:
   * Car AP40 (repo metric) by GT distance bins (experiments/lib/distance_bins.py for how objects
     and predictions outside a bin are handled);
   * detections per frame and detector time per frame.
-Predictions are cached in results/E1/cache/<model>/val_<crop>.pkl with their settings (ADR 0028).
+Predictions are cached in results/<experiment_id, default E1>/cache/<model>/val_<crop>.pkl with their settings (ADR 0028).
 """
 from __future__ import annotations
 
@@ -81,7 +81,8 @@ def main() -> None:
     cfg = load_config(args.config, args.overrides)
     model = cfg["models"][cfg["model"]]
     fov = "camera" if cfg["detector_fov"] == "auto" else cfg["detector_fov"]   # every val frame has a calibration
-    run = start_run("E1", cfg, seed=cfg["seed"], tag=f"detection_val_{cfg['model']}", dataset="kitti_object",
+    exp = cfg.get("experiment_id", "E1")
+    run = start_run(exp, cfg, seed=cfg["seed"], tag=f"detection_val_{cfg['model']}", dataset="kitti_object",
                     split="val", model=cfg["model"], weights=PROJECT_ROOT / model["weights"], detector_fov=fov)
     print(f"start: {log_start(run)}")
     infos = ke.load_infos("val")
@@ -89,7 +90,7 @@ def main() -> None:
         infos = infos[: int(cfg["max_frames"])]
     meta = cache_meta(PROJECT_ROOT / model["cfg"], PROJECT_ROOT / model["weights"], fov,
                       score_threshold=cfg["score_threshold"], split="val")
-    path = cache_dir("E1") / cfg["model"] / f"val_{fov}{'_first' + str(len(infos)) if cfg.get('max_frames') else ''}.pkl"
+    path = cache_dir(exp) / cfg["model"] / f"val_{fov}{'_first' + str(len(infos)) if cfg.get('max_frames') else ''}.pkl"
     cached = pickle.loads(path.read_bytes()) if path.is_file() else None
     if cached and not cache_meta_lib.differences(cached["meta"], meta) and len(cached["annos"]) == len(infos):
         annos, seconds, source = cached["annos"], cached["seconds_per_frame"], f"cache {path.name}"

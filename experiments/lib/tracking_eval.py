@@ -107,9 +107,18 @@ def detect_sequence(make_detector, seq: str, cache: Path, meta: dict,
     return dets, seconds
 
 
+def only_classes(boxes: list, classes) -> list:
+    """`boxes` of the given classes; all of them if `classes` is None."""
+    return list(boxes) if classes is None else [b for b in boxes if b.label in classes]
+
+
 def evaluate_sequence(seq: str, detections: list, threshold: float, tracker_kwargs: dict,
                       match_iou: float, det_eval: DetectionEvaluator, split: str = "training",
-                      evaluator_cls=TrackingEvaluator) -> dict:
+                      evaluator_cls=TrackingEvaluator, classes=None) -> dict:
+    """`classes` (e.g. ("Car",)): evaluate only these classes. The tracker still sees every
+    detection; GT boxes, detections and tracks of other classes are dropped afterwards (not made
+    ignore regions). Matching is between equal classes only, so the counts are exactly the part of
+    the all-class counts that belongs to these classes."""
     root = KITTI_TRACKING_ROOT / split
     calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
     labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
@@ -117,21 +126,22 @@ def evaluate_sequence(seq: str, detections: list, threshold: float, tracker_kwar
     trk_eval, tracker = evaluator_cls(match_iou=match_iou), Tracker(**tracker_kwargs)
     for i, dets in enumerate(detections):
         gt, ignore = load_frame_gt(labels.get(i, []), calib)
-        in_fov = filter_to_camera_fov(dets, calib)
+        gt = only_classes(gt, classes)
+        in_fov = only_classes(filter_to_camera_fov(dets, calib), classes)
         det_eval.update(gt, ignore, in_fov)
         seq_det.update(gt, ignore, in_fov)
         tracked = tracker.update([d for d in dets if d.score >= threshold])
-        trk_eval.update(gt, ignore, filter_to_camera_fov(tracked, calib))
+        trk_eval.update(gt, ignore, only_classes(filter_to_camera_fov(tracked, calib), classes))
     return {"tracking": trk_eval.summary(), "detection": seq_det.summary(score_threshold=threshold)}
 
 
 def evaluate_sequences(seqs: list[str], detections: dict[str, list], threshold: float, tracker_kwargs: dict,
-                       match_iou: float, evaluator_cls=TrackingEvaluator) -> dict:
+                       match_iou: float, evaluator_cls=TrackingEvaluator, classes=None) -> dict:
     """`evaluator_cls`: the system's TrackingEvaluator (default) or a drop-in replacement
-    (experiments/lib/hungarian_eval.py)."""
+    (experiments/lib/hungarian_eval.py). `classes`: see evaluate_sequence."""
     det_eval = DetectionEvaluator()
     per_seq = {s: evaluate_sequence(s, detections[s], threshold, tracker_kwargs, match_iou, det_eval,
-                                    evaluator_cls=evaluator_cls) for s in seqs}
+                                    evaluator_cls=evaluator_cls, classes=classes) for s in seqs}
     return {
         "per_sequence": per_seq,
         "pooled_tracking": pool_tracking_summaries([v["tracking"] for v in per_seq.values()]),

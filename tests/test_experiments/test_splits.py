@@ -82,3 +82,27 @@ def test_final_with_dev_run_is_allowed(tmp_path):
 def test_final_on_dev_is_an_error(tmp_path):
     with pytest.raises(SplitAccessError):
         check_split_access("dev", final=True, results_root=tmp_path)
+
+
+def test_full_train_model_is_refused_on_overlapping_sequences():
+    import pytest
+
+    from experiments.lib.splits import LeakageError, check_model_sequences
+
+    clean = ["0001", "0004", "0007", "0008", "0015", "0019", "0020"]
+    check_model_sequences("second", ["0001", "0020"], ["second"], clean)
+    check_model_sequences("clean_666", ["0000", "0002"], ["second"], clean)   # not a full-train model
+    with pytest.raises(LeakageError):
+        check_model_sequences("second", ["0001", "0002"], ["second"], clean)
+
+
+def test_e4_configs_only_allow_clean_sequences():
+    from experiments.lib.config import load_config
+    from experiments.lib.paths import PROJECT_ROOT
+    from experiments.lib.splits import check_model_sequences
+
+    cfg = load_config(PROJECT_ROOT / "experiments" / "configs" / "E4_tracking.yaml")
+    for m in ("second", "pv_rcnn", "voxel_rcnn_car", "zoo"):
+        assert m in cfg["full_train_models"]
+        check_model_sequences(m, cfg["sequences"], cfg["full_train_models"], cfg["clean_sequences"])
+    assert len(cfg["clean_sequences"]) == 7

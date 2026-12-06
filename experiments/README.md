@@ -76,6 +76,23 @@ are contaminated on most tracking sequences.
 * Every run writes `results/<E>/<run_id>.start.json` (git commits, nvidia-smi, shared resources)
   before it starts working, and `<run_id>.json` at the end.
 
+## E4: pretrained detectors, limitation
+
+SECOND, PV-RCNN and Voxel R-CNN (Car only) come from the OpenPCDet model zoo
+(`experiments/configs/model_zoo_sources.yaml`: source links, sha256; ADR 0033). **They were trained
+by the OpenPCDet authors on the full KITTI train split**, which shares raw drives with 14 of the 21
+tracking sequences. They are therefore evaluated only on KITTI object val and on the 7 clean
+tracking sequences (0001 0004 0007 0008 0015 0019 0020), never on the 14 others
+(`check_model_sequences` refuses them), and never on the v2 dev/test split as a whole. Their
+numbers compare detectors; they are not comparable with the clean_666 results on dev or test, and
+the 7-sequence tracking set is small. Voxel R-CNN has no Pedestrian/Cyclist results; tracking is
+also reported for Car alone (`class_subsets`).
+
+```powershell
+python -m experiments.run_e1_detection --config experiments/configs/E4_detection.yaml --set model=second
+python -m experiments.run_e1_tracking  --config experiments/configs/E4_tracking.yaml  --set model=second
+```
+
 ## E0 (Stage B)
 
 ```powershell
@@ -132,7 +149,9 @@ interpolation between keys reaches tau_fix. The baseline is the same tool from s
 | E2 tracker ablation | `run_e2_tracker_ablation.py` | `E2_tracker_ablation.yaml` | `results/E2/*_e2_*.json`, `*_e2_grid_*.csv` | `20_tracking.ipynb` | – |
 | E3 threshold + effort | `run_e3_threshold_effort.py` | `E3_threshold_effort.yaml` | `results/E3/*_e3_*.json`, `*_e3_sweep_*.csv` | `30_effort.ipynb` | – |
 | E5 timing | `run_e5_timing.py` | `E5_timing.yaml` | `results/E5/*_timing_*.json` | `99_results_overview.ipynb` | – |
-| E4, E6–E8 | Stages D–G | | | | |
+| E4 detectors (val) | `run_e1_detection.py` | `E4_detection.yaml` | `results/E4/*_detection_val_*.json` | `10_detectors.ipynb` | – |
+| E4 detectors (7 clean seq.) | `run_e1_tracking.py` | `E4_tracking.yaml` | `results/E4/*_tracking_*.json` | `10_detectors.ipynb` | – |
+| E6–E8 | Stages D–G (E4 above) | | | | |
 
 ## Layout
 
