@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{AP$_{R40}$ 3D (średnie) na KITTI val: \texttt{tools/test.py} i wrapper systemu}
+\label{tab:e1_val_testpy_vs_wrapper}
+\begin{tabular}{llrrr}
+\toprule
+Model & Klasa & tools/test.py & Wrapper & Różnica [p.p.] \\
+\midrule
+PointPillars clean (seed 666) & Samochód & 78{,}26 & 78{,}26 & 0{,}00 \\
+PointPillars clean (seed 666) & Pieszy & 43{,}57 & 43{,}57 & -0{,}00 \\
+PointPillars clean (seed 666) & Rowerzysta & 55{,}85 & 55{,}85 & 0{,}00 \\
+PointPillars clean (seed 1) & Samochód & 77{,}95 & 77{,}96 & 0{,}01 \\
+PointPillars clean (seed 1) & Pieszy & 44{,}63 & 44{,}63 & -0{,}00 \\
+PointPillars clean (seed 1) & Rowerzysta & 57{,}78 & 57{,}78 & -0{,}01 \\
+\bottomrule
+\end{tabular}
+\end{table}

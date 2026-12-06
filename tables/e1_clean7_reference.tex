@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\caption{CLEAR MOT na 7 sekwencjach niewidzianych przez żaden model}
+\label{tab:e1_clean7_reference}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Model & MOTA [\%] & MOTP (IoU) & IDS & FRAG & MT & ML & Precyzja [\%] & Czułość [\%] & AP$_{40}$ Car & AP$_{40}$ Ped & AP$_{40}$ Cyc \\
+\midrule
+PointPillars clean (seed 666) & 49{,}95 & 0{,}71 & 95 & 737 & 168 & 79 & 79{,}86 & 67{,}38 & 52{,}84 & 49{,}24 & 35{,}78 \\
+PointPillars full (seed 666) & 52{,}51 & 0{,}72 & 88 & 680 & 167 & 73 & 81{,}55 & 68{,}37 & 52{,}73 & 52{,}62 & 41{,}62 \\
+PointPillars zoo & 54{,}44 & 0{,}72 & 86 & 637 & 159 & 70 & 84{,}47 & 67{,}18 & 52{,}74 & 54{,}73 & 41{,}98 \\
+\bottomrule
+\end{tabular}
+\end{table}

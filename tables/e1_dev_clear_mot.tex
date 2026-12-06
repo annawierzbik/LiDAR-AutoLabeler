@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\centering
+\caption{CLEAR MOT na sekwencjach dev (podział v2), detektor PointPillars clean, tracker domyślny}
+\label{tab:e1_dev_clear_mot}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Model & MOTA [\%] & MOTP (IoU) & IDS & FRAG & MT & ML & Precyzja [\%] & Czułość [\%] & AP$_{40}$ Car & AP$_{40}$ Ped & AP$_{40}$ Cyc \\
+\midrule
+PointPillars clean (seed 666) & 51{,}52 & 0{,}73 & 78 & 567 & 166 & 114 & 84{,}47 & 63{,}57 & 50{,}12 & 37{,}49 & 38{,}49 \\
+PointPillars clean (seed 1) & 51{,}99 & 0{,}73 & 65 & 619 & 159 & 108 & 84{,}06 & 64{,}52 & 49{,}55 & 37{,}48 & 38{,}10 \\
+\bottomrule
+\end{tabular}
+\end{table}

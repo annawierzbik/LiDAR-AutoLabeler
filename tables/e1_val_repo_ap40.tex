@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Metryka repozytorium na KITTI val (bez filtra trudności, próg 0.5 dla precyzji i czułości)}
+\label{tab:e1_val_repo_ap40}
+\begin{tabular}{llrrrr}
+\toprule
+Model & Klasa & AP$_{40}$ 3D & AP$_{40}$ BEV & Precyzja [\%] & Czułość [\%] \\
+\midrule
+PointPillars clean (seed 666) & Samochód & 65{,}01 & 78{,}54 & 74{,}56 & 68{,}56 \\
+PointPillars clean (seed 666) & Pieszy & 38{,}65 & 44{,}17 & 44{,}35 & 48{,}07 \\
+PointPillars clean (seed 666) & Rowerzysta & 48{,}55 & 52{,}54 & 58{,}57 & 53{,}19 \\
+PointPillars clean (seed 1) & Samochód & 65{,}08 & 78{,}59 & 73{,}93 & 68{,}67 \\
+PointPillars clean (seed 1) & Pieszy & 39{,}23 & 43{,}34 & 44{,}05 & 48{,}55 \\
+PointPillars clean (seed 1) & Rowerzysta & 48{,}54 & 51{,}92 & 58{,}66 & 51{,}96 \\
+\bottomrule
+\end{tabular}
+\end{table}

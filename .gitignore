@@ -37,6 +37,7 @@ OpenPCDet/
 # --- Jupyter ---
 .ipynb_checkpoints/
 *.ipynb
+!/notebooks/*.ipynb
 
 # --- IDE ---
 .vscode/

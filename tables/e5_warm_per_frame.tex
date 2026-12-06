@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Czas na klatkę w ciepłym procesie (dev, PointPillars clean, RTX 4070)}
+\label{tab:e5_warm_per_frame}
+\begin{tabular}{lrrrrrr}
+\toprule
+Krok & Klatki & Mediana [ms] & Q1 [ms] & Q3 [ms] & P90 [ms] & Maks. [ms] \\
+\midrule
+read & 4344 & 0{,}98 & 0{,}88 & 1{,}73 & 2{,}05 & 11{,}31 \\
+detect & 4344 & 18{,}28 & 17{,}43 & 19{,}22 & 20{,}18 & 26{,}47 \\
+track & 4344 & 0{,}88 & 0{,}52 & 1{,}49 & 2{,}14 & 6{,}67 \\
+export & 4344 & 0{,}22 & 0{,}14 & 0{,}32 & 0{,}45 & 1{,}33 \\
+all_steps & 4344 & 20{,}57 & 19{,}50 & 21{,}96 & 23{,}69 & 34{,}84 \\
+\bottomrule
+\end{tabular}
+\end{table}
