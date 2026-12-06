@@ -71,7 +71,8 @@ are contaminated on most tracking sequences.
   split (`splits/kitti_tracking_dev_test_v2.json`, all 21 sequences are clean for this model).
 * `zoo` and `full_666` appear only as a reference and only on the 7 clean sequences
   (0001 0004 0007 0008 0015 0019 0020).
-* Only seed 666 exists for both trained models; a second clean seed is optional, after E1-E5.
+* Seed 666 exists for both trained models; clean_666 also has a second seed (`clean_1`, seed 1,
+  trained after E1-E5; `results/E0/README.md`) used only for the seed spread.
 * Every run writes `results/<E>/<run_id>.start.json` (git commits, nvidia-smi, shared resources)
   before it starts working, and `<run_id>.json` at the end.
 
@@ -107,7 +108,16 @@ docstring. Per-class thresholds, defaults: Car tau_match 0.5 / tau_fix 0.7, Pede
 sensitivity of the chosen operating point (score threshold) to tau_match in {0.25, 0.5} (all
 classes) x tau_fix shifted by {-0.1, 0, +0.1} from the class defaults; combinations with
 tau_fix <= tau_match are invalid and are listed as skipped, not run. Table in
-`notebooks/03_threshold_and_effort.ipynb`.
+`notebooks/30_effort.ipynb`.
+
+**Effort model v2 (ADR 0032).** v1 charges a wholly missed GT track one operation whatever its
+length, which made the minimum-effort rule pick threshold 0.9 on dev. v2
+(`experiments/lib/effort_v2.py`, tests `tests/test_experiments/test_effort_v2.py`) derives the cost of
+uncovered GT boxes from the annotation tool: predictions first get the tool's initial gap filling
+(holes up to `verification.interpolation.MAX_GAP` = 3 frames), and each run of uncovered boxes costs
+the minimum number of key boxes (add / copy / edit, one operation each) such that the tool's
+interpolation between keys reaches tau_fix. The baseline is the same tool from scratch
+(`n_manual_keys`). v1 is kept (`effort.effort_v1`); E2 and E3 report both side by side, dev only.
 
 ## Overview
 

@@ -1,4 +1,4 @@
-"""Annotator-effort model for E3: how many correction operations turn predicted tracks into the GT.
+"""Annotator-effort model v1 for E3 (v2: experiments/lib/effort_v2.py, ADR 0032): how many correction operations turn predicted tracks into the GT.
 
 A proxy, not time: every operation has a configurable weight (default 1), and the ratio
 sum(weight * count) / n_manual_boxes compares that to drawing every GT box from scratch.
@@ -78,24 +78,23 @@ def _match_frame(gt: Sequence[BoundingBox3D], pred: Sequence[BoundingBox3D], th)
     return pairs
 
 
-def effort_counts(
-    gt_frames: Sequence[Sequence[BoundingBox3D]],
-    pred_frames: Sequence[Sequence[BoundingBox3D]],
-    thresholds: Mapping[str, Mapping[str, float]] | None = None,
-    weights: Mapping[str, float] | None = None,
-) -> dict:
-    """Effort counts for one sequence. Boxes carry track_id; frames are aligned by index."""
+def check_inputs(gt_frames, pred_frames, thresholds) -> dict[str, dict[str, float]]:
+    """Validated thresholds; ValueError on misaligned frames or GT classes without thresholds."""
     if len(gt_frames) != len(pred_frames):
         raise ValueError(f"{len(gt_frames)} GT frames but {len(pred_frames)} predicted frames")
     th = validate_thresholds(DEFAULT_THRESHOLDS if thresholds is None else thresholds)
-    w = {**DEFAULT_WEIGHTS, **(weights or {})}
     unknown = {b.label for f in gt_frames for b in f} - set(th)
     if unknown:
         raise ValueError(f"no tau_match/tau_fix for GT classes {sorted(unknown)}")
+    return th
 
+
+def match_tracks(gt_frames, pred_frames, th) -> tuple[dict, set, list, dict]:
+    """Steps 1 and 2 of the module docstring: (gt tid -> [frame], predicted track ids,
+    per frame {gt tid: (pred tid, iou, cls, pred box)}, pred tid -> assigned gt tid)."""
     gt_boxes = defaultdict(list)                         # gt tid -> [frame]
     pred_tracks = set()
-    frame_matches = []                                   # per frame: {gt tid: (pred tid, iou, cls)}
+    frame_matches = []                                   # per frame: {gt tid: (pred tid, iou, cls, pred box)}
     overlap = defaultdict(lambda: defaultdict(lambda: [0, 0.0]))   # pred tid -> gt tid -> [n, iou sum]
     for k, (gt, pred) in enumerate(zip(gt_frames, pred_frames)):
         for g in gt:
@@ -104,13 +103,26 @@ def effort_counts(
         fm = {}
         for i, j, v in _match_frame(gt, pred, th):
             g, p = gt[i], pred[j]
-            fm[g.track_id] = (p.track_id, v, g.label)
+            fm[g.track_id] = (p.track_id, v, g.label, p)
             overlap[p.track_id][g.track_id][0] += 1
             overlap[p.track_id][g.track_id][1] += v
         frame_matches.append(fm)
 
     assigned = {pt: min(ov.items(), key=lambda kv: (-kv[1][0], -kv[1][1], kv[0]))[0]
                 for pt, ov in overlap.items()}
+    return gt_boxes, pred_tracks, frame_matches, assigned
+
+
+def effort_v1(
+    gt_frames: Sequence[Sequence[BoundingBox3D]],
+    pred_frames: Sequence[Sequence[BoundingBox3D]],
+    thresholds: Mapping[str, Mapping[str, float]] | None = None,
+    weights: Mapping[str, float] | None = None,
+) -> dict:
+    """Effort counts (model v1) for one sequence. Boxes carry track_id; frames are aligned by index."""
+    th = check_inputs(gt_frames, pred_frames, thresholds)
+    w = {**DEFAULT_WEIGHTS, **(weights or {})}
+    gt_boxes, pred_tracks, frame_matches, assigned = match_tracks(gt_frames, pred_frames, th)
     covered_gt = set(assigned.values())
 
     n_missing = n_fix = n_idsw = 0
@@ -121,7 +133,7 @@ def effort_counts(
             if m is None or assigned.get(m[0]) != gid:
                 n_missing += 1
                 continue
-            pt, v, cls = m
+            pt, v, cls, _ = m
             if v < th[cls]["tau_fix"]:
                 n_fix += 1
             if last is not None and pt != last:
@@ -139,6 +151,9 @@ def effort_counts(
         "n_pred_tracks": len(pred_tracks),
     }
     return {**counts, **_ratio(counts, w), "weights": w, "thresholds": th}
+
+
+effort_counts = effort_v1   # the name used before v2 existed (ADR 0032)
 
 
 def _ratio(counts: Mapping[str, float], w: Mapping[str, float]) -> dict:

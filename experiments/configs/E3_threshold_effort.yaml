@@ -11,8 +11,9 @@ match_iou: 0.3                     # CLEAR MOT matching, as E1
 tracker: {}                        # default tracker (E2 is run on the default as well)
 effort:
   thresholds: null                 # experiments/lib/effort.py DEFAULT_THRESHOLDS (Car 0.5/0.7, Ped/Cyc 0.25/0.5)
-  weights: null                    # unit weights for all five operations
-operating_point_rule: "lowest pooled effort ratio on dev; ties: higher MOTA, then lower threshold"
+  weights: null                    # v1: unit weights for all five operations
+  weights_v2: null                 # v2 (ADR 0032): unit weights for delete, fix, id switch, key box
+operating_point_rule: "per effort model: lowest pooled effort ratio on dev; ties: higher MOTA, then lower threshold"
 sensitivity:                       # experiments/README.md "E3 effort model"
   tau_match: [0.25, 0.5]           # for all classes
   tau_fix_shift: [-0.1, 0.0, 0.1]  # added to the class default tau_fix
