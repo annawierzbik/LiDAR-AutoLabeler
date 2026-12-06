@@ -1,0 +1,289 @@
+{
+  "experiment_id": "E1",
+  "run_id": "20261205-160657_detection_val_clean_666_d23a49",
+  "timestamp": "2026-12-05T16:06:57+01:00",
+  "git": {
+    "commit": "d28d8ae274abbce43c1415ec88f0362a7f4923d3",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E1/"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pyd28d8ae",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "919",
+          "memory.total": "12282",
+          "utilization.gpu": "5",
+          "temperature.gpu": "41"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    }
+  },
+  "config": {
+    "experiment_id": "E1",
+    "seed": 0,
+    "detector_fov": "auto",
+    "model": "clean_666",
+    "score_threshold": 0.1,
+    "eval_threshold": 0.5,
+    "max_frames": null,
+    "distance_bins": [
+      0,
+      20,
+      40,
+      null
+    ],
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      }
+    }
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_object",
+  "split": "val",
+  "model": "clean_666",
+  "weights": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\OpenPCDet\\output\\kitti_models_clean\\pointpillar_train_clean\\seed666\\pointpillar_train_clean_seed666.pth",
+  "detector_fov": "camera",
+  "metrics": {
+    "official_R40": {
+      "Car": {
+        "3d": {
+          "easy": 88.43146886319323,
+          "moderate": 78.26426199057991,
+          "hard": 74.73250868917815
+        },
+        "bev": {
+          "easy": 94.75834814583177,
+          "moderate": 88.3687049733747,
+          "hard": 86.85031297402676
+        }
+      },
+      "Pedestrian": {
+        "3d": {
+          "easy": 50.88839898348718,
+          "moderate": 43.57028016736952,
+          "hard": 40.14043545089289
+        },
+        "bev": {
+          "easy": 56.07782060284416,
+          "moderate": 48.98517389377838,
+          "hard": 45.748063653759004
+        }
+      },
+      "Cyclist": {
+        "3d": {
+          "easy": 74.64335687043854,
+          "moderate": 55.85348324687405,
+          "hard": 51.87526952369672
+        },
+        "bev": {
+          "easy": 80.30943559345667,
+          "moderate": 61.5756024371896,
+          "hard": 57.359970124556625
+        }
+      }
+    },
+    "official_note": "KITTI difficulty filtering (Easy/Moderate/Hard), OpenPCDet eval.py",
+    "repo": {
+      "3d": {
+        "Car": {
+          "AP40": 65.01055047714401,
+          "precision": 0.7455961291298102,
+          "recall": 0.6855752519986097,
+          "num_gt": 14385
+        },
+        "Pedestrian": {
+          "AP40": 38.65125821067279,
+          "precision": 0.44354512343180896,
+          "recall": 0.4807017543859649,
+          "num_gt": 2280
+        },
+        "Cyclist": {
+          "AP40": 48.550199194478886,
+          "precision": 0.5856966707768188,
+          "recall": 0.5319148936170213,
+          "num_gt": 893
+        }
+      },
+      "bev": {
+        "Car": {
+          "AP40": 78.53611842452575,
+          "precision": 0.8394370460048426,
+          "recall": 0.7712200208550574,
+          "num_gt": 14385
+        },
+        "Pedestrian": {
+          "AP40": 44.17268222807979,
+          "precision": 0.48097165991902835,
+          "recall": 0.5210526315789473,
+          "num_gt": 2280
+        },
+        "Cyclist": {
+          "AP40": 52.53773494154207,
+          "precision": 0.6129032258064516,
+          "recall": 0.5531914893617021,
+          "num_gt": 893
+        }
+      }
+    },
+    "repo_note": "no difficulty filtering; ignore regions and camera-FOV filter as REPO_DEFAULT; precision/recall at score >= 0.5 (DetectionEvaluator.summary default)",
+    "car_distance_bins": {
+      "3d": {
+        "0-20": {
+          "AP40": 83.3138853630187,
+          "precision": 0.9072061191626409,
+          "recall": 0.8539219401288367,
+          "num_gt": 5278
+        },
+        "20-40": {
+          "AP40": 69.94476199033443,
+          "precision": 0.7339098619657409,
+          "recall": 0.7534574014000341,
+          "num_gt": 5857
+        },
+        "40+": {
+          "AP40": 17.91163914252326,
+          "precision": 0.41467889908256883,
+          "recall": 0.27815384615384614,
+          "num_gt": 3250
+        }
+      },
+      "bev": {
+        "0-20": {
+          "AP40": 89.44160391001492,
+          "precision": 0.9530998389694042,
+          "recall": 0.8971201212580523,
+          "num_gt": 5278
+        },
+        "20-40": {
+          "AP40": 84.57066159222725,
+          "precision": 0.8235685752330226,
+          "recall": 0.8448010927095783,
+          "num_gt": 5857
+        },
+        "40+": {
+          "AP40": 39.89990170765738,
+          "precision": 0.6260349586016559,
+          "recall": 0.4187692307692308,
+          "num_gt": 3250
+        }
+      }
+    },
+    "distance_bins_m": [
+      0,
+      20,
+      40,
+      null
+    ],
+    "detections": {
+      "frames": 3769,
+      "per_frame_raw_mean": 19.93207747413107,
+      "per_frame_score_ge_0.5_mean": 4.542849562218095
+    },
+    "time_detector": {
+      "n": 3769,
+      "mean_ms": 22.40025945913178,
+      "median_ms": 21.605700021609664,
+      "q25_ms": 19.784800009801984,
+      "q75_ms": 24.61219998076558,
+      "p90_ms": 26.190700009465218,
+      "max_ms": 935.6408999301493
+    },
+    "detections_from": "detected"
+  },
+  "timing": {
+    "detector_s_total": 84.42657790146768,
+    "evaluation_s": 122.8762600000482
+  },
+  "notes": "Detector wrapper on KITTI object val; detector time without reading the file"
+}

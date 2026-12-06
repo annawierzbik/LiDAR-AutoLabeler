@@ -28,3 +28,21 @@ One JSON per run (experiments/README.md). Caches (`cache/`) are not committed. T
 All tracking runs: raw detections >= 0.1, tracker and detection AP at 0.5, match IoU 0.3, default
 tracker, models trained with seed 666 (the only seed trained); `seed: 0` in the files is the seed of the
 evaluation run.
+
+## Second training seed of clean_666 (seed 1), 2026-12-05/06, tag `experiments-v2.5`
+
+| file | what it is |
+|---|---|
+| `20261206-031014_train_seed1_be308c.json` | training of `pointpillar_train_clean` with seed 1, **resumed part only: epochs 21-80** (`wall_s` 6844 s) |
+| `20261206-050422_val_clean_1_c3236b.json` | `tools/test.py` on KITTI object val, final weights of seed 1 |
+| `20261206-050720_tracking_clean_1_28ae45.json` | seed 1 on the 14 excluded sequences, FOV camera (same settings as `61dde3`) |
+| `20261206-050922_tracking_clean_1_4ef157.json` | seed 1 on the 7 clean sequences, FOV camera (same settings as `4a0b80`) |
+
+**Missing time of epochs 1-20.** The first part of the seed-1 training (start 2026-12-05 16:25:57) was
+stopped on request after checkpoint 20 was written, so its launcher never wrote a result JSON. Its
+time is therefore not in any file here. The OpenPCDet log outside the repository
+(`OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed1/train_20261205-162603.log`)
+shows 38 min 30 s of training for epochs 1-20 (16:26:03 to 17:04:34). The total training time of
+seed 1 is therefore about 38.5 min + 114.1 min = ~152.6 min, split over two processes; it is not
+comparable with the single uninterrupted seed-666 training. The training config hash was the same
+before and after the resume (`32a10ac97f0518ce`), and `seed: 1` is recorded in the file.

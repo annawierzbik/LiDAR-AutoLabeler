@@ -1,0 +1,1117 @@
+{
+  "experiment_id": "E3",
+  "run_id": "20261205-162241_e3_thr0.6_26c11a",
+  "timestamp": "2026-12-05T16:22:41+01:00",
+  "git": {
+    "commit": "35db7a02057f223e4c1212719dae6549b5d196d3",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E1/",
+      "results/E2/",
+      "results/E3/"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+py35db7a0",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": null,
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "921",
+          "memory.total": "12282",
+          "utilization.gpu": "4",
+          "temperature.gpu": "40"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    }
+  },
+  "config": {
+    "experiment_id": "E3",
+    "seed": 0,
+    "cache_experiment": "E1",
+    "detector_fov": "auto",
+    "model": "clean_666",
+    "sequences": "kitti_tracking_dev_test_v2.json:dev",
+    "thresholds": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "match_iou": 0.3,
+    "tracker": {},
+    "effort": {
+      "thresholds": null,
+      "weights": null
+    },
+    "operating_point_rule": "lowest pooled effort ratio on dev; ties: higher MOTA, then lower threshold",
+    "sensitivity": {
+      "tau_match": [
+        0.25,
+        0.5
+      ],
+      "tau_fix_shift": [
+        -0.1,
+        0.0,
+        0.1
+      ]
+    },
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      }
+    },
+    "threshold": 0.6
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false
+  },
+  "dataset": "kitti_tracking",
+  "split": "dev",
+  "model": "clean_666",
+  "weights": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\OpenPCDet\\output\\kitti_models_clean\\pointpillar_train_clean\\seed666\\pointpillar_train_clean_seed666.pth",
+  "detector_fov": "camera",
+  "metrics": {
+    "split_access": {
+      "split": "dev",
+      "final": false,
+      "frozen_from": null,
+      "purpose": "threshold sweep",
+      "tuned": true
+    },
+    "score_threshold": 0.6,
+    "match_iou": 0.3,
+    "tracker": {},
+    "sweep_id": "20261205-161931_e3_sweep_3d795e",
+    "sequences": [
+      "0001",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0012",
+      "0013",
+      "0015",
+      "0016",
+      "0020"
+    ],
+    "detection_at_threshold": {
+      "Car": {
+        "precision": 0.7047735805685388,
+        "recall": 0.5727629366710256,
+        "num_gt": 16059
+      },
+      "Pedestrian": {
+        "precision": 0.5914442700156985,
+        "recall": 0.37524900398406374,
+        "num_gt": 4016
+      },
+      "Cyclist": {
+        "precision": 0.5963003264417845,
+        "recall": 0.4261275272161742,
+        "num_gt": 1286
+      }
+    },
+    "per_sequence": {
+      "0001": {
+        "tracking": {
+          "frames": 443,
+          "gt_objects": 2793,
+          "gt_tracks": 92,
+          "num_matches": 1281,
+          "iou_sum": 909.4024242129624,
+          "MOTA": 0.15610454708199073,
+          "MOTP_mean_iou": 0.7099160220241705,
+          "recall": 0.45864661654135336,
+          "precision": 0.6025399811853246,
+          "false_negatives": 1512,
+          "false_positives": 845,
+          "id_switches": 0,
+          "fragmentations": 21,
+          "mostly_tracked": 28,
+          "mostly_lost": 35
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.16870458333393612,
+            "precision": 0.38352027610008627,
+            "recall": 0.33159268929503916,
+            "num_gt": 2681,
+            "mean_iou_of_matches": 0.8216748699555264
+          },
+          "Pedestrian": {
+            "AP40": 0.03455260935307742,
+            "precision": 0.07079646017699115,
+            "recall": 0.07142857142857142,
+            "num_gt": 112,
+            "mean_iou_of_matches": 0.6173399090081664
+          },
+          "Cyclist": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "mAP40": 0.10162859634350677,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 51,
+          "n_add_tracks": 40,
+          "n_missing_boxes": 540,
+          "n_fix_boxes": 145,
+          "n_id_switches": 0,
+          "n_manual_boxes": 2793,
+          "n_gt_tracks": 92,
+          "n_pred_tracks": 103,
+          "effort_cost": 776.0,
+          "effort_ratio": 0.2778374507697816,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0004": {
+        "tracking": {
+          "frames": 314,
+          "gt_objects": 943,
+          "gt_tracks": 35,
+          "num_matches": 585,
+          "iou_sum": 444.097977674433,
+          "MOTA": 0.6108165429480381,
+          "MOTP_mean_iou": 0.759141842178518,
+          "recall": 0.6203605514316013,
+          "precision": 0.9848484848484849,
+          "false_negatives": 358,
+          "false_positives": 9,
+          "id_switches": 0,
+          "fragmentations": 32,
+          "mostly_tracked": 7,
+          "mostly_lost": 11
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.637378426069448,
+            "precision": 0.7912408759124088,
+            "recall": 0.6625916870415648,
+            "num_gt": 818,
+            "mean_iou_of_matches": 0.7828404774369154
+          },
+          "Pedestrian": {
+            "AP40": 0.017971491228070176,
+            "precision": 0.09259259259259259,
+            "recall": 0.07692307692307693,
+            "num_gt": 65,
+            "mean_iou_of_matches": 0.6214191849410108
+          },
+          "Cyclist": {
+            "AP40": 0.19515173850110834,
+            "precision": 0.3111111111111111,
+            "recall": 0.23333333333333334,
+            "num_gt": 60,
+            "mean_iou_of_matches": 0.595230833334368
+          },
+          "mAP40": 0.2835005519328755,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 3,
+          "n_add_tracks": 10,
+          "n_missing_boxes": 239,
+          "n_fix_boxes": 92,
+          "n_id_switches": 0,
+          "n_manual_boxes": 943,
+          "n_gt_tracks": 35,
+          "n_pred_tracks": 28,
+          "effort_cost": 344.0,
+          "effort_ratio": 0.3647932131495228,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0005": {
+        "tracking": {
+          "frames": 297,
+          "gt_objects": 1414,
+          "gt_tracks": 34,
+          "num_matches": 687,
+          "iou_sum": 475.3336863180212,
+          "MOTA": 0.4731258840169731,
+          "MOTP_mean_iou": 0.6918976511179348,
+          "recall": 0.48585572842998587,
+          "precision": 0.9772403982930299,
+          "false_negatives": 727,
+          "false_positives": 16,
+          "id_switches": 2,
+          "fragmentations": 34,
+          "mostly_tracked": 2,
+          "mostly_lost": 7
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.21688581315883626,
+            "precision": 0.5128205128205128,
+            "recall": 0.2980392156862745,
+            "num_gt": 1275,
+            "mean_iou_of_matches": 0.7658518981680258
+          },
+          "Pedestrian": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "Cyclist": {
+            "AP40": 0.05781444977797976,
+            "precision": 0.358974358974359,
+            "recall": 0.10071942446043165,
+            "num_gt": 139,
+            "mean_iou_of_matches": 0.5493718774001483
+          },
+          "mAP40": 0.13735013146840802,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 3,
+          "n_add_tracks": 6,
+          "n_missing_boxes": 564,
+          "n_fix_boxes": 288,
+          "n_id_switches": 2,
+          "n_manual_boxes": 1414,
+          "n_gt_tracks": 34,
+          "n_pred_tracks": 33,
+          "effort_cost": 863.0,
+          "effort_ratio": 0.6103253182461104,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0006": {
+        "tracking": {
+          "frames": 270,
+          "gt_objects": 550,
+          "gt_tracks": 11,
+          "num_matches": 374,
+          "iou_sum": 301.95538432683765,
+          "MOTA": 0.6345454545454545,
+          "MOTP_mean_iou": 0.8073673377722932,
+          "recall": 0.68,
+          "precision": 0.9444444444444444,
+          "false_negatives": 176,
+          "false_positives": 22,
+          "id_switches": 3,
+          "fragmentations": 12,
+          "mostly_tracked": 5,
+          "mostly_lost": 1
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.7312194777130621,
+            "precision": 0.9095238095238095,
+            "recall": 0.6945454545454546,
+            "num_gt": 550,
+            "mean_iou_of_matches": 0.8183162427337758
+          },
+          "Pedestrian": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "Cyclist": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "mAP40": 0.7312194777130621,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 6,
+          "n_add_tracks": 0,
+          "n_missing_boxes": 186,
+          "n_fix_boxes": 28,
+          "n_id_switches": 3,
+          "n_manual_boxes": 550,
+          "n_gt_tracks": 11,
+          "n_pred_tracks": 20,
+          "effort_cost": 223.0,
+          "effort_ratio": 0.40545454545454546,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0007": {
+        "tracking": {
+          "frames": 800,
+          "gt_objects": 2325,
+          "gt_tracks": 55,
+          "num_matches": 1892,
+          "iou_sum": 1526.7998791948887,
+          "MOTA": 0.7720430107526881,
+          "MOTP_mean_iou": 0.8069766803355649,
+          "recall": 0.813763440860215,
+          "precision": 0.9526686807653575,
+          "false_negatives": 433,
+          "false_positives": 94,
+          "id_switches": 3,
+          "fragmentations": 24,
+          "mostly_tracked": 39,
+          "mostly_lost": 1
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.7950876936689654,
+            "precision": 0.8605425987624941,
+            "recall": 0.8007085916740478,
+            "num_gt": 2258,
+            "mean_iou_of_matches": 0.8219186541476287
+          },
+          "Pedestrian": {
+            "AP40": 0.008820870684211154,
+            "precision": 0.057971014492753624,
+            "recall": 0.05970149253731343,
+            "num_gt": 67,
+            "mean_iou_of_matches": 0.5555114082563246
+          },
+          "Cyclist": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "mAP40": 0.40195428217658824,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 9,
+          "n_add_tracks": 1,
+          "n_missing_boxes": 430,
+          "n_fix_boxes": 149,
+          "n_id_switches": 3,
+          "n_manual_boxes": 2325,
+          "n_gt_tracks": 55,
+          "n_pred_tracks": 66,
+          "effort_cost": 592.0,
+          "effort_ratio": 0.2546236559139785,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0008": {
+        "tracking": {
+          "frames": 390,
+          "gt_objects": 1046,
+          "gt_tracks": 21,
+          "num_matches": 578,
+          "iou_sum": 429.4452882089123,
+          "MOTA": 0.5401529636711281,
+          "MOTP_mean_iou": 0.7429849276970801,
+          "recall": 0.5525812619502868,
+          "precision": 0.9829931972789115,
+          "false_negatives": 468,
+          "false_positives": 10,
+          "id_switches": 3,
+          "fragmentations": 18,
+          "mostly_tracked": 3,
+          "mostly_lost": 8
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.40520522675856363,
+            "precision": 0.6638297872340425,
+            "recall": 0.4474187380497132,
+            "num_gt": 1046,
+            "mean_iou_of_matches": 0.7858927891047661
+          },
+          "Pedestrian": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "Cyclist": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "mAP40": 0.40520522675856363,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 3,
+          "n_add_tracks": 5,
+          "n_missing_boxes": 389,
+          "n_fix_boxes": 155,
+          "n_id_switches": 3,
+          "n_manual_boxes": 1046,
+          "n_gt_tracks": 21,
+          "n_pred_tracks": 22,
+          "effort_cost": 555.0,
+          "effort_ratio": 0.5305927342256214,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0012": {
+        "tracking": {
+          "frames": 78,
+          "gt_objects": 249,
+          "gt_tracks": 4,
+          "num_matches": 141,
+          "iou_sum": 97.40581689205953,
+          "MOTA": 0.4899598393574297,
+          "MOTP_mean_iou": 0.6908213963975853,
+          "recall": 0.5662650602409639,
+          "precision": 0.8867924528301887,
+          "false_negatives": 108,
+          "false_positives": 18,
+          "id_switches": 1,
+          "fragmentations": 8,
+          "mostly_tracked": 1,
+          "mostly_lost": 1
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.22999658516440352,
+            "precision": 0.5175438596491229,
+            "recall": 0.4097222222222222,
+            "num_gt": 144,
+            "mean_iou_of_matches": 0.7798871891890672
+          },
+          "Pedestrian": {
+            "AP40": 0.19214285714285717,
+            "precision": 0.35294117647058826,
+            "recall": 0.09375,
+            "num_gt": 64,
+            "mean_iou_of_matches": 0.5541244613158022
+          },
+          "Cyclist": {
+            "AP40": 0.9146153846153846,
+            "precision": 1.0,
+            "recall": 0.9024390243902439,
+            "num_gt": 41,
+            "mean_iou_of_matches": 0.7456806969851275
+          },
+          "mAP40": 0.4455849423075484,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 1,
+          "n_add_tracks": 0,
+          "n_missing_boxes": 106,
+          "n_fix_boxes": 62,
+          "n_id_switches": 1,
+          "n_manual_boxes": 249,
+          "n_gt_tracks": 4,
+          "n_pred_tracks": 6,
+          "effort_cost": 170.0,
+          "effort_ratio": 0.6827309236947792,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0013": {
+        "tracking": {
+          "frames": 340,
+          "gt_objects": 1221,
+          "gt_tracks": 52,
+          "num_matches": 345,
+          "iou_sum": 229.7559515509587,
+          "MOTA": 0.16707616707616713,
+          "MOTP_mean_iou": 0.6659592798578513,
+          "recall": 0.28255528255528256,
+          "precision": 0.7128099173553719,
+          "false_negatives": 876,
+          "false_positives": 139,
+          "id_switches": 2,
+          "fragmentations": 46,
+          "mostly_tracked": 2,
+          "mostly_lost": 34
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.3301094738594739,
+            "precision": 0.4375,
+            "recall": 0.38181818181818183,
+            "num_gt": 55,
+            "mean_iou_of_matches": 0.7888838695197391
+          },
+          "Pedestrian": {
+            "AP40": 0.23021137232173502,
+            "precision": 0.38578088578088576,
+            "recall": 0.356297093649085,
+            "num_gt": 929,
+            "mean_iou_of_matches": 0.6380380213114487
+          },
+          "Cyclist": {
+            "AP40": 0.682342844812369,
+            "precision": 0.5866666666666667,
+            "recall": 0.7426160337552743,
+            "num_gt": 237,
+            "mean_iou_of_matches": 0.7020806142917865
+          },
+          "mAP40": 0.41422123033119257,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 22,
+          "n_add_tracks": 31,
+          "n_missing_boxes": 287,
+          "n_fix_boxes": 38,
+          "n_id_switches": 2,
+          "n_manual_boxes": 1221,
+          "n_gt_tracks": 52,
+          "n_pred_tracks": 45,
+          "effort_cost": 380.0,
+          "effort_ratio": 0.31122031122031124,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0015": {
+        "tracking": {
+          "frames": 376,
+          "gt_objects": 2188,
+          "gt_tracks": 25,
+          "num_matches": 969,
+          "iou_sum": 685.9123185976116,
+          "MOTA": 0.4136197440585009,
+          "MOTP_mean_iou": 0.7078558499459356,
+          "recall": 0.4428702010968921,
+          "precision": 0.943524829600779,
+          "false_negatives": 1219,
+          "false_positives": 58,
+          "id_switches": 6,
+          "fragmentations": 90,
+          "mostly_tracked": 3,
+          "mostly_lost": 13
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.5180706467986043,
+            "precision": 0.7333333333333333,
+            "recall": 0.6240266963292548,
+            "num_gt": 899,
+            "mean_iou_of_matches": 0.8029209855455448
+          },
+          "Pedestrian": {
+            "AP40": 0.39932846460639854,
+            "precision": 0.7523219814241486,
+            "recall": 0.32313829787234044,
+            "num_gt": 752,
+            "mean_iou_of_matches": 0.6323639997413927
+          },
+          "Cyclist": {
+            "AP40": 0.2679109173183233,
+            "precision": 0.7964071856287425,
+            "recall": 0.24767225325884543,
+            "num_gt": 537,
+            "mean_iou_of_matches": 0.6366573356880774
+          },
+          "mAP40": 0.39510334290777543,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 8,
+          "n_add_tracks": 7,
+          "n_missing_boxes": 1049,
+          "n_fix_boxes": 211,
+          "n_id_switches": 5,
+          "n_manual_boxes": 2188,
+          "n_gt_tracks": 25,
+          "n_pred_tracks": 31,
+          "effort_cost": 1280.0,
+          "effort_ratio": 0.5850091407678245,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0016": {
+        "tracking": {
+          "frames": 209,
+          "gt_objects": 3135,
+          "gt_tracks": 28,
+          "num_matches": 1815,
+          "iou_sum": 1155.81678468661,
+          "MOTA": 0.54896331738437,
+          "MOTP_mean_iou": 0.6368136554747162,
+          "recall": 0.5789473684210527,
+          "precision": 0.9643995749202976,
+          "false_negatives": 1320,
+          "false_positives": 67,
+          "id_switches": 27,
+          "fragmentations": 207,
+          "mostly_tracked": 4,
+          "mostly_lost": 8
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.4916448696407752,
+            "precision": 0.637466307277628,
+            "recall": 0.5657894736842105,
+            "num_gt": 836,
+            "mean_iou_of_matches": 0.7723317595798123
+          },
+          "Pedestrian": {
+            "AP40": 0.6350143823831912,
+            "precision": 0.875,
+            "recall": 0.44893931919092256,
+            "num_gt": 2027,
+            "mean_iou_of_matches": 0.6030425405724219
+          },
+          "Cyclist": {
+            "AP40": 0.587452264697501,
+            "precision": 0.6615969581749049,
+            "recall": 0.6397058823529411,
+            "num_gt": 272,
+            "mean_iou_of_matches": 0.6046018008871088
+          },
+          "mAP40": 0.5713705055738224,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 9,
+          "n_add_tracks": 5,
+          "n_missing_boxes": 1028,
+          "n_fix_boxes": 326,
+          "n_id_switches": 28,
+          "n_manual_boxes": 3135,
+          "n_gt_tracks": 28,
+          "n_pred_tracks": 60,
+          "effort_cost": 1396.0,
+          "effort_ratio": 0.44529505582137163,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      },
+      "0020": {
+        "tracking": {
+          "frames": 837,
+          "gt_objects": 5497,
+          "gt_tracks": 113,
+          "num_matches": 3784,
+          "iou_sum": 3059.155146403587,
+          "MOTA": 0.6308895761324358,
+          "MOTP_mean_iou": 0.8084448061320262,
+          "recall": 0.6883754775331999,
+          "precision": 0.9267695322067108,
+          "false_negatives": 1713,
+          "false_positives": 299,
+          "id_switches": 17,
+          "fragmentations": 122,
+          "mostly_tracked": 34,
+          "mostly_lost": 15
+        },
+        "detection": {
+          "Car": {
+            "AP40": 0.660760619364943,
+            "precision": 0.8193563009972802,
+            "recall": 0.6576314353283609,
+            "num_gt": 5497,
+            "mean_iou_of_matches": 0.8307455184570598
+          },
+          "Pedestrian": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "Cyclist": {
+            "AP40": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "num_gt": 0,
+            "mean_iou_of_matches": 0.0
+          },
+          "mAP40": 0.660760619364943,
+          "score_threshold": 0.6
+        },
+        "effort": {
+          "n_delete": 32,
+          "n_add_tracks": 11,
+          "n_missing_boxes": 1740,
+          "n_fix_boxes": 374,
+          "n_id_switches": 16,
+          "n_manual_boxes": 5497,
+          "n_gt_tracks": 113,
+          "n_pred_tracks": 150,
+          "effort_cost": 2173.0,
+          "effort_ratio": 0.3953065308350009,
+          "weights": {
+            "n_delete": 1.0,
+            "n_add_tracks": 1.0,
+            "n_missing_boxes": 1.0,
+            "n_fix_boxes": 1.0,
+            "n_id_switches": 1.0
+          },
+          "thresholds": {
+            "Car": {
+              "tau_match": 0.5,
+              "tau_fix": 0.7
+            },
+            "Pedestrian": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            },
+            "Cyclist": {
+              "tau_match": 0.25,
+              "tau_fix": 0.5
+            }
+          }
+        }
+      }
+    },
+    "pooled_tracking": {
+      "frames": 4354,
+      "gt_objects": 21361,
+      "gt_tracks": 470,
+      "num_matches": 12451,
+      "iou_sum": 9315.080658066881,
+      "false_negatives": 8910,
+      "false_positives": 1577,
+      "id_switches": 64,
+      "fragmentations": 614,
+      "mostly_tracked": 128,
+      "mostly_lost": 134,
+      "MOTA": 0.5060624502598192,
+      "MOTP_mean_iou": 0.74813915814528,
+      "recall": 0.5828846964093441,
+      "precision": 0.8875819788993442
+    },
+    "pooled_detection": {
+      "Car": {
+        "AP40": 0.5012152150381244,
+        "precision": 0.7047735805685388,
+        "recall": 0.5727629366710256,
+        "num_gt": 16059,
+        "mean_iou_of_matches": 0.8145837894434188
+      },
+      "Pedestrian": {
+        "AP40": 0.37492511493806446,
+        "precision": 0.5914442700156985,
+        "recall": 0.37524900398406374,
+        "num_gt": 4016,
+        "mean_iou_of_matches": 0.6146001169818768
+      },
+      "Cyclist": {
+        "AP40": 0.3848668178835577,
+        "precision": 0.5963003264417845,
+        "recall": 0.4261275272161742,
+        "num_gt": 1286,
+        "mean_iou_of_matches": 0.6483365632732511
+      },
+      "mAP40": 0.4203357159532488,
+      "score_threshold": 0.6
+    },
+    "pooled_effort": {
+      "n_delete": 147,
+      "n_add_tracks": 116,
+      "n_missing_boxes": 6558,
+      "n_fix_boxes": 1868,
+      "n_id_switches": 63,
+      "n_manual_boxes": 21361,
+      "n_gt_tracks": 470,
+      "n_pred_tracks": 564,
+      "effort_cost": 8752.0,
+      "effort_ratio": 0.4097186461307991,
+      "weights": {
+        "n_delete": 1.0,
+        "n_add_tracks": 1.0,
+        "n_missing_boxes": 1.0,
+        "n_fix_boxes": 1.0,
+        "n_id_switches": 1.0
+      }
+    }
+  },
+  "timing": {},
+  "notes": "E3 sweep: tracker defaults, effort weights as in the config"
+}
