@@ -29,7 +29,12 @@ choice can differ between processes (timing noise, GPU state), and different alg
 differently. That is the likely cause of the 2-match difference. Measured in E4
 (`results/E4/20261206-135243_nondeterminism_clean_666_50f109.json`, sequence 0001, 443 frames):
 two benchmark runs in one process and the E4 cache from an earlier process were identical bit for
-bit, so this check did not reproduce a difference between processes; switching the algorithms
+bit, so this check did not reproduce a difference between processes. A later process (the dev-only
+smoke test of `run_final_test.py` at `dee6c85`, 0001 detected again with clean_666 and clean_1) did:
+every one of the 443 frames differed from the E1 and E4 caches in the float values (e.g. score
+0.9520682 vs 0.9520695, coordinates in the 6th-7th digit), the box count was equal in every frame,
+and on 0001 CLEAR MOT, AP40 and the effort v2.1 cost at 0.6 / 3 / 5 and 0.5 / 3 / 3 were identical.
+Switching the algorithms
 (deterministic cuDNN instead of benchmark) changed every frame slightly (largest score difference
 0.006), the number of raw boxes in 24 of 443 frames (10630 vs 10622), and after tracking at 0.5 one
 false positive (1003 vs 1004; MOTA 13.07 vs 13.03 %, matches unchanged at 1371). From

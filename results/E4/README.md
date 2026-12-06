@@ -36,4 +36,5 @@ Sequence 0019 is part of these numbers (test split of v2; nothing tuned on it).
 Nondeterminism: two runs with cuDNN benchmark (as all experiment runs) were identical to each
 other and to the cache from an earlier process; deterministic cuDNN changed every frame slightly
 (largest score difference 0.006), the raw box count in 24 of 443 frames and, after tracking,
-one false positive. See `results/E1/README.md`.
+one false positive. A later process differed from the caches in the 6th-7th digit of every
+frame without changing any count on 0001; see `results/E1/README.md`.
