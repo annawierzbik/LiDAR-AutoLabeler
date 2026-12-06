@@ -18,3 +18,21 @@ Protocol: ADR 0029. Main model: clean_666, FOV camera (experiments/README.md, "M
 | `20261205-161505_tracking_clean_666_9f0223.json` | v2.5 | clean_666 on the 7 clean sequences (rerun: the queue call lacked `--set`; tracking code unchanged between v2.4.1 and v2.5) |
 | `20261206-051141_tracking_clean_1_0cd3de.json` | v2.5 | seed 1 of clean_666, full dev split |
 | `20261206-051327_detection_val_clean_1_77d6e6.json` | v2.5 | seed 1 of clean_666, detection on val |
+
+## Detection nondeterminism (E0 vs E1 on the 7 clean sequences)
+
+clean_666 on the 7 clean sequences gave 14899 matches (MOTA 49.94) in one run and 14901 (MOTA
+49.95) in another: 2 matches, 0.01 pp. The runs set `torch.backends.cudnn.benchmark = True`
+(`experiments/lib/seeds.set_seeds`, default `deterministic=False`). With benchmark on, cuDNN times
+several convolution algorithms when a process first sees an input shape and keeps the fastest; the
+choice can differ between processes (timing noise, GPU state), and different algorithms round
+differently. That is the likely cause of the 2-match difference. Measured in E4
+(`results/E4/20261206-135243_nondeterminism_clean_666_50f109.json`, sequence 0001, 443 frames):
+two benchmark runs in one process and the E4 cache from an earlier process were identical bit for
+bit, so this check did not reproduce a difference between processes; switching the algorithms
+(deterministic cuDNN instead of benchmark) changed every frame slightly (largest score difference
+0.006), the number of raw boxes in 24 of 443 frames (10630 vs 10622), and after tracking at 0.5 one
+false positive (1003 vs 1004; MOTA 13.07 vs 13.03 %, matches unchanged at 1371). From
+`experiments-v2.10` on, every result file records the cuDNN flags set at the start
+(`seeds.cudnn_benchmark`, `seeds.cudnn_deterministic`) and those in force at the end
+(`environment.cudnn_at_finish`).

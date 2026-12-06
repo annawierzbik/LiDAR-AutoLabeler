@@ -1,28 +1,71 @@
-# Configuration for the single --final run on the test split of the v2 tracking split.
-# Written before any --final run. Status "proposed": nothing on test runs until it is "approved".
-status: proposed
+# Frozen test plan: the only runs on the test split of the v2 tracking split.
+# Frozen (tag experiments-v2.10) before any --final run; run once with
+#   python -m experiments.run_final_test --config experiments/configs/frozen_test_config.yaml \
+#          --final --frozen-from 20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2
+# Nothing in code or in this file changes after the tag. The previous proposals (score threshold
+# 0.7 by effort v2; then this configuration with status proposed) are in the git history; the
+# first was committed with experiments-v2.9 by accident before the joint grid had run.
+status: frozen
 written: 2026-12-06
-criterion:
-  primary: "lowest pooled effort ratio, effort model v2 (ADR 0032), on the v2 dev split"
-  ties: "higher MOTA, then lower score threshold"
-  reported_next_to_it: [MOTA, IDS]
-  candidates: >-
-    the configurations evaluated on dev at experiments-v2.6: E3 score thresholds 0.1 ... 0.9 with the
-    default tracker, and the E2 one-factor grid at threshold 0.5. Not a joint search of threshold x
-    tracker parameters.
-model: clean_666                         # PointPillars on train_clean, seed 666, camera crop
-detector_fov: auto
-score_threshold: 0.7
-tracker: {}                              # tracking.tracker.Tracker defaults (iou_threshold 0.1, max_age 3, min_hits 3, iou_3d, size EMA, constant velocity)
+experiment_id: TEST
+seed: 0
+cache_experiment: E1                     # detections cached as in E1 (ADR 0028); missing test sequences are detected
+detector_fov: auto                       # camera crop
 match_iou: 0.3                           # CLEAR MOT matching, as E1
+test_sequences: kitti_tracking_dev_test_v2.json:test
+dev_sequences: kitti_tracking_dev_test_v2.json:dev   # the same configurations on dev, for the report
+criterion:
+  rule: >-
+    Among the configurations whose pooled effort v2.1 ratio on dev is within 2% (relative) of the
+    minimum, i.e. ratio <= 1.02 x minimum, choose the one with the highest pooled MOTA on dev.
+    Ties: lower effort v2.1 ratio, then lower score threshold, lower min_hits, lower max_age.
+  rule_source: experiments/configs/E3_joint_grid.yaml (committed before the grid ran; ADR 0034)
+  candidates: >-
+    E3 joint grid on the v2 dev split, score threshold {0.5, 0.6, 0.7, 0.8} x min_hits {3, 5} x
+    max_age {2, 3, 5}, default association (3D IoU, iou_threshold 0.1), size EMA, constant velocity.
+frozen_from: 20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2   # E3 joint grid run of the chosen configuration
+grid_selection: 20261206-135205_e3_joint_grid_selection_f47803
+runs:                                    # these and only these
+  a_chosen:
+    model: clean_666
+    score_threshold: 0.6
+    tracker: {min_hits: 3, max_age: 5}   # other tracking.tracker.Tracker defaults
+    dev_run: 20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2
+  b_chosen_seed1:                        # seed spread on test
+    model: clean_1
+    score_threshold: 0.6
+    tracker: {min_hits: 3, max_age: 5}
+    dev_run: null                        # not run on dev before; computed on dev by the same script
+  c_default:                             # reference: system defaults
+    model: clean_666
+    score_threshold: 0.5
+    tracker: {min_hits: 3, max_age: 3}
+    dev_run: 20261206-130225_e3_grid_thr0.5_mh3_ma3_5a688b
+tau_fix_curve:                           # effort v2 and v2.1, assisted and manual, for run a
+  run: a_chosen
+  tau_fix_shift: [-0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2]
+metrics: [effort v1, effort v2, effort v2.1, MOTA, IDS, FRAG, AP40 per class, per-sequence table]
 effort:
-  model: v2
   thresholds: null                       # experiments/lib/effort.py DEFAULT_THRESHOLDS
-  weights_v2: null                       # unit weights
-frozen_from: 20261206-114809_e3_thr0.7_e1453e   # E3 dev run at threshold 0.7 (results/E3/)
-dev_evidence:
-  effort_v2_ratio: 0.7855
-  MOTA: 46.12
-  IDS: 75                                # CLEAR MOT identity switches
-  runner_up: {score_threshold: 0.8, effort_v2_ratio: 0.7864, MOTA: 36.60, IDS: 57}
-  default_system_setting: {score_threshold: 0.5, effort_v2_ratio: 0.8577, MOTA: 51.52, IDS: 78}
+  weights: null                          # unit weights for v1, v2, v2.1
+  weights_v2: null
+  weights_v21: null
+dev_evidence:                            # from the grid, for reference
+  a_chosen: {effort_v21_ratio: 0.7028, effort_v2_ratio: 0.8079, effort_v1_ratio: 0.4066, MOTA: 50.77, IDS: 43}
+  c_default: {effort_v21_ratio: 0.7285, effort_v2_ratio: 0.8577, effort_v1_ratio: 0.4037, MOTA: 51.52, IDS: 78}
+  minimum_effort_v21_ratio: {configuration: thr0.7_mh3_ma5, ratio: 0.6984, MOTA: 46.70, IDS: 35}
+  within_tolerance: 12                   # of 24 configurations
+stability:                               # reported, not used to choose
+  by_tolerance: {"0": thr0.7_mh3_ma5, "0.01": thr0.6_mh3_ma5, "0.02": thr0.6_mh3_ma5, "0.03": thr0.5_mh5_ma5, "0.05": thr0.5_mh3_ma5}
+  leave_one_sequence_out: "thr0.6_mh3_ma5 for all 11 dev sequences"
+  tau_fix_shift: {"-0.1": thr0.5_mh3_ma5, "+0.1": thr0.8_mh3_ma5}
+note_0019: >-
+  Test sequence 0019 is one of the 7 clean sequences; clean_666 (and the E4 detectors) were already
+  evaluated on it as a reference with the default configuration. Nothing was chosen on it.
+full_train_models: [zoo, full_666, second, pv_rcnn, voxel_rcnn_car]
+clean_sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
+models:
+  clean_666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+              weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  clean_1:   {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+              weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed1/pointpillar_train_clean_seed1.pth}

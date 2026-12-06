@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
+import sys
 import uuid
 from pathlib import Path
 
@@ -89,9 +90,19 @@ def log_start(run: dict, root: Path = RESULTS_ROOT) -> Path:
     return path
 
 
+def cudnn_state() -> dict | None:
+    """cuDNN flags as they are now (None if torch was never imported): code after start_run (a
+    detector, a script) may change them, so finish_run records them next to what set_seeds set."""
+    torch = sys.modules.get("torch")
+    if torch is None:
+        return None
+    return {"benchmark": bool(torch.backends.cudnn.benchmark), "deterministic": bool(torch.backends.cudnn.deterministic)}
+
+
 def finish_run(run: dict, metrics: dict | None = None, timing: dict | None = None, notes: str = "",
                root: Path = RESULTS_ROOT, **extra) -> Path:
     run = dict(run)
+    run["environment"] = {**run.get("environment", {}), "cudnn_at_finish": cudnn_state()}
     run["metrics"] = metrics or {}
     run["timing"] = timing or {}
     run["notes"] = notes

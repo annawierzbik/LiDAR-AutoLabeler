@@ -17,7 +17,7 @@ def set_seeds(seed: int, deterministic: bool = False) -> dict:
     np.random.seed(seed)
     os.environ["PYTHONHASHSEED"] = str(seed)  # only affects subprocesses started after this point
     info = {"seed": seed, "python": seed, "numpy": seed, "torch": None, "cuda": None,
-            "cudnn_deterministic": None}
+            "cudnn_deterministic": None, "cudnn_benchmark": None}
     try:
         import torch
     except ImportError:
@@ -30,4 +30,5 @@ def set_seeds(seed: int, deterministic: bool = False) -> dict:
     torch.backends.cudnn.deterministic = deterministic
     torch.backends.cudnn.benchmark = not deterministic
     info["cudnn_deterministic"] = deterministic
+    info["cudnn_benchmark"] = not deterministic   # benchmark may pick other algorithms per process (E4 check)
     return info

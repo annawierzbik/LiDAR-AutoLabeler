@@ -151,6 +151,20 @@ x min_hits x max_age on dev; the selection rule (within 2 % of the minimum v2.1 
 is in the config and was committed before the run; the chosen configuration goes to
 `experiments/configs/frozen_test_config.yaml` (status `proposed` until approved).
 
+## Final test run (frozen plan)
+
+`experiments/configs/frozen_test_config.yaml` (status `frozen`, tag `experiments-v2.10`) lists the
+only runs on the test split: (a) the configuration chosen by the joint grid rule (clean_666,
+threshold 0.6, min_hits 3, max_age 5), (b) the same with clean_1 (seed spread), (c) the default
+configuration (clean_666, 0.5 / 3 / 3) as reference, (d) the tau_fix curve of (a).
+`run_final_test.py` runs them once (`--final --frozen-from <frozen_from>`); it refuses a plan that
+is not frozen, `--set` overrides, another `--frozen-from`, and a second run once a result exists.
+Each run is also scored on dev from the cache, with the same code, for the report.
+
+```
+python -m experiments.run_final_test --config experiments/configs/frozen_test_config.yaml        --final --frozen-from 20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2
+```
+
 ## Overview
 
 | Experiment | Script | Config | Results | Notebook | Thesis output |
@@ -167,6 +181,7 @@ is in the config and was committed before the run; the chosen configuration goes
 | E5 timing | `run_e5_timing.py` | `E5_timing.yaml` | `results/E5/*_timing_*.json` | `99_results_overview.ipynb` | – |
 | E4 detectors (val) | `run_e1_detection.py` | `E4_detection.yaml` | `results/E4/*_detection_val_*.json` | `10_detectors.ipynb` | – |
 | E4 detectors (7 clean seq.) | `run_e1_tracking.py` | `E4_tracking.yaml` | `results/E4/*_tracking_*.json` | `10_detectors.ipynb` | – |
+| Final test | `run_final_test.py` | `frozen_test_config.yaml` | `results/TEST/*_final_test_*.json`, `*_per_sequence.csv` | – | – |
 | E6–E8 | Stages D–G (E4 above) | | | | |
 
 ## Layout
