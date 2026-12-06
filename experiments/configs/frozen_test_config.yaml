@@ -6,7 +6,7 @@
 # 0.7 by effort v2; then this configuration with status proposed) are in the git history; the
 # first was committed with experiments-v2.9 by accident before the joint grid had run.
 status: frozen
-written: 2026-12-06
+written: "2026-12-06"
 experiment_id: TEST
 seed: 0
 cache_experiment: E1                     # detections cached as in E1 (ADR 0028); missing test sequences are detected

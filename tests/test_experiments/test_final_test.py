@@ -70,3 +70,9 @@ def test_cudnn_settings_recorded():
     if info["torch"] is not None:
         assert info["cudnn_benchmark"] is True and info["cudnn_deterministic"] is False
         assert cudnn_state() == {"benchmark": True, "deterministic": False}
+
+
+def test_plan_is_json_serialisable():
+    """The plan is stored in the result file as the run config: no YAML dates or other non-JSON types."""
+    import json
+    json.dumps(yaml.safe_load(PLAN.read_text(encoding="utf-8")))
