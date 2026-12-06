@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Jedyny przebieg na podziale testowym (plan zamrożony, experiments-v2.10) obok wyników dev tych samych konfiguracji; v1, v2, v2.1 = stosunek wysiłku}
+\label{tab:test_vs_dev}
+\begin{tabular}{llrrrrrr}
+\toprule
+Przebieg & Podział & MOTA [\%] & IDS & FRAG & v1 & v2 & v2.1 \\
+\midrule
+a: wybrana 0.6/3/5, clean\_666 & test & 48{,}33 & 80 & 872 & 0{,}47 & 0{,}75 & 0{,}67 \\
+ & dev & 50{,}77 & 43 & 633 & 0{,}41 & 0{,}81 & 0{,}70 \\
+b: 0.6/3/5, clean\_1 & test & 48{,}67 & 89 & 903 & 0{,}47 & 0{,}77 & 0{,}68 \\
+ & dev & 51{,}06 & 45 & 684 & 0{,}41 & 0{,}84 & 0{,}72 \\
+c: domyślna 0.5/3/3, clean\_666 & test & 50{,}43 & 110 & 791 & 0{,}43 & 0{,}79 & 0{,}69 \\
+ & dev & 51{,}52 & 78 & 567 & 0{,}40 & 0{,}86 & 0{,}73 \\
+\bottomrule
+\end{tabular}
+\end{table}

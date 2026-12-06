@@ -1,0 +1,268 @@
+{
+  "experiment_id": "TEST",
+  "run_id": "20261206-160807_posthoc_analysis_7067e8",
+  "timestamp": "2026-12-06T16:08:07+01:00",
+  "git": {
+    "commit": "80030c25b8c363f8253d71ec5017345e39e9acb2",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E2/20261206-113653_e2_default_1fcc29.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.start.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.start.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.start.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.start.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.start.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.start.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.start.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.start.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.start.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.start.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.start.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.start.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.start.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.start.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.start.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.start.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.start.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.start.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.start.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.start.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.start.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.start.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.start.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.start.json"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "config": {
+    "status": "frozen",
+    "written": "2026-12-06",
+    "experiment_id": "TEST",
+    "seed": 0,
+    "cache_experiment": "E1",
+    "detector_fov": "auto",
+    "match_iou": 0.3,
+    "test_sequences": "kitti_tracking_dev_test_v2.json:test",
+    "dev_sequences": "kitti_tracking_dev_test_v2.json:dev",
+    "criterion": {
+      "rule": "Among the configurations whose pooled effort v2.1 ratio on dev is within 2% (relative) of the minimum, i.e. ratio <= 1.02 x minimum, choose the one with the highest pooled MOTA on dev. Ties: lower effort v2.1 ratio, then lower score threshold, lower min_hits, lower max_age.",
+      "rule_source": "experiments/configs/E3_joint_grid.yaml (committed before the grid ran; ADR 0034)",
+      "candidates": "E3 joint grid on the v2 dev split, score threshold {0.5, 0.6, 0.7, 0.8} x min_hits {3, 5} x max_age {2, 3, 5}, default association (3D IoU, iou_threshold 0.1), size EMA, constant velocity."
+    },
+    "frozen_from": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2",
+    "grid_selection": "20261206-135205_e3_joint_grid_selection_f47803",
+    "runs": {
+      "a_chosen": {
+        "model": "clean_666",
+        "score_threshold": 0.6,
+        "tracker": {
+          "min_hits": 3,
+          "max_age": 5
+        },
+        "dev_run": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2"
+      },
+      "b_chosen_seed1": {
+        "model": "clean_1",
+        "score_threshold": 0.6,
+        "tracker": {
+          "min_hits": 3,
+          "max_age": 5
+        },
+        "dev_run": null
+      },
+      "c_default": {
+        "model": "clean_666",
+        "score_threshold": 0.5,
+        "tracker": {
+          "min_hits": 3,
+          "max_age": 3
+        },
+        "dev_run": "20261206-130225_e3_grid_thr0.5_mh3_ma3_5a688b"
+      }
+    },
+    "tau_fix_curve": {
+      "run": "a_chosen",
+      "tau_fix_shift": [
+        -0.15,
+        -0.1,
+        -0.05,
+        0.0,
+        0.05,
+        0.1,
+        0.15,
+        0.2
+      ]
+    },
+    "metrics": [
+      "effort v1",
+      "effort v2",
+      "effort v2.1",
+      "MOTA",
+      "IDS",
+      "FRAG",
+      "AP40 per class",
+      "per-sequence table"
+    ],
+    "effort": {
+      "thresholds": null,
+      "weights": null,
+      "weights_v2": null,
+      "weights_v21": null
+    },
+    "dev_evidence": {
+      "a_chosen": {
+        "effort_v21_ratio": 0.7028,
+        "effort_v2_ratio": 0.8079,
+        "effort_v1_ratio": 0.4066,
+        "MOTA": 50.77,
+        "IDS": 43
+      },
+      "c_default": {
+        "effort_v21_ratio": 0.7285,
+        "effort_v2_ratio": 0.8577,
+        "effort_v1_ratio": 0.4037,
+        "MOTA": 51.52,
+        "IDS": 78
+      },
+      "minimum_effort_v21_ratio": {
+        "configuration": "thr0.7_mh3_ma5",
+        "ratio": 0.6984,
+        "MOTA": 46.7,
+        "IDS": 35
+      },
+      "within_tolerance": 12
+    },
+    "stability": {
+      "by_tolerance": {
+        "0": "thr0.7_mh3_ma5",
+        "0.01": "thr0.6_mh3_ma5",
+        "0.02": "thr0.6_mh3_ma5",
+        "0.03": "thr0.5_mh5_ma5",
+        "0.05": "thr0.5_mh3_ma5"
+      },
+      "leave_one_sequence_out": "thr0.6_mh3_ma5 for all 11 dev sequences",
+      "tau_fix_shift": {
+        "-0.1": "thr0.5_mh3_ma5",
+        "+0.1": "thr0.8_mh3_ma5"
+      }
+    },
+    "note_0019": "Test sequence 0019 is one of the 7 clean sequences; clean_666 (and the E4 detectors) were already evaluated on it as a reference with the default configuration. Nothing was chosen on it.",
+    "full_train_models": [
+      "zoo",
+      "full_666",
+      "second",
+      "pv_rcnn",
+      "voxel_rcnn_car"
+    ],
+    "clean_sequences": [
+      "0001",
+      "0004",
+      "0007",
+      "0008",
+      "0015",
+      "0019",
+      "0020"
+    ],
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      },
+      "clean_1": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed1/pointpillar_train_clean_seed1.pth"
+      }
+    },
+    "final_run": "20261206-145141_final_test_d6bcdd"
+  },
+  "model": "clean_666+clean_1",
+  "weights": null,
+  "split": "test",
+  "detector_fov": "auto",
+  "nvidia_smi": {
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4070",
+        "driver_version": "610.88",
+        "memory.used": "848",
+        "memory.total": "12282",
+        "utilization.gpu": "8",
+        "temperature.gpu": "36"
+      }
+    ]
+  },
+  "shared_resources": {
+    "OpenPCDet": {
+      "exists": true,
+      "link": true,
+      "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+    },
+    "checkpoints": {
+      "exists": true,
+      "link": true,
+      "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+    },
+    "data/raw/training": {
+      "exists": true,
+      "link": true,
+      "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+    },
+    "data/raw/testing": {
+      "exists": true,
+      "link": true,
+      "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+    }
+  },
+  "openpcdet_patch": {
+    "state": "applied",
+    "patch": "openpcdet_windows_fixes.patch"
+  }
+}
