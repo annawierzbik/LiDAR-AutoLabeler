@@ -76,3 +76,12 @@ def test_plan_is_json_serialisable():
     """The plan is stored in the result file as the run config: no YAML dates or other non-JSON types."""
     import json
     json.dumps(yaml.safe_load(PLAN.read_text(encoding="utf-8")))
+
+
+def test_sign_test_exact():
+    from experiments.run_posthoc_test import sign_test
+    assert sign_test([1, 1, 1, 1, 1, 0])["p_two_sided"] == 2 / 32          # 5 of 5, one tie dropped
+    r = sign_test([1, -1, 2, -3, 0.5, -0.1])
+    assert (r["n_positive"], r["n_negative"], r["p_two_sided"]) == (3, 3, 1.0)
+    assert sign_test([0, 0])["p_two_sided"] == 1.0
+    assert abs(sign_test([1] * 8 + [-1] * 2)["p_two_sided"] - 2 * (1 + 10 + 45) / 1024) < 1e-12
