@@ -48,7 +48,8 @@ files tagged `posthoc_analysis`.
 
 * Per sequence, a vs c (exact two-sided sign test, ties dropped): effort v2.1 lower with a in 9 of 10
   sequences (p = 0.021); MOTA higher with a in 2 of 10 (p = 0.109); IDS lower with a in 8, higher in
-  1, 1 tie (p = 0.039). Ten sequences are a small sample.
+  1, 1 tie (p = 0.039). Ten sequences are a small sample. The p-values are informal: several tests on the same 10
+  sequences, no correction for multiple comparisons.
 * Without 0019: MOTA a 50.10, b 50.12, c 54.22; effort v2.1 a 0.7069, b 0.7129, c 0.7189. Mean over
   the 10 sequences (unweighted): MOTA a 51.12, b 51.33, c 53.71; effort v2.1 a 0.6980, b 0.7065,
   c 0.7240. On 0019 alone a has the higher MOTA (45.43 vs 44.20).
