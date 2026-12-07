@@ -1,0 +1,23 @@
+# E6 cross-dataset detection on nuScenes v1.0-mini (ADR 0035). No training, no tuning: KITTI-trained
+# detectors on the converted LIDAR_TOP (python -m experiments.run_convert_nuscenes first).
+# AP40 per class (3D and BEV IoU, repo metric) and per distance, on the 404 keyframes of all 10 scenes.
+experiment_id: E6
+seed: 0
+purpose: cross-dataset detection (KITTI -> nuScenes mini), no training, no tuning
+variants: [raw, aligned]          # raw = axes only; aligned = z to KITTI sensor height + intensity / 255
+views:
+  front:   {crop: azimuth}        # main: detector crop and GT / prediction filter |azimuth| <= 39.75 deg
+  full360: {crop: none}           # secondary: no filter; KITTI point cloud range still covers x >= 0 only
+distance_bins: [0, 20, 40, null]  # metres from the LiDAR, horizontal; as E1
+iou: [3d, bev]
+run_models: [clean_666, clean_1, zoo, second, pv_rcnn, voxel_rcnn_car]
+car_only_models: [voxel_rcnn_car]
+models:
+  clean_666:      {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                   weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  clean_1:        {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                   weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed1/pointpillar_train_clean_seed1.pth}
+  zoo:            {cfg: OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml, weights: checkpoints/pointpillar_7728.pth}
+  second:         {cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
+  pv_rcnn:        {cfg: OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml, weights: checkpoints/model_zoo/pv_rcnn.pth}
+  voxel_rcnn_car: {cfg: OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml, weights: checkpoints/model_zoo/voxel_rcnn_car.pth}

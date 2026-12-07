@@ -89,10 +89,11 @@ def save_detections(path: Path, meta: dict, dets: list, seconds_per_frame: list[
 
 
 def detect_sequence(make_detector, seq: str, cache: Path, meta: dict,
-                    split: str = "training") -> tuple[list, float | None]:
+                    split: str = "training", root: Path = KITTI_TRACKING_ROOT) -> tuple[list, float | None]:
     """(detections per frame, seconds spent detecting or None when read from the cache).
-    `make_detector()` is called only when the detections have to be computed."""
-    loader = SequenceLoader(KITTI_TRACKING_ROOT, split, seq)
+    `make_detector()` is called only when the detections have to be computed. `root`: data root in
+    the KITTI tracking layout (default KITTI tracking; nuScenes mini converted by ADR 0035)."""
+    loader = SequenceLoader(root, split, seq)
     dets, used, reasons = load_cached_detections(cache, meta, len(loader))
     for r in reasons:
         print(f"    cache: {r}")
