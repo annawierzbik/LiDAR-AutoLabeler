@@ -10,7 +10,8 @@ is computed on the keyframes only, where GT exists:
 * full360: detector crop `none`, nothing dropped. The KITTI models' point cloud range covers x >= 0
   only, so the rear half of the scene is never detected.
 AP40 with the repo's DetectionEvaluator (experiments.lib.repo_eval, camera filter off), 3D and BEV
-IoU, per class and per distance bin (experiments.lib.distance_bins). One GPU job; models in turn.
+IoU, per class and per distance bin (experiments.lib.distance_bins). One model per process
+(--set run_models=[<name>]): detection.detector merges every model config into OpenPCDet's global cfg.
 """
 from __future__ import annotations
 
@@ -88,7 +89,11 @@ def main() -> None:
     args = parser.parse_args()
     cfg = load_config(args.config, args.overrides)
     exp = cfg["experiment_id"]
-    infos = {v: scene_info(v) for v in cfg["variants"]}
+    if len(cfg["run_models"]) != 1:
+        # detection.detector merges each model's YAML into OpenPCDet's global cfg, so a second model in
+        # the same process inherits keys of the first (seen: voxel_rcnn_car built with PV-RCNN's PFE)
+        raise SystemExit("one model per process: --set run_models=[<name>]")
+    infos ={v: scene_info(v) for v in cfg["variants"]}
     scenes = sorted(infos[cfg["variants"][0]])
     run = start_run(exp, cfg, seed=cfg["seed"], tag="e6_nuscenes_detection", dataset="nuscenes_mini",
                     split="all 10 scenes (no tuning)", model="+".join(cfg["run_models"]),

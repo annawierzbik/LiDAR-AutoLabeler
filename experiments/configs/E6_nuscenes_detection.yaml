@@ -10,7 +10,9 @@ views:
   full360: {crop: none}           # secondary: no filter; KITTI point cloud range still covers x >= 0 only
 distance_bins: [0, 20, 40, null]  # metres from the LiDAR, horizontal; as E1
 iou: [3d, bev]
-run_models: [clean_666, clean_1, zoo, second, pv_rcnn, voxel_rcnn_car]
+# one model per process (run_e6_nuscenes_detection.py): --set run_models=[<name>]
+all_models: [clean_666, clean_1, zoo, second, pv_rcnn, voxel_rcnn_car]
+run_models: [clean_666]
 car_only_models: [voxel_rcnn_car]
 models:
   clean_666:      {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
