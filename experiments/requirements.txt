@@ -3,3 +3,10 @@
 matplotlib       # figures (PDF + PNG)
 ipykernel        # notebooks/ (analysis only)
 nbclient         # executing notebooks from the terminal
+# nuScenes mini (E6, E7): table access of the converter (experiments/tools/convert_nuscenes.py).
+# Experiments only, not an application requirement. 1.2.0 needs numpy<2 and matplotlib>=3.6
+# (1.1.11 would downgrade matplotlib to 3.5). opencv-python is pinned below 5 because the unpinned
+# opencv-python of ../requirements.txt resolves to 5.0.0.93, which needs numpy>=2 and fails pip check;
+# nothing in the repo imports cv2. Verified: pip check clean with numpy 1.26.4.
+nuscenes-devkit==1.2.0
+opencv-python==4.11.0.86

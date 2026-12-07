@@ -182,7 +182,9 @@ python -m experiments.run_final_test --config experiments/configs/frozen_test_co
 | E4 detectors (val) | `run_e1_detection.py` | `E4_detection.yaml` | `results/E4/*_detection_val_*.json` | `10_detectors.ipynb` | – |
 | E4 detectors (7 clean seq.) | `run_e1_tracking.py` | `E4_tracking.yaml` | `results/E4/*_tracking_*.json` | `10_detectors.ipynb` | – |
 | Final test | `run_final_test.py` | `frozen_test_config.yaml` | `results/TEST/*_final_test_*.json`, `*_per_sequence.csv` | – | – |
-| E6–E8 | Stages D–G (E4 above) | | | | |
+| nuScenes mini conversion (E6, E7) | `run_convert_nuscenes.py` | – | `results/E6/*_nuscenes_conversion_*.json` | – | – |
+| E6–E7 runs | prepared, not started (ADR 0035) | | | | |
+| E8 | Stages D–G (E4 above) | | | | |
 
 ## Layout
 
@@ -199,3 +201,31 @@ outputs/          figures/, tables/ (git-ignored)
 notebooks/        analysis only
 tests/test_experiments/
 ```
+
+## E6–E7: nuScenes v1.0-mini
+
+Plan agreed on 2026-12-06 and 2026-12-07 (ADR 0035). No training and no tuning on mini; fine-tuning on nuScenes is
+future work.
+
+* **E6, cross-dataset detection**: clean_666, clean_1 and the zoo detectors (trained on KITTI, no
+  overlap with nuScenes), AP40 per class and per distance, on the `raw` and the `aligned` points
+  (aligned = z shifted to the KITTI sensor height of 1.73 m and intensity / 255; no training).
+* **E7, tracking and effort**: configurations a (0.6 / 3 / 5) and c (0.5 / 3 / 3) of the frozen
+  plan, CLEAR MOT, effort v1 / v2 / v2.1.
+* **Frames**: `python -m experiments.run_convert_nuscenes` writes every other LIDAR_TOP sweep (~10 Hz,
+  the parity that holds every keyframe, one sweep per frame) in the KITTI tracking layout under
+  `data/processed/nuscenes_mini/<raw|aligned>/`. GT exists only for the 2 Hz keyframes, and evaluation
+  and effort use only those.
+* **Units at 10 Hz / 2 Hz**: the tracker's `max_age` and `min_hits` count 10 Hz frames, as on KITTI
+  (max_age 5 = 0.5 s, min_hits 3 = 0.3 s). The annotation unit of the effort model is the 2 Hz
+  keyframe sequence: `MAX_GAP` = 3 counts keyframes, i.e. 1.5 s (on KITTI 3 frames = 0.3 s), and the
+  tool's initial gap filling also runs on the keyframes. **Effort on nuScenes is not directly
+  comparable with KITTI.**
+* **Field of view**: main view = GT and predictions with box center in the azimuth wedge
+  |azimuth| <= 39.75 deg, detector crop `azimuth`; secondary view = 360 degrees without a filter,
+  detector crop `none`. The KITTI models' point cloud range covers x >= 0 only, so in the 360 degree
+  view the rear half is never detected. The camera FOV mode is not valid on the converted sequences.
+* **Classes**: bicycle without rider, police and ambulance vehicles, and evaluated objects without
+  LiDAR points are ignore regions (ADR 0035).
+* **Data**: v1.0-mini extracted under `data/raw/nuscenes` (`maps/`, `samples/`, `sweeps/`, tables in `v1.0-mini/`).
+  Requires `pip install -r experiments/requirements.txt "numpy==1.26.4"` (nuscenes-devkit 1.2.0).

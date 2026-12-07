@@ -9,6 +9,8 @@ OPENPCDET_ROOT = PROJECT_ROOT / "OpenPCDet"
 KITTI_OBJECT_ROOT = OPENPCDET_ROOT / "data" / "kitti"        # training/, testing/, ImageSets/, devkit_object/
 KITTI_TRACKING_ROOT = PROJECT_ROOT / "data" / "raw"           # training/{velodyne,calib,label_02}/<seq>
 CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
+NUSCENES_MINI_ROOT = PROJECT_ROOT / "data" / "raw" / "nuscenes"                   # extracted v1.0-mini: maps, samples, sweeps, v1.0-mini/*.json
+NUSCENES_MINI_CONVERTED = PROJECT_ROOT / "data" / "processed" / "nuscenes_mini"  # <variant>/training/... (ADR 0035)
 
 CONFIGS_DIR = PROJECT_ROOT / "experiments" / "configs"
 SPLITS_DIR = PROJECT_ROOT / "splits"
