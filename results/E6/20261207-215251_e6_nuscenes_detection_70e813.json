@@ -1,0 +1,836 @@
+{
+  "experiment_id": "E6",
+  "run_id": "20261207-215251_e6_nuscenes_detection_70e813",
+  "timestamp": "2026-12-07T21:52:51+01:00",
+  "git": {
+    "commit": "098f573a85e9f57128ffd22b52229fe51d4558a1",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E2/20261206-113653_e2_default_1fcc29.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.start.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.start.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.start.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.start.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.start.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.start.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.start.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.start.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.start.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.start.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.start.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.start.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.start.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.start.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.start.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.start.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.start.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.start.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.start.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.start.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.start.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.start.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.start.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.start.json",
+      "results/E6/"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+py098f573",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": "unknown",
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "1627",
+          "memory.total": "12282",
+          "utilization.gpu": "2",
+          "temperature.gpu": "41"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    },
+    "cudnn_at_finish": {
+      "benchmark": true,
+      "deterministic": false
+    }
+  },
+  "config": {
+    "experiment_id": "E6",
+    "seed": 0,
+    "purpose": "cross-dataset detection (KITTI -> nuScenes mini), no training, no tuning",
+    "variants": [
+      "raw",
+      "aligned"
+    ],
+    "views": {
+      "front": {
+        "crop": "azimuth"
+      },
+      "full360": {
+        "crop": "none"
+      }
+    },
+    "distance_bins": [
+      0,
+      20,
+      40,
+      null
+    ],
+    "iou": [
+      "3d",
+      "bev"
+    ],
+    "all_models": [
+      "clean_666",
+      "clean_1",
+      "zoo",
+      "second",
+      "pv_rcnn",
+      "voxel_rcnn_car"
+    ],
+    "run_models": [
+      "clean_1"
+    ],
+    "car_only_models": [
+      "voxel_rcnn_car"
+    ],
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      },
+      "clean_1": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed1/pointpillar_train_clean_seed1.pth"
+      },
+      "zoo": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml",
+        "weights": "checkpoints/pointpillar_7728.pth"
+      },
+      "second": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/second.yaml",
+        "weights": "checkpoints/model_zoo/second.pth"
+      },
+      "pv_rcnn": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml",
+        "weights": "checkpoints/model_zoo/pv_rcnn.pth"
+      },
+      "voxel_rcnn_car": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml",
+        "weights": "checkpoints/model_zoo/voxel_rcnn_car.pth"
+      }
+    }
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": true
+  },
+  "dataset": "nuscenes_mini",
+  "split": "all 10 scenes (no tuning)",
+  "model": "clean_1",
+  "weights": null,
+  "detector_fov": {
+    "front": "azimuth",
+    "full360": "none"
+  },
+  "metrics": {
+    "scenes": {
+      "scene-0061": {
+        "split": "mini_train",
+        "n_frames": 196,
+        "n_keyframes": 39
+      },
+      "scene-0103": {
+        "split": "mini_val",
+        "n_frames": 197,
+        "n_keyframes": 40
+      },
+      "scene-0553": {
+        "split": "mini_train",
+        "n_frames": 202,
+        "n_keyframes": 41
+      },
+      "scene-0655": {
+        "split": "mini_train",
+        "n_frames": 202,
+        "n_keyframes": 41
+      },
+      "scene-0757": {
+        "split": "mini_train",
+        "n_frames": 200,
+        "n_keyframes": 41
+      },
+      "scene-0796": {
+        "split": "mini_train",
+        "n_frames": 197,
+        "n_keyframes": 40
+      },
+      "scene-0916": {
+        "split": "mini_val",
+        "n_frames": 200,
+        "n_keyframes": 41
+      },
+      "scene-1077": {
+        "split": "mini_train",
+        "n_frames": 204,
+        "n_keyframes": 41
+      },
+      "scene-1094": {
+        "split": "mini_train",
+        "n_frames": 197,
+        "n_keyframes": 40
+      },
+      "scene-1100": {
+        "split": "mini_train",
+        "n_frames": 198,
+        "n_keyframes": 40
+      }
+    },
+    "azimuth_theta_deg": 39.75,
+    "results": {
+      "clean_1": {
+        "raw": {
+          "front": {
+            "3d": {
+              "Car": {
+                "AP40": 0.0,
+                "num_gt": 1665,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 369
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 833
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 463
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.0,
+                "num_gt": 1084,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 393
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 457
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 234
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0,
+                "num_gt": 37,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 6
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 16
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 15
+                  }
+                }
+              }
+            },
+            "bev": {
+              "Car": {
+                "AP40": 0.0,
+                "num_gt": 1665,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 369
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 833
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 463
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.0,
+                "num_gt": 1084,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 393
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 457
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 234
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0,
+                "num_gt": 37,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 6
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 16
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 15
+                  }
+                }
+              }
+            }
+          },
+          "full360": {
+            "3d": {
+              "Car": {
+                "AP40": 0.0,
+                "num_gt": 5516,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 1671
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 2632
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 1213
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.0,
+                "num_gt": 4285,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 1755
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 1804
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 726
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0,
+                "num_gt": 86,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 12
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 47
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 27
+                  }
+                }
+              }
+            },
+            "bev": {
+              "Car": {
+                "AP40": 0.0,
+                "num_gt": 5516,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 1671
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 2632
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 1213
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.0,
+                "num_gt": 4285,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 1755
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 1804
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 726
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0,
+                "num_gt": 86,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 12
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 47
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 27
+                  }
+                }
+              }
+            }
+          }
+        },
+        "aligned": {
+          "front": {
+            "3d": {
+              "Car": {
+                "AP40": 0.039866431641655986,
+                "num_gt": 1665,
+                "precision@0.5": 0.24045801526717558,
+                "recall@0.5": 0.07567567567567568,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.2183427143802156,
+                    "num_gt": 369
+                  },
+                  "20-40": {
+                    "AP40": 0.0006722151088348271,
+                    "num_gt": 833
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 463
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.00974025974025974,
+                "num_gt": 1084,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.04843231523378582,
+                    "num_gt": 393
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 457
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 234
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 8.532423208191126e-05,
+                "num_gt": 37,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.007142857142857143,
+                    "num_gt": 6
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 16
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 15
+                  }
+                }
+              }
+            },
+            "bev": {
+              "Car": {
+                "AP40": 0.16302117242336184,
+                "num_gt": 1665,
+                "precision@0.5": 0.5574712643678161,
+                "recall@0.5": 0.17477477477477477,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.5855461255393188,
+                    "num_gt": 369
+                  },
+                  "20-40": {
+                    "AP40": 0.06167408764950942,
+                    "num_gt": 833
+                  },
+                  "40+": {
+                    "AP40": 0.0010714285714285715,
+                    "num_gt": 463
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.03568515421776291,
+                "num_gt": 1084,
+                "precision@0.5": 1.0,
+                "recall@0.5": 0.0009225092250922509,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.11773971677728046,
+                    "num_gt": 393
+                  },
+                  "20-40": {
+                    "AP40": 0.005454545454545454,
+                    "num_gt": 457
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 234
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0012869005312972802,
+                "num_gt": 37,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.007142857142857143,
+                    "num_gt": 6
+                  },
+                  "20-40": {
+                    "AP40": 0.005434782608695652,
+                    "num_gt": 16
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 15
+                  }
+                }
+              }
+            }
+          },
+          "full360": {
+            "3d": {
+              "Car": {
+                "AP40": 0.02001502667657189,
+                "num_gt": 5516,
+                "precision@0.5": 0.2935153583617747,
+                "recall@0.5": 0.046773023930384336,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.09011235365390013,
+                    "num_gt": 1671
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 2632
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 1213
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.009540636042402826,
+                "num_gt": 4285,
+                "precision@0.5": 0.7727272727272727,
+                "recall@0.5": 0.0039673278879813305,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.03909229381829306,
+                    "num_gt": 1755
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 1804
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 726
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0,
+                "num_gt": 86,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 12
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 47
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 27
+                  }
+                }
+              }
+            },
+            "bev": {
+              "Car": {
+                "AP40": 0.07906238453358047,
+                "num_gt": 5516,
+                "precision@0.5": 0.6045977011494252,
+                "recall@0.5": 0.09535895576504713,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.23135308009682037,
+                    "num_gt": 1671
+                  },
+                  "20-40": {
+                    "AP40": 0.016401481645289696,
+                    "num_gt": 2632
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 1213
+                  }
+                }
+              },
+              "Pedestrian": {
+                "AP40": 0.014438502673796792,
+                "num_gt": 4285,
+                "precision@0.5": 0.9090909090909091,
+                "recall@0.5": 0.004667444574095682,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.060983221976121424,
+                    "num_gt": 1755
+                  },
+                  "20-40": {
+                    "AP40": 0.0,
+                    "num_gt": 1804
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 726
+                  }
+                }
+              },
+              "Cyclist": {
+                "AP40": 0.0,
+                "num_gt": 86,
+                "precision@0.5": 0.0,
+                "recall@0.5": 0.0,
+                "by_distance": {
+                  "0-20": {
+                    "AP40": 0.0,
+                    "num_gt": 12
+                  },
+                  "20-40": {
+                    "AP40": 0.000625,
+                    "num_gt": 47
+                  },
+                  "40+": {
+                    "AP40": 0.0,
+                    "num_gt": 27
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "note": "no training, no tuning; AP on keyframes only; full360: KITTI point cloud range covers x >= 0 only",
+    "ap_scale": "AP40 as returned by evaluation.detection_metrics (repo metric)"
+  },
+  "timing": {
+    "detection": {
+      "clean_1": {
+        "raw/front": {
+          "seconds": 20.793593100155704,
+          "frames_detected": 1993,
+          "ms_per_frame": 10.433313146089164
+        },
+        "aligned/front": {
+          "seconds": 20.505275000119582,
+          "frames_detected": 1993,
+          "ms_per_frame": 10.288647767245148
+        },
+        "raw/full360": {
+          "seconds": 21.83565290016122,
+          "frames_detected": 1993,
+          "ms_per_frame": 10.956173055775826
+        },
+        "aligned/full360": {
+          "seconds": 22.44590390007943,
+          "frames_detected": 1993,
+          "ms_per_frame": 11.262370245900366
+        }
+      }
+    },
+    "unit": "seconds of Detector.predict over all frames detected in this run (0 when read from the cache)"
+  },
+  "notes": "E6 cross-dataset detection, ADR 0035"
+}
