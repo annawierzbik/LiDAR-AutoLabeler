@@ -1,0 +1,26 @@
+# E7 tracking and annotator effort on nuScenes v1.0-mini (ADR 0035). No training, no tuning, CPU only:
+# the detections of every converted 10 Hz frame come from the E6 cache (run_e6_nuscenes_detection first).
+# Tracker on every 10 Hz frame; CLEAR MOT and effort v1 / v2 / v2.1 on the 404 keyframes of all 10 scenes.
+experiment_id: E7
+seed: 0
+purpose: tracking and effort without training (KITTI -> nuScenes mini), configurations a and c of the frozen plan
+cache_experiment: E6
+variant: aligned                  # points: z to KITTI sensor height, intensity / 255 (E6: raw gives AP 0)
+view: {name: front, crop: azimuth}  # detector crop and GT / track filter |azimuth| <= 39.75 deg
+match_iou: 0.3                    # CLEAR MOT matching, as E1 and the test run
+distance_bins: [0, 20, 40, null]  # Car, metres from the LiDAR, horizontal
+main_model: clean_666
+descriptive_models: [second, pv_rcnn]   # the same configurations, reported only, nothing chosen
+configurations:                   # from experiments/configs/frozen_test_config.yaml, unchanged
+  a_chosen:  {score_threshold: 0.6, tracker: {min_hits: 3, max_age: 5}}
+  c_default: {score_threshold: 0.5, tracker: {min_hits: 3, max_age: 3}}
+effort:                           # as on KITTI
+  thresholds: null                # experiments/lib/effort.py DEFAULT_THRESHOLDS
+  weights: null
+  weights_v2: null
+  weights_v21: null
+models:
+  clean_666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+              weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  second:    {cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
+  pv_rcnn:   {cfg: OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml, weights: checkpoints/model_zoo/pv_rcnn.pth}
