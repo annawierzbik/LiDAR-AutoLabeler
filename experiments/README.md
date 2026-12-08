@@ -183,7 +183,8 @@ python -m experiments.run_final_test --config experiments/configs/frozen_test_co
 | E4 detectors (7 clean seq.) | `run_e1_tracking.py` | `E4_tracking.yaml` | `results/E4/*_tracking_*.json` | `10_detectors.ipynb` | – |
 | Final test | `run_final_test.py` | `frozen_test_config.yaml` | `results/TEST/*_final_test_*.json`, `*_per_sequence.csv` | – | – |
 | nuScenes mini conversion (E6, E7) | `run_convert_nuscenes.py` | – | `results/E6/*_nuscenes_conversion_*.json` | – | – |
-| E6–E7 runs | prepared, not started (ADR 0035) | | | | |
+| E6 nuScenes detection | `run_e6_nuscenes_detection.py` (one model per process) | `E6_nuscenes_detection.yaml` | `results/E6/*_e6_nuscenes_detection_*.json`, `results/E6/README.md` | – | – |
+| E7 nuScenes tracking and effort | `run_e7_nuscenes_tracking.py` | `E7_nuscenes_tracking.yaml` | `results/E7/*_e7_nuscenes_tracking_*.json`, `results/E7/README.md` | – | – |
 | E8 | Stages D–G (E4 above) | | | | |
 
 ## Layout
