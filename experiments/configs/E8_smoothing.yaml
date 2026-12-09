@@ -1,0 +1,40 @@
+# E8 stage 1: offline track smoothing (ADR 0036). Dev only, CPU only, cached detections.
+# The variants and the selection rule below were written and committed BEFORE the run.
+experiment_id: E8
+seed: 0
+variants: [none, rts, median_size, rts_median_size]
+configurations:                    # from experiments/configs/frozen_test_config.yaml, unchanged
+  a_chosen:  {score_threshold: 0.6, tracker: {min_hits: 3, max_age: 5},
+              e3_dev_run: 20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2}
+  c_default: {score_threshold: 0.5, tracker: {min_hits: 3, max_age: 3},
+              e3_dev_run: 20261206-130225_e3_grid_thr0.5_mh3_ma3_5a688b}
+tau_fix_shift: [-0.1, 0.0, 0.1]    # effort v2.1 with every class's tau_fix shifted, manual baseline recomputed
+match_iou: 0.3
+kitti:
+  cache_experiment: E1
+  detector_fov: auto               # camera crop
+  model: clean_666
+  sequences: kitti_tracking_dev_test_v2.json:dev
+nuscenes:                          # descriptive only (as E7), nothing chosen
+  cache_experiment: E6
+  variant: aligned
+  view: {name: front, crop: azimuth}
+  models: [clean_666, second]
+  subsets: [all, Car]
+selection_rule:
+  text: >-
+    Candidates rts, median_size, rts_median_size with configuration a_chosen on KITTI dev, pooled effort
+    v2.1. A variant qualifies if (1) ratio <= 0.98 x ratio(none) at the default tau_fix, (2) ratio <=
+    ratio(none) at tau_fix -0.1 and +0.1, (3) MOTA >= MOTA(none) - 1.0 percentage point. Choose the
+    lowest ratio at the default tau_fix among the qualifying; ties: median_size, rts, rts_median_size.
+    None qualifies: no smoothing variant is proposed for the test.
+  configuration: a_chosen
+  reference: none
+  candidates: [median_size, rts, rts_median_size]   # tie order
+  max_ratio_relative: 0.98
+  not_worse_at_shifts: [-0.1, 0.1]
+  max_mota_drop_points: 1.0
+models:
+  clean_666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+              weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  second:    {cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
