@@ -1,0 +1,21 @@
+# coverage.py settings of the coverage report in this folder (README.md). Used through the startup hook
+# (subprocess_hook.py), so every Python process of the test run measures itself: pytest, the uvicorn API
+# server of the e2e tests, Celery workers and beat. One data file per process, joined by `coverage combine`.
+[run]
+branch = True
+parallel = True
+source_pkgs =
+    common
+    ingestion
+    detection
+    tracking
+    verification
+    export
+    pipeline
+    infra
+    api
+    evaluation
+
+[report]
+precision = 2
+skip_empty = True

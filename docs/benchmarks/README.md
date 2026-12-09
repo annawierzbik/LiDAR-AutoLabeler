@@ -25,3 +25,5 @@
   docs/adr/0025-load-tests.md): `queue_cpu_workers.csv` (one row per export job, 1/2/4 cpu
   workers), `annotators_<n>.csv` (one row per HTTP request of n simulated annotators through
   nginx, one API replica) and `annotators_10_api2.csv` (10 annotators, two API replicas).
+- `coverage/`: statement and branch coverage per package, unit tests and all test levels without gpu and
+  smoke (child processes included), 2026-12-09; method and table in `coverage/README.md`.

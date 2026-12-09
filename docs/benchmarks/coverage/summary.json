@@ -1,0 +1,209 @@
+{
+  "coverage": {
+    "version": "7.10.7",
+    "timestamp": "2026-12-09T21:01:41.116765",
+    "branch_coverage": true
+  },
+  "unit": {
+    "common": {
+      "statements": 119,
+      "covered_statements": 116,
+      "branches": 32,
+      "covered_branches": 30,
+      "files": 3,
+      "statement_pct": 97.47899159663865,
+      "branch_pct": 93.75
+    },
+    "ingestion": {
+      "statements": 188,
+      "covered_statements": 184,
+      "branches": 42,
+      "covered_branches": 38,
+      "files": 5,
+      "statement_pct": 97.87234042553192,
+      "branch_pct": 90.47619047619048
+    },
+    "detection": {
+      "statements": 139,
+      "covered_statements": 88,
+      "branches": 30,
+      "covered_branches": 16,
+      "files": 4,
+      "statement_pct": 63.30935251798561,
+      "branch_pct": 53.333333333333336
+    },
+    "tracking": {
+      "statements": 171,
+      "covered_statements": 169,
+      "branches": 48,
+      "covered_branches": 46,
+      "files": 3,
+      "statement_pct": 98.83040935672514,
+      "branch_pct": 95.83333333333333
+    },
+    "verification": {
+      "statements": 608,
+      "covered_statements": 585,
+      "branches": 154,
+      "covered_branches": 145,
+      "files": 7,
+      "statement_pct": 96.21710526315789,
+      "branch_pct": 94.15584415584415
+    },
+    "export": {
+      "statements": 176,
+      "covered_statements": 171,
+      "branches": 48,
+      "covered_branches": 42,
+      "files": 3,
+      "statement_pct": 97.1590909090909,
+      "branch_pct": 87.5
+    },
+    "pipeline": {
+      "statements": 217,
+      "covered_statements": 190,
+      "branches": 58,
+      "covered_branches": 44,
+      "files": 3,
+      "statement_pct": 87.55760368663594,
+      "branch_pct": 75.86206896551724
+    },
+    "infra": {
+      "statements": 1844,
+      "covered_statements": 964,
+      "branches": 366,
+      "covered_branches": 94,
+      "files": 22,
+      "statement_pct": 52.27765726681128,
+      "branch_pct": 25.683060109289617
+    },
+    "api": {
+      "statements": 667,
+      "covered_statements": 89,
+      "branches": 82,
+      "covered_branches": 0,
+      "files": 8,
+      "statement_pct": 13.343328335832084,
+      "branch_pct": 0.0
+    },
+    "evaluation": {
+      "statements": 289,
+      "covered_statements": 236,
+      "branches": 88,
+      "covered_branches": 68,
+      "files": 6,
+      "statement_pct": 81.66089965397924,
+      "branch_pct": 77.27272727272727
+    },
+    "TOTAL": {
+      "statements": 4418,
+      "covered_statements": 2792,
+      "branches": 948,
+      "covered_branches": 523,
+      "files": 64,
+      "statement_pct": 63.19601629696695,
+      "branch_pct": 55.16877637130802
+    }
+  },
+  "all_levels": {
+    "common": {
+      "statements": 119,
+      "covered_statements": 118,
+      "branches": 32,
+      "covered_branches": 31,
+      "files": 3,
+      "statement_pct": 99.15966386554622,
+      "branch_pct": 96.875
+    },
+    "ingestion": {
+      "statements": 188,
+      "covered_statements": 184,
+      "branches": 42,
+      "covered_branches": 38,
+      "files": 5,
+      "statement_pct": 97.87234042553192,
+      "branch_pct": 90.47619047619048
+    },
+    "detection": {
+      "statements": 139,
+      "covered_statements": 88,
+      "branches": 30,
+      "covered_branches": 16,
+      "files": 4,
+      "statement_pct": 63.30935251798561,
+      "branch_pct": 53.333333333333336
+    },
+    "tracking": {
+      "statements": 171,
+      "covered_statements": 169,
+      "branches": 48,
+      "covered_branches": 46,
+      "files": 3,
+      "statement_pct": 98.83040935672514,
+      "branch_pct": 95.83333333333333
+    },
+    "verification": {
+      "statements": 608,
+      "covered_statements": 592,
+      "branches": 154,
+      "covered_branches": 147,
+      "files": 7,
+      "statement_pct": 97.36842105263158,
+      "branch_pct": 95.45454545454545
+    },
+    "export": {
+      "statements": 176,
+      "covered_statements": 173,
+      "branches": 48,
+      "covered_branches": 44,
+      "files": 3,
+      "statement_pct": 98.29545454545455,
+      "branch_pct": 91.66666666666667
+    },
+    "pipeline": {
+      "statements": 217,
+      "covered_statements": 193,
+      "branches": 58,
+      "covered_branches": 46,
+      "files": 3,
+      "statement_pct": 88.94009216589862,
+      "branch_pct": 79.3103448275862
+    },
+    "infra": {
+      "statements": 1844,
+      "covered_statements": 1686,
+      "branches": 366,
+      "covered_branches": 292,
+      "files": 22,
+      "statement_pct": 91.43167028199566,
+      "branch_pct": 79.78142076502732
+    },
+    "api": {
+      "statements": 667,
+      "covered_statements": 644,
+      "branches": 82,
+      "covered_branches": 74,
+      "files": 8,
+      "statement_pct": 96.55172413793103,
+      "branch_pct": 90.2439024390244
+    },
+    "evaluation": {
+      "statements": 289,
+      "covered_statements": 236,
+      "branches": 88,
+      "covered_branches": 68,
+      "files": 6,
+      "statement_pct": 81.66089965397924,
+      "branch_pct": 77.27272727272727
+    },
+    "TOTAL": {
+      "statements": 4418,
+      "covered_statements": 4083,
+      "branches": 948,
+      "covered_branches": 802,
+      "files": 64,
+      "statement_pct": 92.41738343141694,
+      "branch_pct": 84.59915611814345
+    }
+  }
+}
