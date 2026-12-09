@@ -1,7 +1,7 @@
 """Evaluate detection and tracking on ONE KITTI tracking sequence against ground truth.
 
     python -m scripts.evaluate_sequence --sequence 0000
-    python -m scripts.evaluate_sequence --sequence 0000 --stop 60 --threshold 0.5
+    python -m scripts.evaluate_sequence --sequence 0000 --stop 60 --threshold 0.6
 
 For many sequences at once use scripts.evaluate_all.
 """
@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 from detection.fov import add_fov_argument
+from detection.paths import DEFAULT_SCORE_THRESHOLD
 from evaluation.detection_metrics import DetectionEvaluator
 from evaluation.report import print_detection, print_tracking
 from evaluation.runner import evaluate_sequence
@@ -25,7 +26,7 @@ def main() -> None:
     p.add_argument("--sequence", default="0000")
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--stop", type=int, default=None)
-    p.add_argument("--threshold", type=float, default=0.5, help="score threshold fed to the tracker")
+    p.add_argument("--threshold", type=float, default=DEFAULT_SCORE_THRESHOLD, help="score threshold fed to the tracker")
     p.add_argument("--no-cache", action="store_true")
     add_fov_argument(p)
     args = p.parse_args()

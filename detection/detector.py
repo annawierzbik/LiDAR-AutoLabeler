@@ -19,7 +19,13 @@ import torch
 
 from common.boxes import BoundingBox3D
 from detection.fov import AZIMUTH_THETA_DEG, crop_points, resolve_mode
-from detection.paths import DEFAULT_CFG, DEFAULT_CKPT, OPENPCDET_ROOT, PROJECT_ROOT  # noqa: F401
+from detection.paths import (  # noqa: F401
+    DEFAULT_CFG,
+    DEFAULT_CKPT,
+    DEFAULT_SCORE_THRESHOLD,
+    OPENPCDET_ROOT,
+    PROJECT_ROOT,
+)
 from ingestion.frame import Frame
 
 if str(OPENPCDET_ROOT) not in sys.path:  # allows use without `pip install -e`
@@ -73,7 +79,7 @@ class Detector:
         self,
         cfg_file: Path = DEFAULT_CFG,
         checkpoint: Path = DEFAULT_CKPT,
-        score_threshold: float = 0.5,
+        score_threshold: float = DEFAULT_SCORE_THRESHOLD,
         device: str = "cuda",
         fov: str = "auto",
         fov_theta_deg: float = AZIMUTH_THETA_DEG,

@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from detection.fov import add_fov_argument, sequence_mode
+from detection.paths import DEFAULT_SCORE_THRESHOLD
 from ingestion.sequence import SequenceLoader
 from verification import cache
 from verification.paths import RESULTS_DIR, session_file  # noqa: F401  (RESULTS_DIR: read by infra.storage)
@@ -29,7 +30,7 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument("--mode", choices=["assisted", "manual"], default="assisted")
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--stop", type=int, default=None, help="exclusive; default = whole sequence")
-    p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--threshold", type=float, default=DEFAULT_SCORE_THRESHOLD)
     p.add_argument("--fresh", action="store_true", help="ignore a saved session and start over")
     p.add_argument("--use-cache-without-weights", action="store_true",
                    help="use matching cached detections even though the checkpoint is missing on disk")

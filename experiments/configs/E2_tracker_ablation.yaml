@@ -9,7 +9,7 @@ model: clean_666
 sequences: kitti_tracking_dev_test_v2.json:dev
 threshold: 0.5                     # score threshold of the tracker input (system default; E3 sweeps it)
 match_iou: 0.3                     # CLEAR MOT matching, as E1
-base_tracker: {}                   # the default tracker
+base_tracker: {max_age: 3}         # the default tracker when E2 ran (max_age pinned to 3, ADR 0037)
 only: null                         # a list of combination names to run a subset
 grid:
   min_hits: [1, 2, 3, 5]

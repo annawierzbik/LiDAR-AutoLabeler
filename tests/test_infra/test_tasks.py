@@ -144,7 +144,7 @@ def test_a_worker_refuses_another_detector_configuration(env):
     from infra.worker_detector import DetectorMismatch
 
     with pytest.raises(DetectorMismatch, match="another detector loaded.*score_threshold"):
-        detect_track(payload(env.folder, threshold=0.7), WorkerCtx())          # the worker has 0.5
+        detect_track(payload(env.folder, threshold=0.7), WorkerCtx())          # the worker has 0.6
     assert tests.fakes.LOADS == 0 and cache_files(env.results) == []
 
 
@@ -397,7 +397,7 @@ def test_the_session_records_which_detector_made_its_boxes(env):
     mine = worker_config()
     made = store.load(assisted.result["session_key"]).detector
     assert made == {"detector_config_hash": mine["detector_config_hash"], "checkpoint_hash": mine["checkpoint_hash"],
-                    "score_threshold": 0.5}
+                    "score_threshold": 0.6}                                  # default, ADR 0037
     assert store.load(manual.result["session_key"]).detector is None            # no detector in manual mode
     again = AnnotationSession.from_dict(store.load(assisted.result["session_key"]).to_dict())
     assert again.detector == made and AnnotationSession.from_dict({**again.to_dict(), "detector": None}).detector is None

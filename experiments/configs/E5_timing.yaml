@@ -7,7 +7,7 @@ model: clean_666
 sequences: kitti_tracking_dev_test_v2.json:dev
 raw_threshold: 0.1                 # Detector score threshold (as everywhere in the experiments)
 threshold: 0.5                     # tracker input threshold (system default)
-tracker: {}
+tracker: {max_age: 3}
 warmup_frames: 10                  # first frames of the warm run, reported apart
 cold_repeats: 3                    # fresh processes for the cold start
 models:

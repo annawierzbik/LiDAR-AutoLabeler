@@ -17,4 +17,4 @@ models:
 tracking:                                    # system defaults (scripts/evaluate_all.py, tracking.tracker.Tracker)
   threshold: 0.5
   match_iou: 0.3
-  tracker: {}
+  tracker: {max_age: 3}

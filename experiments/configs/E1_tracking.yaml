@@ -20,4 +20,4 @@ models:
 tracking:
   threshold: 0.5                   # score threshold of the detections given to the tracker (system default)
   match_iou: 0.3                   # CLEAR MOT matching: 3D IoU >= match_iou (parameter)
-  tracker: {}                      # tracking.tracker.Tracker defaults: iou_threshold 0.1, max_age 3, min_hits 3
+  tracker: {max_age: 3}            # Tracker defaults iou_threshold 0.1, min_hits 3; max_age pinned to 3, the default when E1 ran (ADR 0037)

@@ -9,7 +9,7 @@ detector_fov: auto
 model: clean_666
 sequences: kitti_tracking_dev_test_v2.json:dev
 match_iou: 0.3
-base_tracker: {}
+base_tracker: {max_age: 3}         # the grid sets min_hits and max_age; pinned for the rest (ADR 0037)
 grid:
   score_threshold: [0.5, 0.6, 0.7, 0.8]
   min_hits: [3, 5]
@@ -32,7 +32,7 @@ stability:                         # how the choice changes; reported, not used 
   tau_fix_shift: [-0.1, 0.1]       # effort v2.1 recomputed for every configuration with shifted tau_fix
 tau_fix_curve:                     # effort vs tau_fix, default configuration, assisted and manual
   score_threshold: 0.5
-  tracker: {}
+  tracker: {max_age: 3}               # the default tracker when E3 ran (ADR 0037)
   tau_fix_shift: [-0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2]
 models:
   clean_666:    {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,

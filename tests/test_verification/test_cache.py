@@ -76,8 +76,8 @@ def test_written_cache_has_metadata(env):
     build_session(args(env.folder))
     meta = json.loads((env.results / f"{env.key}.json").read_text())["meta"]
     assert meta["format_version"] == cache.CACHE_FORMAT_VERSION
-    assert meta["score_threshold"] == 0.5 and meta["fov"] == AZ and meta["split"] is None
-    assert meta["tracker"] == {"iou_threshold": 0.1, "max_age": 3, "min_hits": 3}
+    assert meta["score_threshold"] == 0.5 and meta["fov"] == AZ and meta["split"] is None          # given by args()
+    assert meta["tracker"] == {"iou_threshold": 0.1, "max_age": 5, "min_hits": 3}                  # Tracker() default, ADR 0037
     assert meta["checkpoint"] == str(env.ckpt) and meta["checkpoint_hash"] == cache.file_hash(env.ckpt)
     assert meta["detector_config_files"] == [str(env.cfg), str(env.base)]
     assert meta["detector_config_hash"] is not None and "git_commit" in meta

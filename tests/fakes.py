@@ -22,7 +22,7 @@ ALIVE = weakref.WeakSet()      # those not garbage collected yet
 
 
 class FakeDetector:
-    def __init__(self, cfg_file=None, checkpoint=None, score_threshold=0.5, fov="auto", **_) -> None:
+    def __init__(self, cfg_file=None, checkpoint=None, score_threshold=0.6, fov="auto", **_) -> None:
         global LOADS
         LOADS += 1
         self.score_threshold, self.fov = score_threshold, fov

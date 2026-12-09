@@ -14,7 +14,7 @@ runs:
   - {cudnn_deterministic: false}
   - {cudnn_deterministic: true}
   - {cudnn_deterministic: true}
-tracking: {threshold: 0.5, match_iou: 0.3, tracker: {}}
+tracking: {threshold: 0.5, match_iou: 0.3, tracker: {max_age: 3}}
 models:
   clean_666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
               weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

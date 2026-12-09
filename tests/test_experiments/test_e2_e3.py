@@ -20,7 +20,8 @@ def test_every_e2_combination_builds_a_tracker():
     from experiments.lib.paths import PROJECT_ROOT
 
     cfg = load_config(PROJECT_ROOT / "experiments" / "configs" / "E2_tracker_ablation.yaml")
-    default = {k: getattr(Tracker(), k) for k in TRACKER_KEYS}
+    default = {k: getattr(Tracker(**cfg["base_tracker"]), k) for k in TRACKER_KEYS}   # max_age pinned to 3 (ADR 0037)
+    assert default["max_age"] == 3
     combos = combinations(cfg["grid"], default)
     assert len(combos) == 1 + 3 + 3 + 2 + 2 + 1 + 1
     for _, change in combos:

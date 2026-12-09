@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     worker_detector_factory: str = "detection.detector:Detector"
     worker_detector_config: Path | None = None       # default: detection.paths.DEFAULT_CFG
     worker_detector_checkpoint: Path | None = None   # default: detection.paths.DEFAULT_CKPT
-    worker_score_threshold: float = 0.5
+    worker_score_threshold: float = 0.6     # = detection.paths.DEFAULT_SCORE_THRESHOLD (docs/adr/0037)
     # API v1 (docs/adr/0016-0018)
     jwt_secret: SecretStr | None = None       # required by the web API; the same value on every replica
     access_token_minutes: int = 15

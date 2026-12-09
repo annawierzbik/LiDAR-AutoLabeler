@@ -203,6 +203,14 @@ notebooks/        analysis only
 tests/test_experiments/
 ```
 
+## Application defaults and the experiment configs (ADR 0037)
+
+Since ADR 0037 the application and the CLI use score threshold 0.6 and `Tracker(max_age=5)` (the E3
+choice, confirmed on test). Experiment configs that used the `Tracker()` defaults pin the values they ran
+with (`max_age: 3`), so rerunning them gives the same numbers; `tracker: {}` is not allowed in a config
+(`tests/test_experiments/test_defaults_adr0037.py`). "System default" in the notes above means 0.5 /
+max_age 3, the defaults when those experiments ran.
+
 ## E6–E7: nuScenes v1.0-mini
 
 Plan agreed on 2026-12-06 and 2026-12-07 (ADR 0035). No training and no tuning on mini; fine-tuning on nuScenes is

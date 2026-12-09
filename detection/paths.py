@@ -7,3 +7,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 OPENPCDET_ROOT = PROJECT_ROOT / "OpenPCDet"
 DEFAULT_CFG = OPENPCDET_ROOT / "tools" / "cfgs" / "kitti_models" / "pointpillar.yaml"
 DEFAULT_CKPT = PROJECT_ROOT / "checkpoints" / "pointpillar_7728.pth"
+# score threshold of the application and the CLI: chosen on dev by the E3 joint grid and confirmed on
+# the test split (docs/adr/0034, results/TEST, docs/adr/0037); also infra.settings.worker_score_threshold
+DEFAULT_SCORE_THRESHOLD = 0.6

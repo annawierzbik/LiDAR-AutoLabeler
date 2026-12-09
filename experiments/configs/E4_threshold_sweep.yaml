@@ -10,7 +10,7 @@ full_train_models: [zoo, full_666, second, pv_rcnn, voxel_rcnn_car]
 clean_sequences: ['0001', '0004', '0007', '0008', '0015', '0019', '0020']
 run_models: [clean_666, zoo, second, pv_rcnn, voxel_rcnn_car]
 thresholds: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-tracking: {match_iou: 0.3, tracker: {}}
+tracking: {match_iou: 0.3, tracker: {max_age: 3}}
 models:
   clean_666:      {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
                    weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}

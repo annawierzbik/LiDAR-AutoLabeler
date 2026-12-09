@@ -1,6 +1,6 @@
 """Run PointPillars on one KITTI frame and print the detections.
 
-    python -m scripts.detect_frame --sequence 0000 --frame 0 --threshold 0.5
+    python -m scripts.detect_frame --sequence 0000 --frame 0 --threshold 0.6
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from detection.detector import Detector  # imports torch first
 from detection.fov import add_fov_argument
+from detection.paths import DEFAULT_SCORE_THRESHOLD
 from ingestion.sequence import SequenceLoader
 
 
@@ -18,7 +19,7 @@ def main() -> None:
     p.add_argument("--split", default="training")
     p.add_argument("--sequence", default="0000")
     p.add_argument("--frame", type=int, default=0)
-    p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--threshold", type=float, default=DEFAULT_SCORE_THRESHOLD)
     add_fov_argument(p)
     args = p.parse_args()
 

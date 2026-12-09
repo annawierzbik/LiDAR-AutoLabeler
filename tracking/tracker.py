@@ -104,7 +104,7 @@ class Tracker:
     def __init__(
         self,
         iou_threshold: float = 0.1,
-        max_age: int = 3,
+        max_age: int = 5,
         min_hits: int = 3,
         association: str = "iou_3d",
         max_center_distance: dict[str, float] | None = None,
@@ -114,7 +114,8 @@ class Tracker:
         """
         iou_threshold: minimum IoU (3D or BEV, see `association`) between a prediction and a
                        detection to match.
-        max_age:       frames a track survives without detections before deletion.
+        max_age:       frames a track survives without detections before deletion
+                       (default 5 since docs/adr/0037; 3 before).
         min_hits:      detections needed before a track is reported (filters
                        one-frame false positives). During the first `min_hits`
                        frames of the sequence all tracks are reported.

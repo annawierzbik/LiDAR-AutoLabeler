@@ -14,6 +14,7 @@ import argparse
 from pathlib import Path
 
 from detection.fov import add_fov_argument, sequence_mode
+from detection.paths import DEFAULT_SCORE_THRESHOLD
 from ingestion.sequence import SequenceLoader
 from pipeline.detect_track import (
     current_meta,
@@ -33,7 +34,7 @@ def main() -> None:
     p.add_argument("--sequence", default="0000")
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--stop", type=int, default=None, help="exclusive; default = end of sequence")
-    p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--threshold", type=float, default=DEFAULT_SCORE_THRESHOLD)
     p.add_argument("--cache", default=None, help="default: results/<split>_<sequence>.json")
     p.add_argument("--no-cache", action="store_true")
     p.add_argument("--use-cache-without-weights", action="store_true",

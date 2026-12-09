@@ -8,7 +8,7 @@ model: clean_666
 sequences: kitti_tracking_dev_test_v2.json:dev
 thresholds: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 match_iou: 0.3                     # CLEAR MOT matching, as E1
-tracker: {}                        # default tracker (E2 is run on the default as well)
+tracker: {max_age: 3}              # default tracker when E3 ran (max_age pinned to 3, ADR 0037)
 effort:
   thresholds: null                 # experiments/lib/effort.py DEFAULT_THRESHOLDS (Car 0.5/0.7, Ped/Cyc 0.25/0.5)
   weights: null                    # v1: unit weights for all five operations

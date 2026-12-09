@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 from detection.fov import add_fov_argument
+from detection.paths import DEFAULT_SCORE_THRESHOLD
 from evaluation.detection_metrics import DetectionEvaluator
 from evaluation.report import print_detection, print_per_sequence, print_tracking
 from evaluation.runner import (
@@ -35,7 +36,7 @@ def main() -> None:
     p.add_argument("--split", default="training")
     p.add_argument("--sequences", default="all", help="'all', '0-9', or '0,3,7'")
     p.add_argument("--stop", type=int, default=None, help="max frames per sequence (quick tests)")
-    p.add_argument("--threshold", type=float, default=0.5, help="score threshold fed to the tracker")
+    p.add_argument("--threshold", type=float, default=DEFAULT_SCORE_THRESHOLD, help="score threshold fed to the tracker")
     p.add_argument("--name", default="all", help="name of this run, used in the output file name")
     p.add_argument("--no-cache", action="store_true")
     add_fov_argument(p)

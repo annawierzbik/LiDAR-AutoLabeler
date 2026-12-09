@@ -13,4 +13,4 @@ models:
 tracking:
   threshold: 0.5
   match_iou: 0.3
-  tracker: {}
+  tracker: {max_age: 3}
