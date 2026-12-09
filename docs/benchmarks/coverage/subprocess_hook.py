@@ -21,7 +21,7 @@ if _cov is not None:
             time.sleep(SAVE_SECONDS)
             try:
                 cov.save()
-            except Exception:       # a failed intermediate save is repeated at the next tick / at exit
+            except Exception:  # noqa: BLE001, S110  -- a failed intermediate save is repeated at the next tick / at exit
                 pass
 
     threading.Thread(target=_saver, name="coverage-saver", daemon=True).start()
