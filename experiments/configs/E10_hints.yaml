@@ -1,0 +1,83 @@
+# E10: hints for objects the system missed (ADR 0039). Analysis only, CPU only.
+# Written and committed BEFORE the first run; the grid, the fixed parameters and the selection rule do
+# not change after a result exists. Dev chooses; test runs once with a separate frozen plan
+# (E10_frozen_test.yaml, written from the dev selection result).
+experiment_id: E10
+seed: 0
+mode: dev
+sequences: kitti_tracking_dev_test_v2.json:dev
+cache_experiment: E1                 # clean_666 detections, score >= 0.1 (RAW_THRESHOLD), camera crop
+detector_fov: auto
+model: clean_666
+models:
+  clean_666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+              weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+system:                              # configuration (a) of the frozen test plan (ADR 0037)
+  score_threshold: 0.6
+  tracker: {min_hits: 3, max_age: 5}
+match_iou: 0.3                       # CLEAR MOT matching, unchanged
+reference_e3_run: 20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2   # its dev FN must equal the missed objects
+distance_bins: [0, 20, 40, null]     # metres, horizontal distance of the GT center from the LiDAR
+workers: 4                           # processes (one per sequence at a time); CPU only
+
+A_fixed:
+  max_bev_iou_with_system: 0.1       # a detection with BEV IoU > 0.1 with a system box is not a hint
+B_fixed:
+  max_range_m: 80.0                  # points farther (horizontal) are not clustered
+  ground:                            # RANSAC plane (experiments/lib/hints.py GroundParams)
+    candidate_max_z: -1.0            # LiDAR frame; KITTI sensor 1.73 m above the road
+    fit_range: 40.0
+    iterations: 200
+    inlier_distance: 0.15
+    max_tilt_deg: 15.0
+    min_height: 0.3                  # lower = ground
+    max_height: 3.0                  # higher = overhead structure, dropped
+    fallback_z: -1.73                # used when no admissible plane is found (counted in the result)
+  size_rules:                        # class from size: l >= w (BEV min-area rectangle), h = top above ground
+    min_height: 0.5
+    max_height: 2.6
+    ped_max_l: 1.2
+    ped_max_w: 1.2
+    ped_min_h: 1.0
+    cyc_max_l: 2.2
+    cyc_max_w: 1.0
+    cyc_min_h: 1.0
+    car_max_l: 6.0
+    car_max_w: 2.5
+    car_min_h: 0.8
+    car_max_h: 2.2
+  max_fraction_in_system_box: 0.5    # a cluster with >= half of its points inside a system box (BEV) is dropped
+  temporal_radius_m: 2.0             # temporal variant: a cluster within 2 m (BEV) in t-1 or t+1; no ego motion
+
+grid:
+  A:
+    s_min: [0.1, 0.2, 0.3, 0.4, 0.5]
+  B:                                 # 2 x 2 x 3 clusterings x temporal on / off = 24 configurations
+    eps_min: [0.3, 0.5]              # metres
+    eps_per_m: [0.01, 0.02]          # eps(r) = max(eps_min, eps_per_m * r)
+    min_samples: [5, 10, 20]
+    temporal: [false, true]
+  # A+B: every A configuration with every B configuration (120), duplicates removed
+
+selection:
+  rule: >-
+    Per source (A, B, A+B): the configuration with the largest coverage of missed objects (pooled over
+    dev) among those with on average <= 1 false hint per frame. Ties: fewer false hints per frame,
+    then the more conservative configuration (higher s_min, temporal on, more min_samples, smaller
+    eps_min, smaller eps_per_m). The best source is the one with the largest coverage at budget 1
+    (ties: fewer false hints per frame). Budgets 0.5 and 2 are reported descriptively.
+  main_budget: 1.0
+  budgets: [0.5, 1.0, 2.0]
+
+nuscenes:                            # descriptive, after the dev selection, frozen parameters
+  variant: aligned
+  models: [clean_666, second]        # + e9_all_seed666 after E9
+  note: >-
+    Descriptive only: the parameters chosen on KITTI dev, unchanged; v1.0-mini, aligned, front wedge
+    +-39.75 deg, missed objects on keyframes (tracker on all 10 Hz frames, as E7); no DontCare.
+  model_specs:
+    clean_666:      {cache_experiment: E6, cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+    second:         {cache_experiment: E6, cfg: OpenPCDet/tools/cfgs/kitti_models/second.yaml, weights: checkpoints/model_zoo/second.pth}
+    e9_all_seed666: {cache_experiment: E9, cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed666/pointpillar_e9_all_seed666.pth}
