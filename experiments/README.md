@@ -185,7 +185,7 @@ python -m experiments.run_final_test --config experiments/configs/frozen_test_co
 | nuScenes mini conversion (E6, E7) | `run_convert_nuscenes.py` | – | `results/E6/*_nuscenes_conversion_*.json` | – | – |
 | E6 nuScenes detection | `run_e6_nuscenes_detection.py` (one model per process) | `E6_nuscenes_detection.yaml` | `results/E6/*_e6_nuscenes_detection_*.json`, `results/E6/README.md` | – | – |
 | E7 nuScenes tracking and effort | `run_e7_nuscenes_tracking.py` | `E7_nuscenes_tracking.yaml` | `results/E7/*_e7_nuscenes_tracking_*.json`, `results/E7/README.md` | – | – |
-| E8 stage 1, track smoothing (dev) | `run_e8_smoothing.py` (ADR 0036) | `E8_smoothing.yaml` | `results/E8/*_e8_smoothing_stage1_*.json` | – | – |
+| E8 stage 1, track smoothing (dev) | `run_e8_smoothing.py` (ADR 0036) | `E8_smoothing.yaml` | `results/E8/*_e8_smoothing_stage1_*.json`, `results/E8/README.md` (closed after stage 1) | – | – |
 
 ## Layout
 

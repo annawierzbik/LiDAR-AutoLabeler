@@ -1,6 +1,7 @@
 # 0036 E8: offline track smoothing (RTS, constant box size) and the effort model v2.2; dev only
 
-Status: accepted (protocol, user request of 2026-12-09); written and committed before any E8 run
+Status: accepted (protocol, user request of 2026-12-09); written and committed before any E8 run.
+Closed after stage 1 (user decision of 2026-12-10): stage 2 is not run, see the last section.
 
 ## Context
 The tracker (`tracking/tracker.py`) reports, per frame, the *filtered* state of a constant-velocity
@@ -71,3 +72,24 @@ variants, configurations a and c, dev). v2.1 stays in the code unchanged.
   smoothing lives in `experiments/lib/` until a separate decision moves it into the tool.
 * One result file per E8 stage-1 run with the KITTI dev and the nuScenes parts and the outcome of the
   selection rule.
+
+## Decision of 2026-12-10: E8 is closed after stage 1, stage 2 (v2.2) is not run
+Result: `results/E8/20261209-194121_e8_smoothing_stage1_65ff48.json` (README in `results/E8/`). No
+smoothing variant qualifies under the selection rule above, so nothing is proposed for the test and the
+test split stays untouched by E8.
+
+Reason for not running stage 2 (user decision): v2.2 changes only how boxes below tau_fix are
+corrected, and those corrections are a minority of the cost. On KITTI dev, configuration a, effort v2.1
+at the default tau_fix, the fixes are 703 to 776 of 4049 to 4178 operations (17 to 19 %, depending on
+the variant); configuration c: 765 to 872 of 4201 to 4331 (18 to 20 %). Even if re-smoothing between
+anchors saved every fix but the anchors themselves, the saving is bounded by that share, so v2.2 has
+little potential. The bulk of the cost is key boxes (3114 to 3177 of the operations in configuration
+a), i.e. objects and frames the tracker does not deliver.
+
+The stage-2 plan above is kept as written, unrun. v2.1 stays the effort model; `experiments/lib/smoothing.py`
+and the stage-1 script stay in `experiments/` and nothing moves into the application.
+
+Direction for further work: the effort is dominated by missing boxes (key boxes), not by box
+accuracy; further work should target what reduces them (detection recall, e.g. other models or
+training data, and how the tool fills gaps), and box refinement only if a later
+measurement shows the fix share grown.
