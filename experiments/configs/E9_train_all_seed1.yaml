@@ -1,0 +1,29 @@
+# E9 fine-tuning run all_seed1 (ADR 0038; data: python -m experiments.run_e9_prepare). Generated from
+# experiments/configs/E9_finetune.yaml before any training; one process per run:
+#   python -m experiments.run_train_detector --config experiments/configs/E9_train_all_seed1.yaml
+experiment_id: E9
+seed: 1
+name: pointpillar_e9_all
+cfg_group: kitti_models_e9       # -> OpenPCDet/tools/cfgs/kitti_models_e9/pointpillar_e9_all.yaml
+base_config: cfgs/kitti_models_clean/pointpillar_train_clean.yaml   # clean_666's config
+tag: seed1
+dataset: nuscenes_trainval_part01
+gpu_poll_s: 2
+pretrained_model: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth
+
+overrides:
+  DATA_CONFIG.DATA_PATH: ../../data/processed/e9_kitti     # relative to OpenPCDet/tools
+  DATA_CONFIG.DATA_SPLIT: {train: all, test: stub}
+  DATA_CONFIG.INFO_PATH: {train: [kitti_infos_all.pkl], test: [kitti_infos_stub.pkl]}
+  DATA_CONFIG.FOV_POINTS_ONLY: false                       # points are already cropped to the front wedge
+  DATA_CONFIG.DATA_AUGMENTOR.AUG_CONFIG_LIST.0.DB_INFO_PATH: [kitti_dbinfos_all.pkl]
+  DATA_CONFIG.DATA_AUGMENTOR.AUG_CONFIG_LIST.0.USE_ROAD_PLANE: false
+  OPTIMIZATION.NUM_EPOCHS: 20
+  OPTIMIZATION.LR: 0.0003
+
+train:
+  batch_size: 4
+  workers: 4
+  epochs: 20
+  ckpt_save_interval: 1
+  max_ckpt_save_num: 30

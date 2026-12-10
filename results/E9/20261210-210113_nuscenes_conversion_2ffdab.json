@@ -1,0 +1,2826 @@
+{
+  "experiment_id": "E9",
+  "run_id": "20261210-210113_nuscenes_conversion_2ffdab",
+  "timestamp": "2026-12-10T21:01:13+01:00",
+  "git": {
+    "commit": "debc49c019a5fa2672244176d900116d3456f582",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E2/20261206-113653_e2_default_1fcc29.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.start.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.start.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.start.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.start.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.start.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.start.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.start.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.start.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.start.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.start.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.start.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.start.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.start.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.start.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.start.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.start.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.start.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.start.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.start.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.start.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.start.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.start.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.start.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.start.json"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pydebc49c",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": "unknown",
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "1217",
+          "memory.total": "12282",
+          "utilization.gpu": "4",
+          "temperature.gpu": "39"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    },
+    "cudnn_at_finish": {
+      "benchmark": true,
+      "deterministic": false
+    }
+  },
+  "config": {
+    "dataroot": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\data\\raw\\nuscenes_trainval",
+    "out": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\data\\processed\\nuscenes_trainval",
+    "version": "v1.0-trainval",
+    "variants": [
+      "aligned"
+    ],
+    "kitti_sensor_height": 1.73,
+    "nuscenes_devkit": "1.2.0",
+    "scenes": [
+      "scene-0001",
+      "scene-0002",
+      "scene-0003",
+      "scene-0004",
+      "scene-0005",
+      "scene-0006",
+      "scene-0007",
+      "scene-0008",
+      "scene-0009",
+      "scene-0010",
+      "scene-0011",
+      "scene-0012",
+      "scene-0013",
+      "scene-0014",
+      "scene-0015",
+      "scene-0016",
+      "scene-0017",
+      "scene-0018",
+      "scene-0019",
+      "scene-0020",
+      "scene-0021",
+      "scene-0022",
+      "scene-0023",
+      "scene-0024",
+      "scene-0025",
+      "scene-0026",
+      "scene-0027",
+      "scene-0028",
+      "scene-0029",
+      "scene-0030",
+      "scene-0031",
+      "scene-0032",
+      "scene-0033",
+      "scene-0034",
+      "scene-0035",
+      "scene-0036",
+      "scene-0038",
+      "scene-0039",
+      "scene-0041",
+      "scene-0042",
+      "scene-0043",
+      "scene-0044",
+      "scene-0045",
+      "scene-0046",
+      "scene-0047",
+      "scene-0048",
+      "scene-0049",
+      "scene-0050",
+      "scene-0051",
+      "scene-0052",
+      "scene-0053",
+      "scene-0054",
+      "scene-0055",
+      "scene-0056",
+      "scene-0057",
+      "scene-0058",
+      "scene-0059",
+      "scene-0060",
+      "scene-0061",
+      "scene-0062",
+      "scene-0063",
+      "scene-0064",
+      "scene-0065",
+      "scene-0066",
+      "scene-0067",
+      "scene-0068",
+      "scene-0069",
+      "scene-0070",
+      "scene-0071",
+      "scene-0072",
+      "scene-0073",
+      "scene-0074",
+      "scene-0075",
+      "scene-0076",
+      "scene-0092",
+      "scene-0093",
+      "scene-0094",
+      "scene-0095",
+      "scene-0096",
+      "scene-0097",
+      "scene-0098",
+      "scene-0099",
+      "scene-0100",
+      "scene-0101",
+      "scene-0102"
+    ]
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": true
+  },
+  "dataset": "nuscenes_trainval",
+  "split": "all",
+  "model": null,
+  "weights": null,
+  "detector_fov": null,
+  "metrics": {
+    "per_scene": [
+      {
+        "scene": "scene-0001",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.14987
+        },
+        "keyframe_period_s": {
+          "median": 0.499877,
+          "max": 0.600513
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 212,
+          "Car": 24,
+          "Pedestrian": 131,
+          "Misc": 21
+        },
+        "n_tracks": 19
+      },
+      {
+        "scene": "scene-0002",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.200174
+        },
+        "keyframe_period_s": {
+          "median": 0.499878,
+          "max": 0.600472
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 129,
+          "Truck": 156,
+          "Car": 248,
+          "Misc": 131
+        },
+        "n_tracks": 41
+      },
+      {
+        "scene": "scene-0003",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.10008,
+          "max": 0.149836
+        },
+        "keyframe_period_s": {
+          "median": 0.499877,
+          "max": 0.601026
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 684,
+          "Pedestrian": 366,
+          "Misc": 424
+        },
+        "n_tracks": 54
+      },
+      {
+        "scene": "scene-0004",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.150421
+        },
+        "keyframe_period_s": {
+          "median": 0.499881,
+          "max": 0.600511
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34752
+        },
+        "gt_boxes_by_type": {
+          "Truck": 156,
+          "Pedestrian": 452,
+          "Car": 169,
+          "Misc": 181,
+          "Cyclist": 6
+        },
+        "n_tracks": 51
+      },
+      {
+        "scene": "scene-0005",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 377,
+        "n_frames": 191,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100085,
+          "max": 0.149858
+        },
+        "keyframe_period_s": {
+          "median": 0.499889,
+          "max": 0.650257
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 119,
+          "Car": 136,
+          "Pedestrian": 113,
+          "Misc": 26
+        },
+        "n_tracks": 23
+      },
+      {
+        "scene": "scene-0006",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 198,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.150425
+        },
+        "keyframe_period_s": {
+          "median": 0.499879,
+          "max": 0.550192
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 75,
+          "Pedestrian": 271,
+          "Truck": 115,
+          "Misc": 120
+        },
+        "n_tracks": 31
+      },
+      {
+        "scene": "scene-0007",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 379,
+        "n_frames": 195,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 10,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150415
+        },
+        "keyframe_period_s": {
+          "median": 0.499906,
+          "max": 0.599959
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 574,
+          "Truck": 39,
+          "Car": 70,
+          "Misc": 159
+        },
+        "n_tracks": 40
+      },
+      {
+        "scene": "scene-0008",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 380,
+        "n_frames": 194,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.1504
+        },
+        "keyframe_period_s": {
+          "median": 0.499885,
+          "max": 0.550222
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 379,
+          "Truck": 72,
+          "Car": 40,
+          "Misc": 125
+        },
+        "n_tracks": 35
+      },
+      {
+        "scene": "scene-0009",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 385,
+        "n_frames": 194,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.100656
+        },
+        "keyframe_period_s": {
+          "median": 0.49988,
+          "max": 0.500993
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 142,
+          "Truck": 82,
+          "Car": 73,
+          "Misc": 28
+        },
+        "n_tracks": 37
+      },
+      {
+        "scene": "scene-0010",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000835,
+          "max": 0.150426
+        },
+        "keyframe_period_s": {
+          "median": 0.499883,
+          "max": 0.501009
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 60,
+          "Car": 37,
+          "Truck": 235,
+          "Misc": 25
+        },
+        "n_tracks": 18
+      },
+      {
+        "scene": "scene-0011",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 198,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.15039
+        },
+        "keyframe_period_s": {
+          "median": 0.4999,
+          "max": 0.599957
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 290,
+          "Pedestrian": 158,
+          "Car": 106,
+          "Misc": 115
+        },
+        "n_tracks": 31
+      },
+      {
+        "scene": "scene-0012",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000815,
+          "max": 0.149845
+        },
+        "keyframe_period_s": {
+          "median": 0.499892,
+          "max": 0.599967
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 14,
+          "Car": 59,
+          "Misc": 12,
+          "Truck": 12
+        },
+        "n_tracks": 5
+      },
+      {
+        "scene": "scene-0013",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 9,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.150383
+        },
+        "keyframe_period_s": {
+          "median": 0.499889,
+          "max": 0.550248
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 97,
+          "Car": 146,
+          "Misc": 122,
+          "Pedestrian": 2
+        },
+        "n_tracks": 21
+      },
+      {
+        "scene": "scene-0014",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.15042
+        },
+        "keyframe_period_s": {
+          "median": 0.49988,
+          "max": 0.600476
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 71,
+          "Misc": 33,
+          "Car": 7
+        },
+        "n_tracks": 7
+      },
+      {
+        "scene": "scene-0015",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 9,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100078,
+          "max": 0.15039
+        },
+        "keyframe_period_s": {
+          "median": 0.499896,
+          "max": 0.549617
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 183,
+          "Truck": 116,
+          "Misc": 61
+        },
+        "n_tracks": 16
+      },
+      {
+        "scene": "scene-0016",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 198,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100079,
+          "max": 0.149866
+        },
+        "keyframe_period_s": {
+          "median": 0.499878,
+          "max": 0.599966
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34688.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 749,
+          "Car": 94,
+          "Misc": 106
+        },
+        "n_tracks": 61
+      },
+      {
+        "scene": "scene-0017",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 385,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000825,
+          "max": 0.149844
+        },
+        "keyframe_period_s": {
+          "median": 0.499892,
+          "max": 0.550199
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 925,
+          "Misc": 254,
+          "Car": 189,
+          "Truck": 113
+        },
+        "n_tracks": 84
+      },
+      {
+        "scene": "scene-0018",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150402
+        },
+        "keyframe_period_s": {
+          "median": 0.499877,
+          "max": 0.65083
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 821,
+          "Car": 314,
+          "Truck": 208,
+          "Misc": 567
+        },
+        "n_tracks": 104
+      },
+      {
+        "scene": "scene-0019",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 194,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.14985
+        },
+        "keyframe_period_s": {
+          "median": 0.499877,
+          "max": 0.500457
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 80,
+          "Pedestrian": 712,
+          "Truck": 82,
+          "Misc": 168
+        },
+        "n_tracks": 54
+      },
+      {
+        "scene": "scene-0020",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 381,
+        "n_frames": 194,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.149844
+        },
+        "keyframe_period_s": {
+          "median": 0.4998875,
+          "max": 0.599937
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 396,
+          "Misc": 93,
+          "Car": 109,
+          "Truck": 39
+        },
+        "n_tracks": 27
+      },
+      {
+        "scene": "scene-0021",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.149851
+        },
+        "keyframe_period_s": {
+          "median": 0.499892,
+          "max": 0.599952
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 310,
+          "Car": 497,
+          "Truck": 155,
+          "Misc": 292
+        },
+        "n_tracks": 47
+      },
+      {
+        "scene": "scene-0022",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.149862
+        },
+        "keyframe_period_s": {
+          "median": 0.4999,
+          "max": 0.550195
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 236,
+          "Truck": 78,
+          "Car": 107,
+          "Misc": 72,
+          "Cyclist": 17
+        },
+        "n_tracks": 35
+      },
+      {
+        "scene": "scene-0023",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000805,
+          "max": 0.149869
+        },
+        "keyframe_period_s": {
+          "median": 0.499883,
+          "max": 0.550759
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Cyclist": 13,
+          "Truck": 66,
+          "Pedestrian": 221,
+          "Misc": 119,
+          "Car": 63
+        },
+        "n_tracks": 26
+      },
+      {
+        "scene": "scene-0024",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149859
+        },
+        "keyframe_period_s": {
+          "median": 0.499882,
+          "max": 0.600511
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 582,
+          "Car": 46,
+          "Misc": 125
+        },
+        "n_tracks": 50
+      },
+      {
+        "scene": "scene-0025",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 1,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.100672
+        },
+        "keyframe_period_s": {
+          "median": 0.499877,
+          "max": 0.599965
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 756,
+          "Misc": 77,
+          "Car": 98
+        },
+        "n_tracks": 52
+      },
+      {
+        "scene": "scene-0026",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 380,
+        "n_frames": 192,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.199614
+        },
+        "keyframe_period_s": {
+          "median": 0.499892,
+          "max": 0.599938
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 743,
+          "Car": 106,
+          "Misc": 85
+        },
+        "n_tracks": 73
+      },
+      {
+        "scene": "scene-0027",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150382
+        },
+        "keyframe_period_s": {
+          "median": 0.4999,
+          "max": 0.599931
+        },
+        "points_per_frame": {
+          "min": 34592,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 128,
+          "Misc": 145,
+          "Truck": 31,
+          "Pedestrian": 316
+        },
+        "n_tracks": 42
+      },
+      {
+        "scene": "scene-0028",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.149852
+        },
+        "keyframe_period_s": {
+          "median": 0.499897,
+          "max": 0.599976
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 911,
+          "Misc": 346,
+          "Car": 62
+        },
+        "n_tracks": 54
+      },
+      {
+        "scene": "scene-0029",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 383,
+        "n_frames": 193,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150408
+        },
+        "keyframe_period_s": {
+          "median": 0.49988,
+          "max": 0.599969
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 1202,
+          "Car": 193,
+          "Misc": 475
+        },
+        "n_tracks": 65
+      },
+      {
+        "scene": "scene-0030",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000835,
+          "max": 0.149871
+        },
+        "keyframe_period_s": {
+          "median": 0.499878,
+          "max": 0.600516
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 314,
+          "Misc": 260,
+          "Car": 167
+        },
+        "n_tracks": 45
+      },
+      {
+        "scene": "scene-0031",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 385,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.14995
+        },
+        "keyframe_period_s": {
+          "median": 0.499885,
+          "max": 0.55021
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 112,
+          "Truck": 67,
+          "Pedestrian": 231,
+          "Misc": 38
+        },
+        "n_tracks": 28
+      },
+      {
+        "scene": "scene-0032",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000825,
+          "max": 0.150393
+        },
+        "keyframe_period_s": {
+          "median": 0.499887,
+          "max": 0.600529
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 91,
+          "Misc": 28,
+          "Pedestrian": 14
+        },
+        "n_tracks": 5
+      },
+      {
+        "scene": "scene-0033",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.10008,
+          "max": 0.149842
+        },
+        "keyframe_period_s": {
+          "median": 0.499877,
+          "max": 0.550191
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 59,
+          "Pedestrian": 19,
+          "Truck": 75,
+          "Misc": 40
+        },
+        "n_tracks": 13
+      },
+      {
+        "scene": "scene-0034",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 379,
+        "n_frames": 193,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.149852
+        },
+        "keyframe_period_s": {
+          "median": 0.4998935,
+          "max": 0.599378
+        },
+        "points_per_frame": {
+          "min": 34400,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 41,
+          "Car": 54,
+          "Misc": 1
+        },
+        "n_tracks": 5
+      },
+      {
+        "scene": "scene-0035",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000825,
+          "max": 0.14991
+        },
+        "keyframe_period_s": {
+          "median": 0.499878,
+          "max": 0.550203
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 163,
+          "Car": 514,
+          "Pedestrian": 93,
+          "Misc": 178
+        },
+        "n_tracks": 97
+      },
+      {
+        "scene": "scene-0036",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 200,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 11,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.150394
+        },
+        "keyframe_period_s": {
+          "median": 0.499884,
+          "max": 0.550758
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 237,
+          "Truck": 94,
+          "Car": 135,
+          "Misc": 67,
+          "Cyclist": 4
+        },
+        "n_tracks": 72
+      },
+      {
+        "scene": "scene-0038",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 198,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149874
+        },
+        "keyframe_period_s": {
+          "median": 0.499892,
+          "max": 0.599956
+        },
+        "points_per_frame": {
+          "min": 34432,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Misc": 67,
+          "Truck": 138,
+          "Car": 40,
+          "Pedestrian": 75
+        },
+        "n_tracks": 18
+      },
+      {
+        "scene": "scene-0039",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150441
+        },
+        "keyframe_period_s": {
+          "median": 0.499885,
+          "max": 0.600506
+        },
+        "points_per_frame": {
+          "min": 34560,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 399,
+          "Truck": 85,
+          "Misc": 167,
+          "Pedestrian": 70
+        },
+        "n_tracks": 69
+      },
+      {
+        "scene": "scene-0041",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.149866
+        },
+        "keyframe_period_s": {
+          "median": 0.499876,
+          "max": 0.549636
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 81,
+          "Car": 84,
+          "Misc": 21,
+          "Cyclist": 19
+        },
+        "n_tracks": 9
+      },
+      {
+        "scene": "scene-0042",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 41,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150403
+        },
+        "keyframe_period_s": {
+          "median": 0.4998785,
+          "max": 0.501528
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34880
+        },
+        "gt_boxes_by_type": {
+          "Car": 167,
+          "Pedestrian": 347,
+          "Misc": 168,
+          "Truck": 60,
+          "Cyclist": 8
+        },
+        "n_tracks": 69
+      },
+      {
+        "scene": "scene-0043",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 196,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 9,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.150415
+        },
+        "keyframe_period_s": {
+          "median": 0.4998875,
+          "max": 0.599964
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 256,
+          "Misc": 335,
+          "Pedestrian": 377,
+          "Truck": 195
+        },
+        "n_tracks": 53
+      },
+      {
+        "scene": "scene-0044",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.100668
+        },
+        "keyframe_period_s": {
+          "median": 0.499878,
+          "max": 0.550759
+        },
+        "points_per_frame": {
+          "min": 34688,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 46,
+          "Misc": 73,
+          "Car": 132,
+          "Truck": 47,
+          "Cyclist": 17
+        },
+        "n_tracks": 25
+      },
+      {
+        "scene": "scene-0045",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 379,
+        "n_frames": 191,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100085,
+          "max": 0.150415
+        },
+        "keyframe_period_s": {
+          "median": 0.4998785,
+          "max": 0.599993
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 1040,
+          "Misc": 517,
+          "Pedestrian": 184,
+          "Truck": 92
+        },
+        "n_tracks": 93
+      },
+      {
+        "scene": "scene-0046",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 380,
+        "n_frames": 192,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150391
+        },
+        "keyframe_period_s": {
+          "median": 0.4998855,
+          "max": 0.600488
+        },
+        "points_per_frame": {
+          "min": 34560,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 494,
+          "Truck": 80,
+          "Misc": 144,
+          "Car": 265,
+          "Cyclist": 13
+        },
+        "n_tracks": 45
+      },
+      {
+        "scene": "scene-0047",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150089
+        },
+        "keyframe_period_s": {
+          "median": 0.499917,
+          "max": 0.599941
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 344,
+          "Car": 127,
+          "Misc": 116,
+          "Truck": 79
+        },
+        "n_tracks": 57
+      },
+      {
+        "scene": "scene-0048",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149862
+        },
+        "keyframe_period_s": {
+          "median": 0.4999,
+          "max": 0.600516
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 111,
+          "Car": 126,
+          "Pedestrian": 99,
+          "Misc": 39
+        },
+        "n_tracks": 32
+      },
+      {
+        "scene": "scene-0049",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 197,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000825,
+          "max": 0.15041
+        },
+        "keyframe_period_s": {
+          "median": 0.499896,
+          "max": 0.600503
+        },
+        "points_per_frame": {
+          "min": 34592,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 151,
+          "Car": 132,
+          "Truck": 171,
+          "Misc": 72
+        },
+        "n_tracks": 41
+      },
+      {
+        "scene": "scene-0050",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 194,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100079,
+          "max": 0.150356
+        },
+        "keyframe_period_s": {
+          "median": 0.4998905,
+          "max": 0.649178
+        },
+        "points_per_frame": {
+          "min": 34400,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 286,
+          "Car": 71,
+          "Misc": 127,
+          "Truck": 48
+        },
+        "n_tracks": 39
+      },
+      {
+        "scene": "scene-0051",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 195,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.149856
+        },
+        "keyframe_period_s": {
+          "median": 0.4998905,
+          "max": 0.601081
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 68,
+          "Misc": 50,
+          "Pedestrian": 177,
+          "Truck": 30
+        },
+        "n_tracks": 17
+      },
+      {
+        "scene": "scene-0052",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000835,
+          "max": 0.150403
+        },
+        "keyframe_period_s": {
+          "median": 0.499888,
+          "max": 0.599963
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 51,
+          "Car": 76,
+          "Misc": 51,
+          "Truck": 84
+        },
+        "n_tracks": 13
+      },
+      {
+        "scene": "scene-0053",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 381,
+        "n_frames": 195,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 8,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.150416
+        },
+        "keyframe_period_s": {
+          "median": 0.4998805,
+          "max": 0.600516
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 290,
+          "Pedestrian": 237,
+          "Misc": 249,
+          "Truck": 39
+        },
+        "n_tracks": 46
+      },
+      {
+        "scene": "scene-0054",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 383,
+        "n_frames": 195,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.15041
+        },
+        "keyframe_period_s": {
+          "median": 0.499898,
+          "max": 0.600525
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 286,
+          "Car": 82,
+          "Misc": 95,
+          "Pedestrian": 81
+        },
+        "n_tracks": 32
+      },
+      {
+        "scene": "scene-0055",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 193,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.149856
+        },
+        "keyframe_period_s": {
+          "median": 0.499881,
+          "max": 0.500995
+        },
+        "points_per_frame": {
+          "min": 34400,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 72,
+          "Pedestrian": 109,
+          "Truck": 99,
+          "Misc": 53
+        },
+        "n_tracks": 32
+      },
+      {
+        "scene": "scene-0056",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 198,
+        "n_keyframes": 41,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.150407
+        },
+        "keyframe_period_s": {
+          "median": 0.499871,
+          "max": 0.550145
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 116,
+          "Pedestrian": 89,
+          "Truck": 71,
+          "Misc": 37
+        },
+        "n_tracks": 19
+      },
+      {
+        "scene": "scene-0057",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 385,
+        "n_frames": 197,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 8,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.1000815,
+          "max": 0.149883
+        },
+        "keyframe_period_s": {
+          "median": 0.4998835,
+          "max": 0.600522
+        },
+        "points_per_frame": {
+          "min": 34560,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 278,
+          "Car": 107,
+          "Truck": 102,
+          "Misc": 188
+        },
+        "n_tracks": 49
+      },
+      {
+        "scene": "scene-0058",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 379,
+        "n_frames": 193,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150433
+        },
+        "keyframe_period_s": {
+          "median": 0.499881,
+          "max": 0.601033
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 146,
+          "Pedestrian": 109,
+          "Car": 249,
+          "Misc": 167
+        },
+        "n_tracks": 43
+      },
+      {
+        "scene": "scene-0059",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 389,
+        "n_frames": 200,
+        "n_keyframes": 41,
+        "n_steps_not_2_sweeps": 10,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149833
+        },
+        "keyframe_period_s": {
+          "median": 0.4998665,
+          "max": 0.550747
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 161,
+          "Misc": 42,
+          "Car": 104,
+          "Truck": 81,
+          "Cyclist": 41
+        },
+        "n_tracks": 14
+      },
+      {
+        "scene": "scene-0060",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 9,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150385
+        },
+        "keyframe_period_s": {
+          "median": 0.499876,
+          "max": 0.550726
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 59,
+          "Misc": 58,
+          "Car": 93,
+          "Cyclist": 26,
+          "Truck": 43
+        },
+        "n_tracks": 13
+      },
+      {
+        "scene": "scene-0061",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 196,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 9,
+        "sensor_height": 1.84023,
+        "frame_period_s": {
+          "median": 0.100079,
+          "max": 0.15038
+        },
+        "keyframe_period_s": {
+          "median": 0.499893,
+          "max": 0.599937
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 1079,
+          "Car": 253,
+          "Cyclist": 33,
+          "Truck": 253,
+          "Misc": 503
+        },
+        "n_tracks": 89
+      },
+      {
+        "scene": "scene-0062",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 381,
+        "n_frames": 195,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 8,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.150413
+        },
+        "keyframe_period_s": {
+          "median": 0.4998845,
+          "max": 0.599985
+        },
+        "points_per_frame": {
+          "min": 34432,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 253,
+          "Misc": 44,
+          "Truck": 54
+        },
+        "n_tracks": 18
+      },
+      {
+        "scene": "scene-0063",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 194,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150407
+        },
+        "keyframe_period_s": {
+          "median": 0.5002185,
+          "max": 0.600521
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 647,
+          "Misc": 396,
+          "Truck": 181
+        },
+        "n_tracks": 58
+      },
+      {
+        "scene": "scene-0064",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150407
+        },
+        "keyframe_period_s": {
+          "median": 0.499884,
+          "max": 0.5502
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 1638,
+          "Truck": 171,
+          "Misc": 511
+        },
+        "n_tracks": 155
+      },
+      {
+        "scene": "scene-0065",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 385,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.150388
+        },
+        "keyframe_period_s": {
+          "median": 0.499883,
+          "max": 0.549686
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 286,
+          "Pedestrian": 90,
+          "Car": 686,
+          "Misc": 299
+        },
+        "n_tracks": 81
+      },
+      {
+        "scene": "scene-0066",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 196,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149841
+        },
+        "keyframe_period_s": {
+          "median": 0.4998895,
+          "max": 0.601885
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 1652,
+          "Truck": 325,
+          "Pedestrian": 206,
+          "Misc": 324
+        },
+        "n_tracks": 84
+      },
+      {
+        "scene": "scene-0067",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 385,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.10008,
+          "max": 0.150402
+        },
+        "keyframe_period_s": {
+          "median": 0.499882,
+          "max": 0.599973
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 354,
+          "Car": 624,
+          "Pedestrian": 361,
+          "Misc": 228
+        },
+        "n_tracks": 61
+      },
+      {
+        "scene": "scene-0068",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 379,
+        "n_frames": 193,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 6,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.150425
+        },
+        "keyframe_period_s": {
+          "median": 0.4998835,
+          "max": 0.650276
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 71,
+          "Truck": 249,
+          "Car": 825,
+          "Misc": 211
+        },
+        "n_tracks": 83
+      },
+      {
+        "scene": "scene-0069",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.14986
+        },
+        "keyframe_period_s": {
+          "median": 0.4999,
+          "max": 0.599961
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 155,
+          "Car": 267,
+          "Truck": 346,
+          "Misc": 241
+        },
+        "n_tracks": 68
+      },
+      {
+        "scene": "scene-0070",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.1000825,
+          "max": 0.14986
+        },
+        "keyframe_period_s": {
+          "median": 0.499886,
+          "max": 0.599794
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Car": 739,
+          "Pedestrian": 125,
+          "Truck": 675,
+          "Misc": 258,
+          "Cyclist": 28
+        },
+        "n_tracks": 121
+      },
+      {
+        "scene": "scene-0071",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 390,
+        "n_frames": 199,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.1000815,
+          "max": 0.149867
+        },
+        "keyframe_period_s": {
+          "median": 0.499872,
+          "max": 0.599417
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Truck": 643,
+          "Car": 116,
+          "Misc": 12,
+          "Pedestrian": 56
+        },
+        "n_tracks": 35
+      },
+      {
+        "scene": "scene-0072",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 193,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150398
+        },
+        "keyframe_period_s": {
+          "median": 0.499879,
+          "max": 0.550745
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Truck": 322,
+          "Car": 627,
+          "Pedestrian": 210,
+          "Misc": 163
+        },
+        "n_tracks": 45
+      },
+      {
+        "scene": "scene-0073",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.149885
+        },
+        "keyframe_period_s": {
+          "median": 0.499872,
+          "max": 0.550749
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34848
+        },
+        "gt_boxes_by_type": {
+          "Truck": 286,
+          "Car": 218,
+          "Pedestrian": 335,
+          "Misc": 156
+        },
+        "n_tracks": 53
+      },
+      {
+        "scene": "scene-0074",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 383,
+        "n_frames": 194,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100081,
+          "max": 0.149847
+        },
+        "keyframe_period_s": {
+          "median": 0.499883,
+          "max": 0.601228
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 306,
+          "Car": 938,
+          "Truck": 69,
+          "Misc": 530
+        },
+        "n_tracks": 101
+      },
+      {
+        "scene": "scene-0075",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 378,
+        "n_frames": 194,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 9,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.149844
+        },
+        "keyframe_period_s": {
+          "median": 0.499881,
+          "max": 0.597996
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 775,
+          "Truck": 137,
+          "Pedestrian": 153,
+          "Misc": 200,
+          "Cyclist": 32
+        },
+        "n_tracks": 99
+      },
+      {
+        "scene": "scene-0076",
+        "split": "train",
+        "parity_consistent": false,
+        "n_sweeps": 384,
+        "n_frames": 194,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 3,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150411
+        },
+        "keyframe_period_s": {
+          "median": 0.49988,
+          "max": 0.65027
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 637,
+          "Truck": 44,
+          "Pedestrian": 51,
+          "Cyclist": 24,
+          "Misc": 291
+        },
+        "n_tracks": 61
+      },
+      {
+        "scene": "scene-0092",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 383,
+        "n_frames": 194,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150372
+        },
+        "keyframe_period_s": {
+          "median": 0.499873,
+          "max": 0.599977
+        },
+        "points_per_frame": {
+          "min": 34688,
+          "median": 34720.0,
+          "max": 34752
+        },
+        "gt_boxes_by_type": {
+          "Car": 324,
+          "Misc": 87,
+          "Pedestrian": 157,
+          "Truck": 92
+        },
+        "n_tracks": 30
+      },
+      {
+        "scene": "scene-0093",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 194,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149848
+        },
+        "keyframe_period_s": {
+          "median": 0.499889,
+          "max": 0.59997
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Misc": 265,
+          "Car": 799,
+          "Truck": 271,
+          "Pedestrian": 67
+        },
+        "n_tracks": 83
+      },
+      {
+        "scene": "scene-0094",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 196,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 4,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149866
+        },
+        "keyframe_period_s": {
+          "median": 0.499879,
+          "max": 0.550196
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 315,
+          "Misc": 160,
+          "Truck": 119,
+          "Pedestrian": 63,
+          "Cyclist": 16
+        },
+        "n_tracks": 46
+      },
+      {
+        "scene": "scene-0095",
+        "split": "val",
+        "parity_consistent": true,
+        "n_sweeps": 381,
+        "n_frames": 191,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 0,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.1000835,
+          "max": 0.149823
+        },
+        "keyframe_period_s": {
+          "median": 0.4998745,
+          "max": 0.599413
+        },
+        "points_per_frame": {
+          "min": 34528,
+          "median": 34720.0,
+          "max": 34752
+        },
+        "gt_boxes_by_type": {
+          "Car": 589,
+          "Pedestrian": 216,
+          "Truck": 117,
+          "Misc": 127,
+          "Cyclist": 2
+        },
+        "n_tracks": 40
+      },
+      {
+        "scene": "scene-0096",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 381,
+        "n_frames": 192,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.149924
+        },
+        "keyframe_period_s": {
+          "median": 0.499883,
+          "max": 0.600515
+        },
+        "points_per_frame": {
+          "min": 34496,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 343,
+          "Truck": 223,
+          "Pedestrian": 201,
+          "Cyclist": 31,
+          "Misc": 199
+        },
+        "n_tracks": 63
+      },
+      {
+        "scene": "scene-0097",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 386,
+        "n_frames": 194,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 1,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.105942
+        },
+        "keyframe_period_s": {
+          "median": 0.499882,
+          "max": 0.600538
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 129,
+          "Car": 423,
+          "Pedestrian": 282,
+          "Misc": 166
+        },
+        "n_tracks": 56
+      },
+      {
+        "scene": "scene-0098",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 382,
+        "n_frames": 195,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 7,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.1000835,
+          "max": 0.150397
+        },
+        "keyframe_period_s": {
+          "median": 0.4998805,
+          "max": 0.600519
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Pedestrian": 126,
+          "Car": 395,
+          "Truck": 50,
+          "Misc": 80,
+          "Cyclist": 47
+        },
+        "n_tracks": 51
+      },
+      {
+        "scene": "scene-0099",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 378,
+        "n_frames": 196,
+        "n_keyframes": 39,
+        "n_steps_not_2_sweeps": 13,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100082,
+          "max": 0.149872
+        },
+        "keyframe_period_s": {
+          "median": 0.4998905,
+          "max": 0.60167
+        },
+        "points_per_frame": {
+          "min": 34464,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 693,
+          "Pedestrian": 143,
+          "Truck": 133,
+          "Cyclist": 36,
+          "Misc": 147
+        },
+        "n_tracks": 62
+      },
+      {
+        "scene": "scene-0100",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.149835
+        },
+        "keyframe_period_s": {
+          "median": 0.499887,
+          "max": 0.599959
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Truck": 160,
+          "Pedestrian": 144,
+          "Car": 447,
+          "Cyclist": 54,
+          "Misc": 69
+        },
+        "n_tracks": 26
+      },
+      {
+        "scene": "scene-0101",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 388,
+        "n_frames": 197,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 5,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100084,
+          "max": 0.150419
+        },
+        "keyframe_period_s": {
+          "median": 0.49989,
+          "max": 0.599426
+        },
+        "points_per_frame": {
+          "min": 34624,
+          "median": 34720.0,
+          "max": 34784
+        },
+        "gt_boxes_by_type": {
+          "Car": 451,
+          "Truck": 167,
+          "Misc": 153,
+          "Pedestrian": 418,
+          "Cyclist": 6
+        },
+        "n_tracks": 60
+      },
+      {
+        "scene": "scene-0102",
+        "split": "val",
+        "parity_consistent": false,
+        "n_sweeps": 387,
+        "n_frames": 195,
+        "n_keyframes": 40,
+        "n_steps_not_2_sweeps": 2,
+        "sensor_height": 1.84019,
+        "frame_period_s": {
+          "median": 0.100083,
+          "max": 0.150385
+        },
+        "keyframe_period_s": {
+          "median": 0.499879,
+          "max": 0.50153
+        },
+        "points_per_frame": {
+          "min": 34656,
+          "median": 34720.0,
+          "max": 34816
+        },
+        "gt_boxes_by_type": {
+          "Truck": 143,
+          "Pedestrian": 1090,
+          "Car": 238,
+          "Misc": 74
+        },
+        "n_tracks": 104
+      }
+    ]
+  },
+  "timing": {},
+  "notes": ""
+}

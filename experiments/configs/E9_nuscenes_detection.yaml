@@ -1,0 +1,26 @@
+# E9 detection on the 10 nuScenes mini scenes (ADR 0038): the four fine-tuned models and clean_666 without
+# fine-tuning (reference, checked against E6), the evaluation of E6 unchanged (front view, aligned).
+# One model per process: python -m experiments.run_e6_nuscenes_detection --config experiments/configs/E9_nuscenes_detection.yaml --set run_models=[<name>]
+# Inference: clean_666's config with the fine-tuned weights (same model, same input processing).
+experiment_id: E9
+seed: 0
+purpose: detection after fine-tuning on nuScenes trainval part 01 (mini logs excluded), mini chooses nothing
+variants: [aligned]
+views:
+  front: {crop: azimuth}          # |azimuth| <= 39.75 deg, as E6 / E7
+distance_bins: [0, 20, 40, null]
+iou: [3d, bev]
+all_models: [clean_666, e9_s5_seed666, e9_s20_seed666, e9_all_seed666, e9_all_seed1]
+run_models: [clean_666]
+car_only_models: []
+models:
+  clean_666:        {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  e9_s5_seed666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_s5/seed666/pointpillar_e9_s5_seed666.pth}
+  e9_s20_seed666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_s20/seed666/pointpillar_e9_s20_seed666.pth}
+  e9_all_seed666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed666/pointpillar_e9_all_seed666.pth}
+  e9_all_seed1: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed1/pointpillar_e9_all_seed1.pth}

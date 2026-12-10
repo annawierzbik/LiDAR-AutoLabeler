@@ -4,6 +4,10 @@ config with only the keys listed under `overrides` changed.
     python -m experiments.run_train_detector --config experiments/configs/train_pointpillar_clean.yaml
     python -m experiments.run_train_detector --config ... --set train.epochs=1 tag=timing_bs4
 
+Optional config keys: `pretrained_model` (path relative to the repository root; passed to train.py as
+--pretrained_model, which loads those weights before training: fine-tuning, E9 / ADR 0038) and
+`dataset` (name recorded in the result file, default kitti_object). Without them nothing changes.
+
 The derived config is written to OpenPCDet/tools/cfgs/<cfg_group>/<name>.yaml (train.py names its
 output directory after the config path: OpenPCDet/output/<cfg_group>/<name>/<tag>/) and copied into
 the result file. stdout/stderr of train.py go to <output dir>/run_<run_id>.log; GPU memory is sampled
@@ -96,13 +100,18 @@ def main() -> None:
         raise SystemExit(f"{out_dir / 'ckpt'} has checkpoints; train.py would resume. Use another tag or --resume")
     out_dir.mkdir(parents=True, exist_ok=True)
     run = start_run(cfg["experiment_id"], cfg, seed=cfg["seed"], tag=f"train_{cfg['tag']}",
-                    dataset="kitti_object", split=derived["DATA_CONFIG"]["DATA_SPLIT"]["train"],
+                    dataset=cfg.get("dataset", "kitti_object"), split=derived["DATA_CONFIG"]["DATA_SPLIT"]["train"],
                     model=cfg["name"], detector_fov=OPENPCDET_FOV)
     cmd = [sys.executable, str(LAUNCHER), str(cfg["seed"]), "--cfg_file", cfg_rel, "--extra_tag", cfg["tag"],
            "--batch_size", str(tr["batch_size"]), "--workers", str(tr["workers"]),
            "--epochs", str(tr["epochs"]), "--ckpt_save_interval", str(tr.get("ckpt_save_interval", 1)),
            "--max_ckpt_save_num", str(tr.get("max_ckpt_save_num", 30))]
     cmd.append("--fix_random_seed")
+    if cfg.get("pretrained_model"):
+        pretrained = (OPENPCDET_ROOT.parent / cfg["pretrained_model"]).resolve()
+        if not pretrained.is_file():
+            raise SystemExit(f"pretrained_model {pretrained} not found")
+        cmd += ["--pretrained_model", str(pretrained)]
     log_path = out_dir / f"run_{run['run_id']}.log"
     gpu_path = out_dir / f"gpu_{run['run_id']}.csv"
     print("cmd:", " ".join(cmd), "\nlog:", log_path)

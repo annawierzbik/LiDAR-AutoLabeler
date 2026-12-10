@@ -1,0 +1,31 @@
+# E9 tracking and effort on the 10 nuScenes mini scenes (ADR 0038), the evaluation of E7 unchanged, CPU only,
+# detections from the E9 cache (run E9_nuscenes_detection.yaml for every model first).
+experiment_id: E9
+seed: 0
+purpose: tracking and effort after fine-tuning; reference clean_666 without fine-tuning; nothing chosen
+cache_experiment: E9
+variant: aligned
+view: {name: front, crop: azimuth}
+match_iou: 0.3
+distance_bins: [0, 20, 40, null]
+main_model: e9_all_seed666
+descriptive_models: [clean_666, e9_s5_seed666, e9_s20_seed666, e9_all_seed1]
+configurations:                   # unchanged (frozen plan, E7)
+  a_chosen:  {score_threshold: 0.6, tracker: {min_hits: 3, max_age: 5}}
+  c_default: {score_threshold: 0.5, tracker: {min_hits: 3, max_age: 3}}
+effort:
+  thresholds: null
+  weights: null
+  weights_v2: null
+  weights_v21: null
+models:
+  clean_666:        {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth}
+  e9_s5_seed666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_s5/seed666/pointpillar_e9_s5_seed666.pth}
+  e9_s20_seed666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_s20/seed666/pointpillar_e9_s20_seed666.pth}
+  e9_all_seed666: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed666/pointpillar_e9_all_seed666.pth}
+  e9_all_seed1: {cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml,
+                     weights: OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed1/pointpillar_e9_all_seed1.pth}
