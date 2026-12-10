@@ -1,0 +1,62 @@
+# E9: fine-tuning PointPillars clean_666 on nuScenes trainval part 01, evaluation on the 10 mini scenes
+# (ADR 0038). Written and committed before any training; nothing here may be changed after a result
+# on mini exists (mini chooses nothing).
+experiment_id: E9
+seed: 666                        # training seed (experiments/tools/train_with_seed.py), as clean_666
+
+data:
+  version: v1.0-trainval
+  dataroot: data/raw/nuscenes_trainval     # tables of all 850 scenes, LIDAR_TOP of part 01 only
+  converted: data/processed/nuscenes_trainval
+  variant: aligned
+  # data check of 2026-12-10: 85 of the 850 scenes have every LIDAR_TOP file (3376 keyframes,
+  # 29323 sweeps; file size a multiple of 20 bytes), 765 have none, none is partial.
+  # Converted: these 85. Overlap with mini: scene-0061 only (39 keyframes), excluded from training.
+  excluded_mini: [scene-0061]
+  evaluation_scenes: [scene-0061, scene-0103, scene-0553, scene-0655, scene-0757, scene-0796, scene-0916,
+                      scene-1077, scene-1094, scene-1100]   # v1.0-mini, converted data of E6 (ADR 0035)
+
+# training scenes: the 84 complete scenes of part 01 without scene-0061 (3337 keyframes)
+train_scenes_all: [scene-0001, scene-0002, scene-0003, scene-0004, scene-0005, scene-0006, scene-0007,
+  scene-0008, scene-0009, scene-0010, scene-0011, scene-0012, scene-0013, scene-0014, scene-0015, scene-0016,
+  scene-0017, scene-0018, scene-0019, scene-0020, scene-0021, scene-0022, scene-0023, scene-0024, scene-0025,
+  scene-0026, scene-0027, scene-0028, scene-0029, scene-0030, scene-0031, scene-0032, scene-0033, scene-0034,
+  scene-0035, scene-0036, scene-0038, scene-0039, scene-0041, scene-0042, scene-0043, scene-0044, scene-0045,
+  scene-0046, scene-0047, scene-0048, scene-0049, scene-0050, scene-0051, scene-0052, scene-0053, scene-0054,
+  scene-0055, scene-0056, scene-0057, scene-0058, scene-0059, scene-0060, scene-0062, scene-0063, scene-0064,
+  scene-0065, scene-0066, scene-0067, scene-0068, scene-0069, scene-0070, scene-0071, scene-0072, scene-0073,
+  scene-0074, scene-0075, scene-0076, scene-0092, scene-0093, scene-0094, scene-0095, scene-0096, scene-0097,
+  scene-0098, scene-0099, scene-0100, scene-0101, scene-0102]
+
+# learning curve: drawn once, numpy.random.default_rng(38).permutation(sorted(train_scenes_all));
+# first 5 and first 20 of that permutation, so the 5 are contained in the 20 and the 20 in all
+subset_seed: 38
+learning_curve:
+  s5: [scene-0017, scene-0021, scene-0027, scene-0028, scene-0094]          # 200 keyframes
+  s20: [scene-0003, scene-0004, scene-0013, scene-0017, scene-0021, scene-0023, scene-0025, scene-0027,
+        scene-0028, scene-0034, scene-0036, scene-0039, scene-0047, scene-0050, scene-0055, scene-0057,
+        scene-0068, scene-0074, scene-0094, scene-0095]                     # 795 keyframes
+  all: train_scenes_all                                                     # 3337 keyframes
+
+# start model and fixed hyperparameters (no search, no epoch selection; last epoch only)
+start_model:
+  name: clean_666
+  cfg: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml
+  weights: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth
+train:
+  epochs: 20                     # same for every training set
+  batch_size: 4                  # as clean_666
+  optimizer: adam_onecycle       # as clean_666: WEIGHT_DECAY 0.01, MOMS [0.95, 0.85], PCT_START 0.4, DIV_FACTOR 10, GRAD_NORM_CLIP 10
+  lr: 0.0003                     # max LR of the one-cycle schedule, 1/10 of clean_666's 0.003
+  workers: 4
+  use_road_plane: false          # no road planes for nuScenes
+  gt_sampling: {filter_by_min_points: ['Car:5', 'Pedestrian:5', 'Cyclist:5'], sample_groups: ['Car:15', 'Pedestrian:15', 'Cyclist:15']}
+
+evaluation:                       # unchanged from E6 / E7 (ADR 0035)
+  view: {name: front, crop: azimuth, theta_deg: 39.75}
+  detection: {metric: AP40, kinds: [3d, bev], distance_bins: ['0-20', '20-40', '40+']}
+  tracking_configurations:
+    a_chosen: {score_threshold: 0.6, tracker: {min_hits: 3, max_age: 5}}
+    c_default: {score_threshold: 0.5, tracker: {min_hits: 3, max_age: 3}}
+  subsets: [all, Car, Car 0-20, Car 20-40, Car 40+]
+  reference: clean_666 without fine-tuning, on the same 10 scenes

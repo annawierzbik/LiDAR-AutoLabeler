@@ -11,6 +11,8 @@ KITTI_TRACKING_ROOT = PROJECT_ROOT / "data" / "raw"           # training/{velody
 CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
 NUSCENES_MINI_ROOT = PROJECT_ROOT / "data" / "raw" / "nuscenes"                   # extracted v1.0-mini: maps, samples, sweeps, v1.0-mini/*.json
 NUSCENES_MINI_CONVERTED = PROJECT_ROOT / "data" / "processed" / "nuscenes_mini"  # <variant>/training/... (ADR 0035)
+NUSCENES_TRAINVAL_ROOT = PROJECT_ROOT / "data" / "raw" / "nuscenes_trainval"      # v1.0-trainval tables + lidar of part 01 (E9, ADR 0038)
+NUSCENES_TRAINVAL_CONVERTED = PROJECT_ROOT / "data" / "processed" / "nuscenes_trainval"  # <variant>/training/... (E9)
 
 CONFIGS_DIR = PROJECT_ROOT / "experiments" / "configs"
 SPLITS_DIR = PROJECT_ROOT / "splits"
