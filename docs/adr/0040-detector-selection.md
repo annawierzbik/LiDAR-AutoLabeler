@@ -96,31 +96,44 @@ nuScenes mini scenes (E9), and nothing was chosen there.
   user-facing message (`model <id> is not available on this worker: <reason>`).
 * **Fingerprints**: every GPU worker publishes, for every model available to it, Redis key
   `lal:detector-fingerprint:<id>` = `{detector_config_hash, checkpoint_hash, score_threshold}` with the TTL and the
-  heartbeat of ADR 0015 (one key per model, so several workers form a union). A cpu-queue opening
-  judges the cache with the fingerprint of **its** model, so it can use any available model's cache,
-  not only the loaded one. Thread mode: the same per-model fingerprints in the process.
+  heartbeat of ADR 0015 (one key per model, so several workers form a union). The fingerprints
+  tell the API which models a running GPU worker can run (`GET /models`). A cpu-queue opening judges
+  the cache with the **recorded** hashes of its model (the registry), which equal the published
+  fingerprint of an available model; so a cached result opens without any GPU worker (review point
+  6). Thread mode: the same per-model fingerprints in the process.
+* Cache entries of a registry model store the recorded hashes (and `model`, for information) when
+  the model's files are available, so an entry means the same model on every machine. The config
+  check accepts the recorded config with other line endings: OpenPCDet's YAML files are CRLF in the
+  Windows checkout and LF in the Linux image, and `verification.cache.config_hash` hashes bytes.
 * Thread mode (`LAL_JOB_QUEUE=thread`) keeps a detector per job, released afterwards, now built
   from the job's registry entry.
 * Scheduling is unchanged (one gpu queue, no model affinity). Alternating models costs a switch per
   job; measured below it is under a second, small next to a sequence's detection.
 
-**Switch time** (preliminary, current code, RTX 4070, one model per process, KITTI 0000 frames;
-load = build + checkpoint, first = first inference, release = del + gc + empty_cache; second and
-third load in the process, i.e. what a warm worker pays):
+**Switch time** (measured after the implementation, `results/ADR0040/switch_time.json`, code `b0bf2b3`,
+`scripts/measure_model_switch.py`; RTX 4070, one worker process through `use_detector`, KITTI 0000
+frames 0-4; release = drop + gc + `torch.cuda.empty_cache()`, load = build + strict checkpoint
+loading, first = first inference of the new model; total = from the job's request to the first
+detection):
 
-| model | load [s] | first inference [s] | later inference [s/frame] | release [s] | allocated [MiB] |
-|---|---|---|---|---|---|
-| pointpillars | 0.04-0.05 | 0.03 | 0.020 | 0.10-0.11 | 52 |
-| pointpillars_clean | 0.05-0.07 | 0.03 | 0.019 | 0.11-0.12 | 52 |
-| second | 0.06 | 0.19 | 0.027 | 0.14 | 36 |
-| pv_rcnn | 0.17-0.19 | 0.24 | 0.079 | 0.11-0.12 | 76 |
-| voxel_rcnn_car | 0.12 | 0.20 | 0.034 | 0.11-0.13 | 42 |
-| pointpillars_nuscenes | 0.05 | 0.03 | 0.018 | 0.10 | 52 |
+| old -> new model | release [s] | load [s] | first inference [s] | later [s/frame] | total [s] | allocated [MiB] |
+|---|---|---|---|---|---|---|
+| (none) -> pointpillars | - | 5.06 | 0.30 | 0.018 | 5.40 | 52 |
+| pointpillars -> pointpillars_clean | 0.10 | 0.04 | 0.03 | 0.018 | 0.17 | 53 |
+| pointpillars_clean -> second | 0.11 | 0.06 | 0.26 | 0.026 | 0.43 | 46 |
+| second -> pv_rcnn | 0.10 | 0.18 | 0.30 | 0.078 | 0.58 | 80 |
+| pv_rcnn -> voxel_rcnn_car | 0.12 | 0.12 | 0.20 | 0.035 | 0.44 | 44 |
+| voxel_rcnn_car -> pointpillars_nuscenes | 0.12 | 0.06 | 0.03 | 0.018 | 0.21 | 54 |
+| pointpillars_nuscenes -> pointpillars | 0.11 | 0.05 | 0.03 | 0.018 | 0.18 | 52 |
+| pointpillars -> pv_rcnn | 0.11 | 0.17 | 0.24 | 0.079 | 0.52 | 76 |
+| pv_rcnn -> pointpillars | 0.11 | 0.05 | 0.03 | 0.017 | 0.19 | 54 |
+| pointpillars -> voxel_rcnn_car | 0.12 | 0.12 | 0.19 | 0.031 | 0.43 | 42 |
+| voxel_rcnn_car -> second | 0.11 | 0.06 | 0.18 | 0.025 | 0.35 | 50 |
+| second -> pointpillars_nuscenes | 0.12 | 0.06 | 0.03 | 0.017 | 0.21 | 54 |
 
-The first model of a process costs more: imports 6.3-7.4 s, first build 0.11-0.26 s, first
-inference 0.31-0.78 s (CUDA kernels). So a switch on a warm worker is about 0.2 to 0.6 s (release
-of the old model + build + first inference). The final in-process numbers (old model -> new model,
-with the fix) are measured again after the implementation and replace this table.
+A switch on a warm worker costs 0.17 to 0.58 s (PointPillars 0.2 s, PV-RCNN the most); the first
+model of a process pays the CUDA / library start (load 5.1 s, first inference 0.3 s; imports 1.5 s).
+The allocated memory after a switch is that of the new model only (42 to 80 MiB): the old one is freed.
 
 ### 4. Sessions and jobs: model is part of the identity
 * The opening payload has `model` (registry id; assisted only). Session key:
@@ -201,8 +214,10 @@ with the fix) are measured again after the implementation and replace this table
 * At the end the full suite, including `gpu`, `postgres` and `e2e`.
 
 ## Consequences
-* A detection job can wait up to about a second longer when the worker switches models.
+* A detection job waits 0.2 to 0.6 s longer when the worker switches models (measured above).
 * Cache entries, sessions and jobs of different models never mix.
+* The app image (API, cpu workers) reads the registry YAML: `PyYAML==6.0.3` (the version of
+  `requirements-ci.txt`) is added to `deploy/requirements-app.txt`.
 * Removing `LAL_WORKER_DETECTOR_CONFIG/CHECKPOINT` and `LAL_WORKER_SCORE_THRESHOLD` changes the deployment settings (ADR 0005 / 0015
   updated by reference; `tests/smoke/docker-compose.smoke.yml` and the e2e worker use the factory
   and the registry instead).

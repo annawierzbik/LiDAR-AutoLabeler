@@ -61,6 +61,11 @@ results/
 !/results/E*/**/*.json
 !/results/E*/**/README.md
 /results/E*/cache/
+# measurements and checks of application ADRs (results/ADR<nnnn>/): JSON and README only
+!/results/ADR*/
+/results/ADR*/**
+!/results/ADR*/*.json
+!/results/ADR*/README.md
 # the single test-split run: JSON, README and its per-sequence table (no caches there)
 !/results/TEST/
 /results/TEST/**

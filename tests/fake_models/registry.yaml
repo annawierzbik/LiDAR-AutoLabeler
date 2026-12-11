@@ -7,7 +7,7 @@ models:
     name: Fake model A
     description: FakeDetector, first model (tests only).
     config: tests/fake_models/fake_a.yaml
-    checkpoint: tests/fake_models/fake_a.pth
+    checkpoint: tests/fake_models/fake_a_weights.txt
     classes: [Car, Pedestrian, Cyclist]
     score_threshold: 0.6
     hint_min_score: 0.4
@@ -17,7 +17,7 @@ models:
     name: Fake model B - cars only
     description: FakeDetector, second model (tests only).
     config: tests/fake_models/fake_b.yaml
-    checkpoint: tests/fake_models/fake_b.pth
+    checkpoint: tests/fake_models/fake_b_weights.txt
     classes: [Car]
     score_threshold: 0.6
     hint_min_score: 0.4
@@ -27,7 +27,7 @@ models:
     name: Fake model without weights
     description: Its weights do not exist (tests of an unavailable model).
     config: tests/fake_models/fake_a.yaml
-    checkpoint: tests/fake_models/missing.pth
+    checkpoint: tests/fake_models/missing_weights.txt
     classes: [Car]
     score_threshold: 0.6
     hint_min_score: 0.4

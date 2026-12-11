@@ -1,0 +1,131 @@
+{
+ "what": "in-process model switches through infra.worker_detector.use_detector (ADR 0040)",
+ "code": "b0bf2b38662c48f664e80916d888a3efca83721c",
+ "dirty": false,
+ "gpu": "NVIDIA GeForce RTX 4070",
+ "torch": "2.6.0+cu124",
+ "imports_s": 1.54,
+ "frames": "KITTI tracking training 0000, frames 0..4",
+ "rows": [
+  {
+   "model": "pointpillars",
+   "from": null,
+   "release_s": 0.0,
+   "load_s": 5.064,
+   "first_inference_s": 0.304,
+   "later_s_per_frame": 0.0175,
+   "switch_total_s": 5.4,
+   "allocated_mib": 52
+  },
+  {
+   "model": "pointpillars_clean",
+   "from": "pointpillars",
+   "release_s": 0.095,
+   "load_s": 0.045,
+   "first_inference_s": 0.028,
+   "later_s_per_frame": 0.0183,
+   "switch_total_s": 0.17,
+   "allocated_mib": 53
+  },
+  {
+   "model": "second",
+   "from": "pointpillars_clean",
+   "release_s": 0.113,
+   "load_s": 0.062,
+   "first_inference_s": 0.255,
+   "later_s_per_frame": 0.0263,
+   "switch_total_s": 0.433,
+   "allocated_mib": 46
+  },
+  {
+   "model": "pv_rcnn",
+   "from": "second",
+   "release_s": 0.105,
+   "load_s": 0.179,
+   "first_inference_s": 0.299,
+   "later_s_per_frame": 0.0783,
+   "switch_total_s": 0.585,
+   "allocated_mib": 80
+  },
+  {
+   "model": "voxel_rcnn_car",
+   "from": "pv_rcnn",
+   "release_s": 0.124,
+   "load_s": 0.116,
+   "first_inference_s": 0.198,
+   "later_s_per_frame": 0.0345,
+   "switch_total_s": 0.44,
+   "allocated_mib": 44
+  },
+  {
+   "model": "pointpillars_nuscenes",
+   "from": "voxel_rcnn_car",
+   "release_s": 0.125,
+   "load_s": 0.061,
+   "first_inference_s": 0.026,
+   "later_s_per_frame": 0.0179,
+   "switch_total_s": 0.214,
+   "allocated_mib": 54
+  },
+  {
+   "model": "pointpillars",
+   "from": "pointpillars_nuscenes",
+   "release_s": 0.112,
+   "load_s": 0.046,
+   "first_inference_s": 0.025,
+   "later_s_per_frame": 0.0177,
+   "switch_total_s": 0.184,
+   "allocated_mib": 52
+  },
+  {
+   "model": "pv_rcnn",
+   "from": "pointpillars",
+   "release_s": 0.107,
+   "load_s": 0.175,
+   "first_inference_s": 0.238,
+   "later_s_per_frame": 0.0787,
+   "switch_total_s": 0.52,
+   "allocated_mib": 76
+  },
+  {
+   "model": "pointpillars",
+   "from": "pv_rcnn",
+   "release_s": 0.113,
+   "load_s": 0.05,
+   "first_inference_s": 0.026,
+   "later_s_per_frame": 0.0172,
+   "switch_total_s": 0.191,
+   "allocated_mib": 54
+  },
+  {
+   "model": "voxel_rcnn_car",
+   "from": "pointpillars",
+   "release_s": 0.117,
+   "load_s": 0.119,
+   "first_inference_s": 0.193,
+   "later_s_per_frame": 0.0314,
+   "switch_total_s": 0.43,
+   "allocated_mib": 42
+  },
+  {
+   "model": "second",
+   "from": "voxel_rcnn_car",
+   "release_s": 0.113,
+   "load_s": 0.063,
+   "first_inference_s": 0.176,
+   "later_s_per_frame": 0.0248,
+   "switch_total_s": 0.353,
+   "allocated_mib": 50
+  },
+  {
+   "model": "pointpillars_nuscenes",
+   "from": "second",
+   "release_s": 0.118,
+   "load_s": 0.063,
+   "first_inference_s": 0.026,
+   "later_s_per_frame": 0.0174,
+   "switch_total_s": 0.207,
+   "allocated_mib": 54
+  }
+ ]
+}
