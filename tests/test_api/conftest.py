@@ -16,6 +16,7 @@ import pipeline.session_builder
 import tests.fakes
 import verification.paths
 from infra import worker_detector
+from tests.model_registry import use_registry
 from infra.settings import get_settings
 from verification import cache
 
@@ -143,12 +144,14 @@ def api(tmp_path, monkeypatch, pg_url, pg_engine):
     monkeypatch.setattr(verification.paths, "RESULTS_DIR", results)
     monkeypatch.setattr(pipeline.session_builder, "RESULTS_DIR", results)
     monkeypatch.setattr(cache, "_warned", set())
-    get_settings.cache_clear()
+    use_registry(monkeypatch)                       # fake_a (default), fake_b, fake_missing (no weights)
     worker_detector.reset()
     tests.fakes.LOADS = 0
     import redis
 
-    redis.Redis.from_url(REDIS_URL).delete(worker_detector.FINGERPRINT_KEY)   # no GPU worker has started yet
+    r = redis.Redis.from_url(REDIS_URL)
+    for key in r.scan_iter(f"{worker_detector.FINGERPRINT_KEY}*"):            # no GPU worker has started yet
+        r.delete(key)
     env = Namespace(tmp=tmp_path, results=results, data_root=data_root, ping=lambda: None)
     a = make_api(env)
     yield a

@@ -100,7 +100,7 @@ class PgSessionStore:
     def create(self, key: str, session: AnnotationSession) -> None:
         try:
             with self.engine.begin() as c:
-                c.execute(insert(SessionRow).values(key=key, document=session.metadata(),
+                c.execute(insert(SessionRow).values(key=key, document=session.metadata(), model=session.model,
                                                     revision=session.revision, status="open"))
                 self._write_all(c, key, session)
         except IntegrityError:
@@ -111,8 +111,8 @@ class PgSessionStore:
         """Start the session over with `session` (frames and history replaced, event log kept)."""
         with self.engine.begin() as c:
             done = c.execute(update(SessionRow).where(SessionRow.key == key)
-                             .values(document=session.metadata(), revision=session.revision, status="open",
-                                     updated_at=self._now()).returning(SessionRow.key)).first()
+                             .values(document=session.metadata(), model=session.model, revision=session.revision,
+                                     status="open", updated_at=self._now()).returning(SessionRow.key)).first()
             if done is None:
                 raise SessionNotFound(key)
             c.execute(delete(SessionFrameRow).where(SessionFrameRow.session_key == key))
@@ -124,7 +124,7 @@ class PgSessionStore:
         check_revision_argument(expected_revision)
         stmt = update(SessionRow).where(SessionRow.key == key, SessionRow.revision == expected_revision)
         with self.engine.begin() as c:
-            done = c.execute(stmt.values(document=session.metadata(), revision=session.revision,
+            done = c.execute(stmt.values(document=session.metadata(), model=session.model, revision=session.revision,
                                          updated_at=self._now()).returning(SessionRow.key)).first()
             if done is None:
                 stored = c.execute(select(SessionRow.revision).where(SessionRow.key == key)).scalar()
@@ -245,6 +245,7 @@ class PgSessionStore:
                              .limit(limit).offset(offset)).all()
         return [{"key": r.key, "revision": r.revision, "status": r.status, "owner_id": r.owner_id,
                  "sequence_id": r.sequence_id, "sequence": r.document.get("sequence"), "mode": r.document.get("mode"),
+                 "model": r.document.get("model"),
                  "updated_at": r.updated_at.isoformat()} for r in rows], total
 
     def delete(self, key: str) -> None:

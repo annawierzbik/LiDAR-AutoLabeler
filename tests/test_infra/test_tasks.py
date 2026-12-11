@@ -15,6 +15,7 @@ from infra import worker_detector
 from infra.jobs import FINAL, ThreadTaskQueue
 from infra.settings import get_settings
 from infra.tasks import detect_track_payload
+from tests.model_registry import use_registry
 from verification import cache
 
 FRAMES = 12
@@ -32,7 +33,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline.session_builder, "RESULTS_DIR", results)
     monkeypatch.setenv("LAL_WORKER_DETECTOR_FACTORY", "tests.fakes:FakeDetector")
     monkeypatch.setattr(cache, "_warned", set())
-    get_settings.cache_clear()
+    use_registry(monkeypatch)                     # fake_a (default), fake_b, fake_missing (no weights)
     worker_detector.reset()
     tests.fakes.LOADS = 0
     yield Namespace(folder=folder, results=results)
@@ -139,13 +140,67 @@ def test_a_worker_loads_one_detector_and_keeps_it(env):
     assert tests.fakes.LOADS == 1 and worker_detector.loaded()
 
 
-def test_a_worker_refuses_another_detector_configuration(env):
-    from infra.tasks import detect_track
-    from infra.worker_detector import DetectorMismatch
+def test_a_worker_switches_models_and_releases_the_old_one(env):
+    """ADR 0040: one model at a time; the same model is reused, another one replaces it."""
+    import gc
 
-    with pytest.raises(DetectorMismatch, match="another detector loaded.*score_threshold"):
-        detect_track(payload(env.folder, threshold=0.7), WorkerCtx())          # the worker has 0.6
+    from infra.tasks import detect_track
+
+    detect_track(payload(env.folder, start=0, stop=4), WorkerCtx())
+    detect_track(payload(env.folder, start=4, stop=8), WorkerCtx())                 # same model: no reload
+    assert tests.fakes.LOADS == 1 and worker_detector.loaded() == "fake_a"
+    detect_track(payload(env.folder, start=0, stop=4, model="fake_b"), WorkerCtx())   # switch
+    gc.collect()
+    assert tests.fakes.LOADS == 2 and worker_detector.loaded() == "fake_b" and len(tests.fakes.ALIVE) == 1
+    detect_track(payload(env.folder, start=8, stop=12, model="fake_a"), WorkerCtx())  # and back (not cached)
+    assert tests.fakes.LOADS == 3 and worker_detector.loaded() == "fake_a"
+    assert [(w["from"], w["to"]) for w in worker_detector.SWITCHES] == [(None, "fake_a"), ("fake_a", "fake_b"),
+                                                                         ("fake_b", "fake_a")]
+
+
+def test_a_worker_releases_its_model_after_the_idle_time(env):
+    import gc
+
+    from infra.tasks import detect_track
+
+    detect_track(payload(env.folder, start=0, stop=4), WorkerCtx())
+    assert worker_detector.release_if_idle(3600) is False and worker_detector.loaded() == "fake_a"
+    with worker_detector.use_detector("fake_a", "auto"):                             # in use: never released
+        assert worker_detector.release_if_idle(0) is False
+    assert worker_detector.release_if_idle(0) is True
+    gc.collect()
+    assert worker_detector.loaded() is None and len(tests.fakes.ALIVE) == 0
+    t = worker_detector.start_idle_release(idle_seconds=0.05, every=0.02)
+    try:
+        detect_track(payload(env.folder, start=4, stop=8), WorkerCtx())
+        deadline = time.time() + 5
+        while worker_detector.loaded() is not None:
+            assert time.time() < deadline
+            time.sleep(0.02)
+    finally:
+        t.stop.set()
+
+
+def test_a_job_for_an_unavailable_or_unknown_model_fails_readably(env):
+    from infra.tasks import TaskFailed, detect_track
+
+    with pytest.raises(TaskFailed, match="model fake_missing is not available on this worker: weights missing"):
+        detect_track(payload(env.folder, model="fake_missing"), WorkerCtx())
+    with pytest.raises(TaskFailed, match="unknown model 'nope'"):
+        detect_track(payload(env.folder, model="nope"), WorkerCtx())
     assert tests.fakes.LOADS == 0 and cache_files(env.results) == []
+
+
+def test_the_cache_is_per_model(env):
+    from infra.tasks import detect_track
+
+    a = detect_track(payload(env.folder), WorkerCtx())
+    b = detect_track(payload(env.folder, model="fake_b"), WorkerCtx())
+    assert a["cached"] is False and b["cached"] is False and len(cache_files(env.results)) == 2
+    assert detect_track(payload(env.folder, model="fake_b"), WorkerCtx())["cached"] is True
+    metas = [json.loads((env.results / f).read_text())["meta"] for f in cache_files(env.results)]
+    assert sorted(m["model"] for m in metas) == ["fake_a", "fake_b"]
+    assert {m["checkpoint_hash"] for m in metas} == {"2b3fe407731d60d2", "3db88d9847a25c4a"}   # the recorded ones
 
 
 def test_cancel_while_running_discards_the_partial_result(env, monkeypatch):
@@ -209,10 +264,10 @@ def chain(q, job_id):
     return st
 
 
-def open_payload(env, owner=3, mode="assisted"):
+def open_payload(env, owner=3, mode="assisted", model="fake_a"):
     from infra.tasks import open_session_payload
 
-    return open_session_payload({"folder": str(env.folder)}, owner, 1, mode)
+    return open_session_payload({"folder": str(env.folder)}, owner, 1, mode, model=model)
 
 
 def test_open_session_builds_the_owners_session(env):
@@ -327,18 +382,16 @@ def test_thread_queue_reuses_a_done_job_only_if_reuse_done_accepts_it():
     assert b != a and q.status(b).state == "done"
 
 
-def test_an_opening_needs_the_gpu_queue_only_for_real_detection(env, monkeypatch):
-    """open_session runs on the cpu queue: an existing session is resumed and a cached result is
-    built there (with the GPU workers' published fingerprint); only a cache miss submits
-    open_session_detect."""
+def test_an_opening_needs_the_gpu_queue_only_for_real_detection(env):
+    """open_session runs on the cpu queue: an existing session is resumed and a cached result of the
+    opening's model is built there (judged with the model's recorded hashes, no GPU worker needed,
+    ADR 0040); only a cache miss submits open_session_detect."""
     from unittest import mock
 
-    import infra.worker_detector as wd
     from infra.sessions import FileSessionStore
     from infra.tasks import opening_reusable
 
     store = FileSessionStore(env.results / "sessions")
-    monkeypatch.setattr(wd, "_fingerprint", None)
     q = ThreadTaskQueue(background=False)
     with mock.patch("infra.settings.make_session_store", return_value=store):
         first = q.status(q.submit("open_session", open_payload(env, owner=5), reuse_done=opening_reusable))
@@ -346,47 +399,46 @@ def test_an_opening_needs_the_gpu_queue_only_for_real_detection(env, monkeypatch
         built = q.status(first.result["next_job"])
         resumed = q.status(q.submit("open_session", open_payload(env, owner=5), reuse_done=opening_reusable))
         assert "next_job" not in resumed.result and resumed.result["session_key"] == built.result["session_key"]
-        if wd.worker_config()["checkpoint_hash"] is None:
-            pytest.skip("the cache-hit half needs the weights on disk (their hash is the fingerprint)")
-        monkeypatch.setattr(wd, "_fingerprint", ({k: wd.worker_config()[k] for k in wd.FINGERPRINT}, time.time() + 60))
-        other = q.status(q.submit("open_session", open_payload(env, owner=6), reuse_done=opening_reusable))   # cache hit for this model
-        assert "next_job" not in other.result and other.result["session_key"].startswith("u6_")
-        monkeypatch.setattr(wd, "_fingerprint", ({"detector_config_hash": "x", "checkpoint_hash": "y"}, time.time() + 60))
-        third = q.status(q.submit("open_session", open_payload(env, owner=7), reuse_done=opening_reusable))   # another model: detect
-        assert third.result.get("next_job")
-    assert tests.fakes.LOADS == 1                                         # the third did not run its detection here
+        other = q.status(q.submit("open_session", open_payload(env, owner=6), reuse_done=opening_reusable))
+        assert "next_job" not in other.result and other.result["session_key"].startswith("u6_")   # cache hit
+        third = q.status(q.submit("open_session", open_payload(env, owner=6, model="fake_b"),
+                                  reuse_done=opening_reusable))
+        assert third.result.get("next_job")                                  # another model: detect
+    assert tests.fakes.LOADS == 2                     # the first and the third (fake_b) detected, on the gpu queue
 
 
-
-def test_an_expired_fingerprint_sends_openings_back_to_the_gpu_queue(env, monkeypatch):
-    """A worker that stopped refreshing its fingerprint (stopped, or restarted with another model)
-    must not keep cpu openings building from its model's cache: after the TTL nothing is published."""
+def test_two_models_give_two_sessions_of_the_same_sequence(env):
     from unittest import mock
 
-    import infra.worker_detector as wd
     from infra.sessions import FileSessionStore
-    from infra.tasks import opening_reusable
 
-    if wd.worker_config()["checkpoint_hash"] is None:
-        pytest.skip("needs the weights on disk (their hash is the fingerprint)")
     store = FileSessionStore(env.results / "sessions")
     q = ThreadTaskQueue(background=False)
     with mock.patch("infra.settings.make_session_store", return_value=store):
-        chain(q, q.submit("open_session", open_payload(env, owner=8), reuse_done=opening_reusable))   # cache made
-        assert wd.publish_fingerprint(ttl=0.3) is not None and wd.published_fingerprint() is not None
-        hit = q.status(q.submit("open_session", open_payload(env, owner=9), reuse_done=opening_reusable))
-        assert "next_job" not in hit.result                                  # fresh fingerprint: built on cpu
-        time.sleep(0.4)
-        assert wd.published_fingerprint() is None                            # expired
-        miss = q.status(q.submit("open_session", open_payload(env, owner=10), reuse_done=opening_reusable))
-        assert miss.result.get("next_job")                                   # back to the gpu queue
+        a = chain(q, q.submit("open_session", open_payload(env, owner=12)))
+        b = chain(q, q.submit("open_session", open_payload(env, owner=12, model="fake_b")))
+    assert a.result["session_key"].endswith("_assisted_fake_a") and b.result["session_key"].endswith("_assisted_fake_b")
+    assert (a.result["model"], b.result["model"]) == ("fake_a", "fake_b")
+    assert store.load(b.result["session_key"]).model == "fake_b"
+    assert len(cache_files(env.results)) == 2
+
+
+def test_fingerprints_are_published_per_available_model_and_expire(env):
+    import infra.worker_detector as wd
+
+    assert wd.published_fingerprints() == {}
+    assert sorted(wd.publish_fingerprints(ttl=0.3)) == ["fake_a", "fake_b"]   # not fake_missing (no weights)
+    assert wd.published_fingerprint("fake_b") == {"detector_config_hash": "591703f9801c531b",
+                                                  "checkpoint_hash": "3db88d9847a25c4a", "score_threshold": 0.6}
+    time.sleep(0.4)
+    assert wd.published_fingerprints() == {} and wd.published_fingerprint("fake_a") is None
 
 
 def test_the_session_records_which_detector_made_its_boxes(env):
     from unittest import mock
 
+    from detection.registry import get_registry
     from infra.sessions import FileSessionStore
-    from infra.worker_detector import worker_config
     from verification.session import AnnotationSession
 
     store = FileSessionStore(env.results / "sessions")
@@ -394,10 +446,12 @@ def test_the_session_records_which_detector_made_its_boxes(env):
     with mock.patch("infra.settings.make_session_store", return_value=store):
         assisted = chain(q, q.submit("open_session", open_payload(env, owner=11)))
         manual = chain(q, q.submit("open_session", open_payload(env, owner=11, mode="manual")))
-    mine = worker_config()
+    mine = get_registry().get("fake_a")
     made = store.load(assisted.result["session_key"]).detector
-    assert made == {"detector_config_hash": mine["detector_config_hash"], "checkpoint_hash": mine["checkpoint_hash"],
-                    "score_threshold": 0.6}                                  # default, ADR 0037
+    assert made == {"detector_config_hash": mine.config_hash, "checkpoint_hash": mine.checkpoint_hash,
+                    "score_threshold": 0.6}                                  # the model's (registry)
+    assert store.load(assisted.result["session_key"]).model == "fake_a"
+    assert store.load(manual.result["session_key"]).model is None
     assert store.load(manual.result["session_key"]).detector is None            # no detector in manual mode
     again = AnnotationSession.from_dict(store.load(assisted.result["session_key"]).to_dict())
     assert again.detector == made and AnnotationSession.from_dict({**again.to_dict(), "detector": None}).detector is None

@@ -1,0 +1,2 @@
+# FakeDetector model A (tests only): any content, only its hash matters
+MODEL: {NAME: fake_a}

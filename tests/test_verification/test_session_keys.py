@@ -35,7 +35,7 @@ def kitti(tmp_path, monkeypatch):
     monkeypatch.setattr(cache, "_warned", set())
     calls = []
     monkeypatch.setattr(pipeline.detect_track, "track_sequence",
-                        lambda seq, idx, th, fov="auto": calls.append(seq.split) or [[box(50 + i)] for i in idx])
+                        lambda seq, idx, th, fov="auto", **_: calls.append(seq.split) or [[box(50 + i)] for i in idx])
     return Namespace(root=root, results=results, calls=calls)
 
 

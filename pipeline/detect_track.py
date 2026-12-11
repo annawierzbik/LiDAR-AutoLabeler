@@ -28,16 +28,20 @@ class Cancelled(Exception):
 
 def track_sequence(seq: SequenceLoader, indices: range, threshold: float, fov: str = "auto", detector=None,
                    should_stop: Callable[[], bool] | None = None,
-                   progress: Callable[[float], None] | None = None) -> list[list[BoundingBox3D]]:
+                   progress: Callable[[float], None] | None = None,
+                   model: str | None = None) -> list[list[BoundingBox3D]]:
     """Detect + track `indices` of `seq`. `detector`: an already loaded detector (a worker's), else
-    one is made for this run. `should_stop` is asked before every frame (cooperative cancellation:
-    raises Cancelled, the partial result is dropped); `progress(fraction)` is called after every frame."""
+    one of registry model `model` (None: the default) is made for this run. `should_stop` is asked
+    before every frame (cooperative cancellation: raises Cancelled, the partial result is dropped);
+    `progress(fraction)` is called after every frame."""
     if detector is None:
         from detection.detector import (
             Detector,  # heavy import (torch + pcdet), only when needed
         )
+        from detection.registry import get_registry
 
-        detector = Detector(score_threshold=threshold, fov=fov)
+        entry = get_registry().get(model)
+        detector = Detector(entry.config, entry.checkpoint, score_threshold=threshold, fov=fov)
     tracker = Tracker()
     results = []
     t0 = time.time()
@@ -52,10 +56,22 @@ def track_sequence(seq: SequenceLoader, indices: range, threshold: float, fov: s
     return results
 
 
-def current_meta(threshold: float, fov: str, split: str | None) -> dict:
-    """Settings of track_sequence(): default detector, `threshold`, resolved FOV crop
-    (detection.fov.sequence_mode), default Tracker(); `split` = KITTI split or None for a folder."""
-    return cache.make_meta(threshold, cache.tracker_params(Tracker()), fov=fov, split=split)
+def current_meta(threshold: float, fov: str, split: str | None, model: str | None = None) -> dict:
+    """Settings of track_sequence(): the detector of registry model `model` (None: the default
+    files of detection.paths), `threshold`, resolved FOV crop (detection.fov.sequence_mode), default
+    Tracker(); `split` = KITTI split or None for a folder."""
+    if model is None:
+        return cache.make_meta(threshold, cache.tracker_params(Tracker()), fov=fov, split=split)
+    from detection.registry import get_registry
+
+    entry = get_registry().get(model)
+    meta = cache.make_meta(threshold, cache.tracker_params(Tracker()), entry.config, entry.checkpoint,
+                           fov=fov, split=split)
+    meta["model"] = entry.id               # for information; the hashes identify the model
+    if entry.available():                  # the registry's files: identified by the recorded hashes,
+        meta.update(detector_config_hash=entry.config_hash,     # the same on every machine (line
+                    checkpoint_hash=entry.checkpoint_hash)      # endings of the config, docs/adr/0040)
+    return meta
 
 
 def save_results(path: Path, indices: range, results: list[list[BoundingBox3D]], meta: dict | None = None) -> None:

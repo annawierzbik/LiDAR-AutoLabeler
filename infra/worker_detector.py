@@ -1,85 +1,134 @@
-"""Detectors for detection jobs (docs/adr/0015).
+"""Detectors for detection jobs (docs/adr/0015, docs/adr/0040).
 
-GPU worker processes (Celery): a process loads one detector configuration (LAL_WORKER_DETECTOR_*:
-config, checkpoint, score threshold) once, on its first detection job, and keeps it. A job states
-the configuration it needs (the cache metadata of its run); if that is not the one loaded, the job
-fails with DetectorMismatch naming both, instead of silently running another model (`get_detector`).
+Every job names its model (a registry id, detection/registry.py).
 
-Thread mode (LAL_JOB_QUEUE=thread, inside the API process): as before the job queue existed, every
-job makes a detector with its own configuration and releases it afterwards (`make_for_job`,
-`release`), so the API process holds no model between jobs.
+GPU worker processes (Celery): a process holds at most one detector. A job for the model already
+loaded reuses it; a job for another model drops the loaded one (del, gc, torch.cuda.empty_cache)
+and builds the new one (`use_detector`). After LAL_DETECTOR_IDLE_SECONDS without a detection job
+the model is dropped too (`start_idle_release`); the check takes the same lock as the jobs and never
+drops a model in use. The switch is logged with its timings.
+
+Thread mode (LAL_JOB_QUEUE=thread, inside the API process): every job makes a detector of its model
+and releases it afterwards (`make_for_job`, `release`), so the API process holds no model between jobs.
+
+Fingerprints: a process that has a model's files publishes {detector_config_hash, checkpoint_hash,
+score_threshold} of every available model under FINGERPRINT_KEY:<id> (Redis with a TTL, refreshed
+by a heartbeat; a module variable in thread mode). Processes without the weights (API, cpu workers)
+read them to know which models a GPU worker can run and to judge the detection cache.
 """
 from __future__ import annotations
 
+import contextlib
 import importlib
+import json
 import logging
 import threading
+import time
+from collections.abc import Iterator
 
-import detection.paths
 from infra.settings import get_settings
-from verification import cache
 
 log = logging.getLogger(__name__)
-COMPARED = ("detector_config_hash", "checkpoint_hash", "score_threshold")
 
-_lock = threading.Lock()
-_loaded = None     # the detector, once made
+FINGERPRINT_KEY = "lal:detector-fingerprint"          # + ":<model id>"
+FINGERPRINT = ("detector_config_hash", "checkpoint_hash", "score_threshold")
 
-FINGERPRINT_KEY = "lal:detector-fingerprint"
-FINGERPRINT = ("detector_config_hash", "checkpoint_hash")
-_fingerprint: tuple[dict, float] | None = None   # thread mode (no Redis): (fingerprint, expiry), this process
+_lock = threading.RLock()
+_loaded = None              # the detector this process holds
+_loaded_id: str | None = None
+_in_use = 0                 # jobs using it right now
+_last_used = 0.0            # time.monotonic() when the last job finished with it
+_published: dict[str, tuple[dict, float]] = {}    # thread mode: model id -> (fingerprint, expiry)
 _heartbeat: threading.Thread | None = None
+_idle: threading.Thread | None = None
+SWITCHES: list[dict] = []   # timings of the model changes of this process (newest last, at most 50)
 
 
-def publish_fingerprint(ttl: float | None = None) -> dict | None:
-    """Make this process's model fingerprint known to processes without the weights (cpu workers
-    deciding whether an opening needs detection): Redis key FINGERPRINT_KEY with a TTL
-    (LAL_DETECTOR_FINGERPRINT_TTL_SECONDS) in Celery mode, a module variable with the same expiry
-    in thread mode. A process without the weights publishes nothing. The TTL makes a stopped or
-    reconfigured worker's fingerprint disappear, so openings no longer use that model's cache;
-    a running GPU worker refreshes it (start_fingerprint_heartbeat)."""
-    global _fingerprint
-    import time
+class ModelUnavailable(Exception):
+    """The job's model cannot run in this process (unknown id, files missing or different)."""
 
-    mine = worker_config()
-    if mine["checkpoint_hash"] is None:
-        return None
-    fp = {k: mine[k] for k in FINGERPRINT}
+
+def registry():
+    from detection.registry import get_registry
+
+    return get_registry()
+
+
+def model_config(model_id: str | None) -> dict:
+    """The job settings of a model: paths, recorded hashes, thresholds, factory."""
+    e = registry().get(model_id)
+    return {"model": e.id, "detector_config": str(e.config), "checkpoint": str(e.checkpoint),
+            "detector_config_hash": e.config_hash, "checkpoint_hash": e.checkpoint_hash,
+            "score_threshold": e.score_threshold, "hint_min_score": e.hint_min_score,
+            "factory": get_settings().worker_detector_factory}
+
+
+def _entry(model_id: str | None):
+    from detection.registry import UnknownModel
+
+    try:
+        e = registry().get(model_id)
+    except UnknownModel as exc:
+        raise ModelUnavailable(str(exc)) from None
+    if not e.available():
+        raise ModelUnavailable(f"model {e.id} is not available on this worker: {e.reason()}")
+    return e
+
+
+# ------------------------------------------------------------------ fingerprints
+def _redis():
+    import redis
+
+    return redis.Redis.from_url(get_settings().redis_url, socket_timeout=3, socket_connect_timeout=3)
+
+
+def _celery() -> bool:
+    s = get_settings()
+    return s.job_queue == "celery" and bool(s.redis_url)
+
+
+def publish_fingerprints(ttl: float | None = None) -> dict[str, dict]:
+    """Publish the fingerprint of every model available in this process; returns them by id
+    (empty: nothing to publish, e.g. a process without weights). The TTL makes a stopped or
+    reconfigured worker's models disappear."""
     s = get_settings()
     ttl = s.detector_fingerprint_ttl_seconds if ttl is None else ttl
-    if s.job_queue == "celery" and s.redis_url:
-        import json
-
+    mine = {e.id: e.fingerprint for e in registry() if e.available()}
+    if not mine:
+        return {}
+    if _celery():
         import redis
 
         try:
-            redis.Redis.from_url(s.redis_url, socket_timeout=3, socket_connect_timeout=3).set(
-                FINGERPRINT_KEY, json.dumps(fp), px=max(1, int(ttl * 1000)))
+            r = _redis()
+            for model_id, fp in mine.items():
+                r.set(f"{FINGERPRINT_KEY}:{model_id}", json.dumps(fp), px=max(1, int(ttl * 1000)))
         except redis.RedisError as exc:
-            log.warning("could not publish the detector fingerprint: %s", exc)
-            return None
+            log.warning("could not publish the detector fingerprints: %s", exc)
+            return {}
     else:
-        _fingerprint = (fp, time.time() + ttl)
-    return fp
+        expiry = time.time() + ttl
+        for model_id, fp in mine.items():
+            _published[model_id] = (fp, expiry)
+    return mine
 
 
 def start_fingerprint_heartbeat(ttl: float | None = None) -> threading.Thread | None:
-    """In a process that has the weights: publish the fingerprint now and again every third of
-    its TTL, in a daemon thread (also while a long detection runs). None if there is nothing to
-    publish. Called when a Celery worker starts."""
+    """In a process that has weights: publish now and again every third of the TTL, in a daemon
+    thread (also while a long detection runs). None if there is nothing to publish."""
     global _heartbeat
     s = get_settings()
     ttl = s.detector_fingerprint_ttl_seconds if ttl is None else ttl
-    if publish_fingerprint(ttl) is None:
+    if not publish_fingerprints(ttl):
         return None
     stop = threading.Event()
 
     def beat():
         while not stop.wait(ttl / 3):
             try:
-                publish_fingerprint(ttl)
+                publish_fingerprints(ttl)
             except Exception:
-                log.exception("refreshing the detector fingerprint failed")
+                log.exception("refreshing the detector fingerprints failed")
 
     _heartbeat = threading.Thread(target=beat, name="detector-fingerprint", daemon=True)
     _heartbeat.stop = stop
@@ -87,81 +136,146 @@ def start_fingerprint_heartbeat(ttl: float | None = None) -> threading.Thread | 
     return _heartbeat
 
 
-def published_fingerprint() -> dict | None:
-    """The fingerprint a GPU worker published, or None (none started yet: then an opening goes to
-    the gpu queue, where the worker decides itself)."""
-    s = get_settings()
-    if s.job_queue == "celery" and s.redis_url:
-        import json
-
+def published_fingerprints() -> dict[str, dict] | None:
+    """Fingerprints GPU workers published lately, by model id; None if that cannot be read (Redis
+    error). An empty dict: no GPU worker published anything within the TTL."""
+    if _celery():
         import redis
 
         try:
-            raw = redis.Redis.from_url(s.redis_url, socket_timeout=3, socket_connect_timeout=3).get(FINGERPRINT_KEY)
-        except redis.RedisError as exc:                 # unknown: the opening goes to the gpu queue
-            log.warning("could not read the detector fingerprint: %s", exc)
+            r = _redis()
+            keys = sorted(k.decode() if isinstance(k, bytes) else k for k in r.scan_iter(f"{FINGERPRINT_KEY}:*"))
+            values = r.mget(keys) if keys else []
+        except redis.RedisError as exc:
+            log.warning("could not read the detector fingerprints: %s", exc)
             return None
-        return json.loads(raw) if raw else None
-    import time
+        return {k.split(":", 2)[2]: json.loads(v) for k, v in zip(keys, values) if v}
+    now = time.time()
+    return {k: fp for k, (fp, expiry) in list(_published.items()) if expiry > now}
 
-    if _fingerprint is None or _fingerprint[1] <= time.time():
+
+def published_fingerprint(model_id: str) -> dict | None:
+    """The fingerprint a GPU worker published for `model_id` and that equals the registry's, else None."""
+    fps = published_fingerprints() or {}
+    fp = fps.get(model_id)
+    try:
+        want = registry().get(model_id).fingerprint
+    except KeyError:
         return None
-    return _fingerprint[0]
+    return fp if fp is not None and all(fp.get(k) == want[k] for k in FINGERPRINT) else None
 
 
-class DetectorMismatch(Exception):
-    pass
+def availability() -> list[dict]:
+    """Every registry model with `available` (True / False / None = unknown) and `reason`, as this
+    process can tell: thread mode from the files; Celery mode from the published fingerprints
+    (None for every model when no GPU worker published anything)."""
+    reg = registry()
+    out = []
+    if _celery():
+        fps = published_fingerprints()
+        for e in reg:
+            view = e.view(reg.default)
+            if not fps:
+                view.update(available=None, reason="status unknown, GPU worker unavailable")
+            elif published_fingerprint(e.id) is not None:
+                view.update(available=True, reason="")
+            else:
+                view.update(available=False, reason="no running GPU worker has this model")
+            out.append(view)
+    else:
+        for e in reg:
+            out.append({**e.view(reg.default), "available": e.available(), "reason": e.reason()})
+    return out
 
 
-def worker_config() -> dict:
-    """What this process loads: paths, fingerprints and score threshold (the cache-metadata fields)."""
-    s = get_settings()
-    cfg = s.worker_detector_config or detection.paths.DEFAULT_CFG
-    ckpt = s.worker_detector_checkpoint or detection.paths.DEFAULT_CKPT
-    return {"detector_config": str(cfg), "detector_config_hash": cache.config_hash(cfg),
-            "checkpoint": str(ckpt), "checkpoint_hash": cache.file_hash(ckpt),
-            "score_threshold": float(s.worker_score_threshold), "factory": s.worker_detector_factory}
-
-
-def check(required: dict) -> None:
-    mine = worker_config()
-    diff = [f"{k}: job needs {required.get(k)!r}, worker has {mine[k]!r}" for k in COMPARED
-            if required.get(k) != mine[k]]
-    if diff:
-        raise DetectorMismatch(
-            "this worker has another detector loaded (" + "; ".join(diff) + "). Start a worker with the "
-            "job's configuration (LAL_WORKER_DETECTOR_CONFIG, LAL_WORKER_DETECTOR_CHECKPOINT, "
-            "LAL_WORKER_SCORE_THRESHOLD) for this job.")
-
-
-def get_detector(required: dict, fov: str):
-    """The process's detector, made on first use; DetectorMismatch if `required` is another one.
-    `fov` is the point crop for this job (a per-call setting, not part of the model)."""
-    global _loaded
-    check(required)
-    with _lock:
-        if _loaded is None:
-            mine = worker_config()
-            _loaded = _factory()(cfg_file=mine["detector_config"], checkpoint=mine["checkpoint"],
-                                 score_threshold=mine["score_threshold"], fov=fov)
-        _loaded.fov = fov
-        return _loaded
-
-
+# ------------------------------------------------------------------ the held model
 def _factory():
     module, _, name = get_settings().worker_detector_factory.partition(":")
     return getattr(importlib.import_module(module), name)
 
 
-def make_for_job(required: dict, fov: str):
-    """A detector with exactly the job's configuration, for one job (thread mode)."""
-    return _factory()(cfg_file=required["detector_config"], checkpoint=required["checkpoint"],
-                      score_threshold=required["score_threshold"], fov=fov)
+def _build(entry, fov: str):
+    return _factory()(cfg_file=entry.config, checkpoint=entry.checkpoint,
+                      score_threshold=entry.score_threshold, fov=fov)
+
+
+def _drop() -> float:
+    """Drop the held detector and give its GPU memory back; seconds it took. Call under _lock."""
+    global _loaded, _loaded_id
+    t0 = time.perf_counter()
+    _loaded, _loaded_id = None, None
+    release()
+    return time.perf_counter() - t0
+
+
+@contextlib.contextmanager
+def use_detector(model_id: str | None, fov: str) -> Iterator[object]:
+    """The process's detector for `model_id`, loaded or switched to on demand; held (not released by
+    the idle check) until the block ends. ModelUnavailable if the model cannot run here."""
+    global _loaded, _loaded_id, _in_use, _last_used
+    entry = _entry(model_id)
+    with _lock:
+        if _loaded_id != entry.id:
+            old = _loaded_id
+            released = _drop() if _loaded is not None else 0.0
+            t0 = time.perf_counter()
+            _loaded = _build(entry, fov)
+            _loaded_id = entry.id
+            switch = {"from": old, "to": entry.id, "release_seconds": round(released, 3),
+                      "load_seconds": round(time.perf_counter() - t0, 3)}
+            SWITCHES.append(switch)
+            del SWITCHES[:-50]
+            log.info("detector loaded", extra=switch)
+        _loaded.fov = fov
+        _in_use += 1
+        det = _loaded
+    try:
+        yield det
+    finally:
+        with _lock:
+            _in_use -= 1
+            _last_used = time.monotonic()
+
+
+def release_if_idle(idle_seconds: float | None = None) -> bool:
+    """Drop the held model if no job used it for `idle_seconds` (LAL_DETECTOR_IDLE_SECONDS)."""
+    idle_seconds = get_settings().detector_idle_seconds if idle_seconds is None else idle_seconds
+    with _lock:
+        if _loaded is None or _in_use or time.monotonic() - _last_used < idle_seconds:
+            return False
+        model = _loaded_id
+        seconds = _drop()
+    log.info("detector released after idle", extra={"model": model, "release_seconds": round(seconds, 3)})
+    return True
+
+
+def start_idle_release(idle_seconds: float | None = None, every: float | None = None) -> threading.Thread:
+    """A daemon thread that calls release_if_idle regularly (a tenth of the idle time, at most 30 s)."""
+    global _idle
+    idle_seconds = get_settings().detector_idle_seconds if idle_seconds is None else idle_seconds
+    every = min(30.0, max(0.05, idle_seconds / 10)) if every is None else every
+    stop = threading.Event()
+
+    def run():
+        while not stop.wait(every):
+            try:
+                release_if_idle(idle_seconds)
+            except Exception:
+                log.exception("idle release of the detector failed")
+
+    _idle = threading.Thread(target=run, name="detector-idle-release", daemon=True)
+    _idle.stop = stop
+    _idle.start()
+    return _idle
+
+
+def make_for_job(model_id: str | None, fov: str):
+    """A detector of the job's model, for one job (thread mode)."""
+    return _build(_entry(model_id), fov)
 
 
 def release() -> None:
-    """Give the GPU memory of a dropped per-job detector back (thread mode). Call it after the last
-    reference to the detector is gone."""
+    """Give the GPU memory of a dropped detector back. Call it after the last reference is gone."""
     import gc
     import sys
 
@@ -171,12 +285,15 @@ def release() -> None:
         torch.cuda.empty_cache()
 
 
-def loaded() -> bool:
-    return _loaded is not None
+def loaded() -> str | None:
+    """The id of the model this process holds, or None."""
+    return _loaded_id
 
 
 def reset() -> None:
-    """Forget the loaded detector (tests)."""
-    global _loaded
+    """Forget the held detector and the thread-mode fingerprints (tests)."""
+    global _loaded, _loaded_id, _in_use, _last_used
     with _lock:
-        _loaded = None
+        _loaded, _loaded_id, _in_use, _last_used = None, None, 0, 0.0
+    _published.clear()
+    SWITCHES.clear()

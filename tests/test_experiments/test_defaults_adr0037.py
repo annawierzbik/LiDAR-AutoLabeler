@@ -15,12 +15,13 @@ OLD = {"max_age": 3, "min_hits": 3, "iou_threshold": 0.1}
 
 
 def test_application_defaults():
-    from infra.settings import Settings
-    from pipeline.session_builder import make_args
+    from detection.registry import load_registry
+    from pipeline.session_builder import make_args, threshold_of
 
     assert DEFAULT_SCORE_THRESHOLD == 0.6
-    assert Settings.model_fields["worker_score_threshold"].default == DEFAULT_SCORE_THRESHOLD
-    assert make_args().threshold == DEFAULT_SCORE_THRESHOLD
+    reg = load_registry()                                   # ADR 0040: per model, 0.6 for all
+    assert {e.score_threshold for e in reg} == {DEFAULT_SCORE_THRESHOLD}
+    assert make_args().threshold is None and threshold_of(make_args()) == DEFAULT_SCORE_THRESHOLD
     t = Tracker()
     assert (t.max_age, t.min_hits, t.iou_threshold, DIM_ALPHA) == (5, 3, 0.1, 0.3)
 

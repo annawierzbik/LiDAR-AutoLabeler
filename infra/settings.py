@@ -41,11 +41,12 @@ class Settings(BaseSettings):
     job_heartbeat_seconds: float = 2.0        # progress / heartbeat written at most this often
     job_stale_seconds: float = 60.0           # a running job without a heartbeat this long is considered lost
     job_max_attempts: int = 3                 # runs of a job before a lost worker makes it fail
-    # the one detector configuration a worker process loads (once)
-    worker_detector_factory: str = "detection.detector:Detector"
-    worker_detector_config: Path | None = None       # default: detection.paths.DEFAULT_CFG
-    worker_detector_checkpoint: Path | None = None   # default: detection.paths.DEFAULT_CKPT
-    worker_score_threshold: float = 0.6     # = detection.paths.DEFAULT_SCORE_THRESHOLD (docs/adr/0037)
+    # detector models (docs/adr/0040): the registry names models, files and thresholds; a GPU worker
+    # holds one model at a time, loads another one on demand and drops it after an idle period
+    detector_registry: Path | None = None     # default: detection/registry.yaml
+    default_detector: str | None = None       # default: the registry's `default` (pointpillars)
+    detector_idle_seconds: float = 600.0      # a GPU worker frees the model after this long without a job
+    worker_detector_factory: str = "detection.detector:Detector"   # tests: tests.fakes:FakeDetector
     # API v1 (docs/adr/0016-0018)
     jwt_secret: SecretStr | None = None       # required by the web API; the same value on every replica
     access_token_minutes: int = 15
@@ -80,8 +81,38 @@ class Settings(BaseSettings):
         return self.upload_root or self.results_dir / "uploads"
 
 
+# settings that were removed: still set, they would silently run another model or threshold
+REMOVED = {
+    "LAL_WORKER_DETECTOR_CONFIG": "the model registry (detection/registry.yaml, or the file named by "
+                                  "LAL_DETECTOR_REGISTRY): the `config` of a model entry",
+    "LAL_WORKER_DETECTOR_CHECKPOINT": "the model registry (detection/registry.yaml, or the file named by "
+                                      "LAL_DETECTOR_REGISTRY): the `checkpoint` of a model entry",
+    "LAL_WORKER_SCORE_THRESHOLD": "the `score_threshold` of each model entry in the model registry",
+    "LAL_HINTS_MIN_SCORE": "the `hint_min_score` of each model entry in the model registry",
+}
+
+
+class RemovedSetting(RuntimeError):
+    pass
+
+
+def check_removed(environ=None) -> None:
+    """Refuse to start while a removed setting is still set (docs/adr/0040)."""
+    import os
+
+    environ = os.environ if environ is None else environ
+    found = [k for k in REMOVED if environ.get(k) not in (None, "")]
+    if found:
+        lines = [f"  {k} is no longer read; replaced by {REMOVED[k]}." for k in found]
+        raise RemovedSetting(
+            "Removed settings are still set (docs/adr/0040):\n" + "\n".join(lines) + "\n"
+            "Remove them from the .env file / the environment of this process. The default model is "
+            "chosen with LAL_DEFAULT_DETECTOR (a registry id, e.g. pointpillars); each job names its model.")
+
+
 @lru_cache
 def get_settings() -> Settings:
+    check_removed()
     return Settings()
 
 

@@ -73,6 +73,7 @@ class JobRow(Base):
     result: Mapped[dict | None] = mapped_column(JSONB)
     cache_key: Mapped[str | None] = mapped_column(String(128), index=True)     # dedupe key (infra.tasks.dedupe_key)
     session_key: Mapped[str | None] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(String(64))                     # detector model id (docs/adr/0040)
     queue: Mapped[str] = mapped_column(String(20), server_default="cpu")       # gpu | cpu
     payload: Mapped[dict] = mapped_column(JSONB, server_default="{}")
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
@@ -100,6 +101,7 @@ class SessionRow(Base):
     locked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     sequence_id: Mapped[int | None] = mapped_column(ForeignKey("sequences.id"))
+    model: Mapped[str | None] = mapped_column(String(64))                     # assisted: detector model id; manual: NULL
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(),
                                                     onupdate=func.now())
@@ -107,7 +109,8 @@ class SessionRow(Base):
 
 class SessionFrameRow(Base):
     __tablename__ = "session_frames"
-    session_key: Mapped[str] = mapped_column(ForeignKey("sessions.key", ondelete="CASCADE"), primary_key=True)
+    session_key: Mapped[str] = mapped_column(ForeignKey("sessions.key", ondelete="CASCADE", onupdate="CASCADE"),
+                                             primary_key=True)
     frame: Mapped[int] = mapped_column(Integer, primary_key=True)
     annotations: Mapped[list] = mapped_column(JSONB)                           # [Annotation.to_dict(), ...]
 
@@ -115,7 +118,7 @@ class SessionFrameRow(Base):
 class SessionHistoryRow(Base):
     __tablename__ = "session_history"
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)  # order within a stack
-    session_key: Mapped[str] = mapped_column(ForeignKey("sessions.key", ondelete="CASCADE"))
+    session_key: Mapped[str] = mapped_column(ForeignKey("sessions.key", ondelete="CASCADE", onupdate="CASCADE"))
     stack: Mapped[str] = mapped_column(String(4))                              # undo | redo
     label: Mapped[str] = mapped_column(String(40))
     frames: Mapped[dict] = mapped_column(JSONB)                                # {frame: [annotation]} before the step
@@ -126,7 +129,7 @@ class SessionHistoryRow(Base):
 class SessionEventRow(Base):
     __tablename__ = "session_events"
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
-    session_key: Mapped[str] = mapped_column(ForeignKey("sessions.key", ondelete="CASCADE"))
+    session_key: Mapped[str] = mapped_column(ForeignKey("sessions.key", ondelete="CASCADE", onupdate="CASCADE"))
     t: Mapped[float] = mapped_column(Double)                                    # seconds since the epoch (session clock)
     action: Mapped[str] = mapped_column(String(40))
     frame: Mapped[int | None] = mapped_column(Integer)

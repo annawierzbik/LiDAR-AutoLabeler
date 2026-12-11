@@ -8,11 +8,11 @@ automatically (fresh=True starts over). In manual mode no detector runs.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
 from detection.fov import add_fov_argument, sequence_mode
-from detection.paths import DEFAULT_SCORE_THRESHOLD
 from ingestion.sequence import SequenceLoader
 from verification import cache
 from verification.paths import RESULTS_DIR, session_file  # noqa: F401  (RESULTS_DIR: read by infra.storage)
@@ -30,7 +30,10 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument("--mode", choices=["assisted", "manual"], default="assisted")
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--stop", type=int, default=None, help="exclusive; default = whole sequence")
-    p.add_argument("--threshold", type=float, default=DEFAULT_SCORE_THRESHOLD)
+    p.add_argument("--model", default=None,
+                   help="detector model, a registry id (detection/registry.yaml); default: the registry's default")
+    p.add_argument("--threshold", type=float, default=None,
+                   help="score threshold of the system boxes; default: the model's (registry)")
     p.add_argument("--fresh", action="store_true", help="ignore a saved session and start over")
     p.add_argument("--use-cache-without-weights", action="store_true",
                    help="use matching cached detections even though the checkpoint is missing on disk")
@@ -115,6 +118,32 @@ def has_split(args) -> bool:
 DETECTOR_FIELDS = ("detector_config_hash", "checkpoint_hash", "score_threshold")
 
 
+def model_entry(args):
+    """The registry entry of the model of `args` (None: the default); UnknownModel for an unknown id."""
+    from detection.registry import get_registry
+
+    return get_registry().get(getattr(args, "model", None))
+
+
+def threshold_of(args) -> float:
+    """The score threshold of `args`: given, or the model's (registry)."""
+    t = getattr(args, "threshold", None)
+    return float(t) if t is not None else model_entry(args).score_threshold
+
+
+def mode_tag(args) -> str:
+    """The mode part of a session key: manual, or assisted_<model id> (docs/adr/0040)."""
+    return args.mode if args.mode == "manual" else f"{args.mode}_{model_entry(args).id}"
+
+
+def model_of_detector(detector: dict | None) -> str | None:
+    """The registry id of the model a session's detector record names, or None."""
+    from detection.registry import get_registry
+
+    e = get_registry().by_hashes((detector or {}).get("detector_config_hash"), (detector or {}).get("checkpoint_hash"))
+    return e.id if e else None
+
+
 def detector_of(meta: dict | None) -> dict:
     """What a session records about the model of its system boxes (from the cache entry's
     metadata; all None for an entry written before cache metadata existed)."""
@@ -142,11 +171,23 @@ def session_keys(args) -> tuple[str, str | None]:
     With `args.owner` (a user id, API v1) the key starts with u<owner>_, so every user has their
     own session of a sequence (docs/adr/0017); such keys have no legacy key."""
     _, name, legacy = file_names(args)
-    key = session_file(name, args.mode, args.start, args.stop).stem
+    key = session_file(name, mode_tag(args), args.start, args.stop).stem
     owner = getattr(args, "owner", None)
     if owner is not None:
         return owned_key(owner, key), None
-    return key, (session_file(legacy, args.mode, args.start, args.stop).stem if legacy else None)
+    return key, (session_file(legacy, mode_tag(args), args.start, args.stop).stem if legacy else None)
+
+
+def modelless_keys(args) -> list[str]:
+    """Keys an assisted session of `args` had before the model was part of the key
+    (<...>_assisted, docs/adr/0040): resumed under the new key only if their recorded detector is
+    the requested model. Empty in manual mode."""
+    if args.mode == "manual":
+        return []
+    _, name, legacy = file_names(args)
+    keys = [session_file(n, args.mode, args.start, args.stop).stem for n in (name, legacy) if n]
+    owner = getattr(args, "owner", None)
+    return [owned_key(owner, keys[0])] if owner is not None else keys
 
 
 def owned_key(owner: int, key: str) -> str:
@@ -169,16 +210,15 @@ def key_for_owner(key: str, sequence_label: str, owner: int) -> str:
     return owned_key(owner, f"training_{key}" if legacy else key)
 
 
-def new_session(args, seq, detect=None, detector: dict | None = None, use_cache: bool = True) -> AnnotationSession:
+def new_session(args, seq, detect=None, recorded: bool = False, use_cache: bool = True) -> AnnotationSession:
     """A new session from cached detections, or after running detection + tracking (assisted), or
     empty (manual: no detector at all, so it works without a GPU). --start/--stop select a part.
 
     `detect(args)`: runs detection + tracking elsewhere (a job of the TaskQueue, infra/tasks.py)
     and returns when its result is in the detection cache; without it the detector runs here.
-    `detector`: the fingerprint ({"detector_config_hash", "checkpoint_hash"}) of the model the GPU
-    workers load, used instead of this process's files to decide whether the cache has a result
-    (a process without the weights, e.g. a cpu worker; infra.worker_detector.published_fingerprint).
-    `use_cache=False`: do not judge the cache here (the model is unknown), go straight to `detect`."""
+    `recorded`: judge the cache with the model's recorded hashes (registry) instead of this
+    process's files (a process without the weights, e.g. a cpu worker).
+    `use_cache=False`: do not judge the cache here, go straight to `detect`."""
     label, name, legacy = file_names(args)
     stop = min(args.stop if args.stop is not None else len(seq), len(seq))
     want = range(args.start, stop)
@@ -191,9 +231,11 @@ def new_session(args, seq, detect=None, detector: dict | None = None, use_cache:
         from pipeline.detect_track import current_meta
 
         split = args.split if has_split(args) else None
-        meta = current_meta(args.threshold, sequence_mode(seq, args.fov), split)
-        if detector:
-            meta.update({k: detector[k] for k in ("detector_config_hash", "checkpoint_hash")})
+        entry = model_entry(args)
+        threshold = threshold_of(args)
+        meta = current_meta(threshold, sequence_mode(seq, args.fov), split, entry.id)
+        if recorded:
+            meta.update(detector_config_hash=entry.config_hash, checkpoint_hash=entry.checkpoint_hash)
         found = _find_cached(name, want, meta, args.use_cache_without_weights, legacy) if use_cache else None
         if found is None and detect is not None:
             detect(args)
@@ -207,7 +249,7 @@ def new_session(args, seq, detect=None, detector: dict | None = None, use_cache:
 
             indices = want
             print(f"Detecting + tracking frames {indices.start}..{indices.stop - 1}")
-            results = track_sequence(seq, indices, args.threshold, args.fov)
+            results = track_sequence(seq, indices, threshold, args.fov, model=entry.id)
             blobs = results_blobs()
             key = cache_key_name(name, indices, len(seq))
             write_results(blobs, cache.output_key(blobs, key, meta), indices, results, meta)
@@ -216,16 +258,18 @@ def new_session(args, seq, detect=None, detector: dict | None = None, use_cache:
         label, results, args.mode, frame_offset=indices.start)
     if args.mode != "manual":
         session.detector = detector_of(made_with)
+        session.model = entry.id
     print(f"New {args.mode} session with {session.stats()['total']} system boxes in {len(indices)} frames")
     return session
 
 
-def prepare(args, store, detect=None, detector: dict | None = None, use_cache: bool = True) -> tuple[object, str]:
+def prepare(args, store, detect=None, recorded: bool = False, use_cache: bool = True) -> tuple[object, str]:
     """Make sure the session of `args` exists in `store`; returns (sequence, key).
 
-    An existing session is resumed ("session_resume" is logged), one stored under its legacy key is
-    copied to the new key (with its event log), otherwise a new one is made (new_session). With
-    args.fresh an existing session is replaced by a new one."""
+    An existing session is resumed ("session_resume" is logged), one stored under its legacy key, or
+    under its key without the model (made by the requested model), is copied to the new key (with
+    its event log), otherwise a new one is made (new_session). With args.fresh an existing session
+    is replaced by a new one."""
     from infra.sessions import SessionExists
 
     seq = open_sequence(args)
@@ -239,7 +283,17 @@ def prepare(args, store, detect=None, detector: dict | None = None, use_cache: b
         store.create(key, old)
         print(f"Resumed session {legacy} under its new name {key}")
         return seq, key
-    session = new_session(args, seq, detect, detector, use_cache)
+    if not args.fresh:
+        for old_key in modelless_keys(args):
+            if store.exists(old_key):
+                old = store.load(old_key)
+                if model_of_detector(old.detector) == model_entry(args).id:
+                    old.model = model_entry(args).id
+                    old.events = store.events(old_key) + [_resume_event()]
+                    store.create(key, old)
+                    print(f"Resumed session {old_key} under its new name {key}")
+                    return seq, key
+    session = new_session(args, seq, detect, recorded, use_cache)
     if store.exists(key):                                    # fresh: start over
         store.replace(key, session)
     else:
@@ -263,14 +317,20 @@ def build_session(args):
     sequence loader, session path). The web server uses `prepare` with its SessionStore instead."""
     seq = open_sequence(args)
     _, name, legacy = file_names(args)
-    session_path = session_file(name, args.mode, args.start, args.stop)
+    session_path = session_file(name, mode_tag(args), args.start, args.stop)
 
     if not args.fresh:
-        legacy_path = session_file(legacy, args.mode, args.start, args.stop) if legacy else None
-        source = session_path if session_path.exists() else (
-            legacy_path if legacy_path is not None and legacy_path.exists() else None)
+        current = [session_path] + ([session_file(legacy, mode_tag(args), args.start, args.stop)] if legacy else [])
+        without_model = ([session_file(n, args.mode, args.start, args.stop) for n in (name, legacy) if n]
+                         if args.mode != "manual" else [])
+        source = next((p for p in current if p.exists()), None)
+        if source is None:                       # a file from before the model was part of the name
+            source = next((p for p in without_model if p.exists() and model_of_detector(
+                AnnotationSession.from_dict(json.loads(p.read_text())).detector) == model_entry(args).id), None)
         if source is not None:
             session = AnnotationSession.load(source)
+            if args.mode != "manual":
+                session.model = model_entry(args).id
             moved = "" if source == session_path else f" (from the old file name; now saved as {session_path.name})"
             print(f"Resumed session {source}{moved} ({session.stats()['reviewed']} boxes reviewed)")
             return session, seq, session_path

@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from tests.model_registry import FAKE_REGISTRY
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NUM_FRAMES = 6
 PASSWORD = "e2e password 1234"
@@ -101,6 +103,7 @@ class Stack:
                     "LAL_SESSION_STORE": "postgres", "LAL_JOB_QUEUE": "celery",
                     "LAL_RESULTS_DIR": str(self.results_dir), "LAL_DATA_ROOT": str(self.data_root),
                     "LAL_COOKIE_SECURE": "false", "LAL_WORKER_DETECTOR_FACTORY": "tests.fakes:FakeDetector",
+                    "LAL_DETECTOR_REGISTRY": str(FAKE_REGISTRY),
                     "LAL_JOB_HEARTBEAT_SECONDS": "0.3", "PYTHONUNBUFFERED": "1", **(env or {})}
         self.worker = Proc(["-m", "tests.e2e.worker", "w1"], self.env, tmp / "worker.log")
         self.apis = [AppServer(self.env, tmp / f"api{i}.log") for i in range(apis)]

@@ -19,7 +19,8 @@ the prefix `LAL_`. Defaults reproduce the behaviour before settings existed:
 | `LAL_REDIS_URL` | none | Celery broker, e.g. `redis://127.0.0.1:56379/0` |
 | `LAL_JOB_HEARTBEAT_SECONDS`, `LAL_JOB_STALE_SECONDS`, `LAL_JOB_MAX_ATTEMPTS` | `2`, `60`, `3` | worker heartbeat, lost-worker detection, retries |
 | `LAL_CELERY_VISIBILITY_TIMEOUT` | `3600` | seconds before Redis redelivers an unacknowledged job |
-| `LAL_WORKER_DETECTOR_FACTORY`, `_CONFIG`, `_CHECKPOINT`, `LAL_WORKER_SCORE_THRESHOLD` | `detection.detector:Detector`, defaults, `0.6` (0.5 before ADR 0037) | the one detector a worker loads |
+| `LAL_WORKER_DETECTOR_FACTORY` | `detection.detector:Detector` | what builds a detector (tests: FakeDetector). `_CONFIG`, `_CHECKPOINT` and `LAL_WORKER_SCORE_THRESHOLD` were removed by ADR 0040 (model registry); set, they stop start-up |
+| `LAL_DETECTOR_REGISTRY`, `LAL_DEFAULT_DETECTOR`, `LAL_DETECTOR_IDLE_SECONDS` | `detection/registry.yaml`, the registry's default, `600` | detector models (ADR 0040) |
 
 Sessions always live in `<results>/sessions`: a separate sessions setting could make the session
 builder (`verification.paths.session_file`) and the web store disagree.

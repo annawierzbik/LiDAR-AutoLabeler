@@ -16,6 +16,19 @@ import pytest
 DEFAULT_ADMIN_URL = "postgresql+psycopg://lal:lal_local@127.0.0.1:55432/lal"
 
 
+@pytest.fixture(autouse=True)
+def _forget_the_model_registry():
+    """A test that points LAL_DETECTOR_REGISTRY elsewhere (tests/model_registry.use_registry) must not
+    leave the cached settings and registry to the next test."""
+    yield
+    if os.environ.get("LAL_DETECTOR_REGISTRY") is None:
+        from detection import registry
+        from infra.settings import get_settings
+
+        get_settings.cache_clear()
+        registry.clear_cache()
+
+
 @pytest.fixture(scope="session")
 def pg_url():
     """URL of a fresh database at the newest migration, dropped after the test session."""

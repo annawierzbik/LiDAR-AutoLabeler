@@ -1,11 +1,13 @@
 """Celery application and worker side of the job queue (LAL_JOB_QUEUE=celery, docs/adr/0015).
 
 Workers (Windows: the "solo" pool, one job at a time per process):
-    celery -A infra.celery_app worker -Q gpu -P solo -n gpu@%h        # detection + tracking, one model
+    celery -A infra.celery_app worker -Q gpu -P solo -n gpu@%h        # detection + tracking, one model at a time
     celery -A infra.celery_app worker -Q cpu -P solo -n cpu@%h        # export (start several for more)
     celery -A infra.celery_app beat                                  # the scheduler (periodic tasks), one
 Environment: LAL_REDIS_URL (broker), LAL_DATABASE_URL (jobs table, sessions), LAL_RESULTS_DIR, and
-for gpu workers the detector configuration LAL_WORKER_DETECTOR_* (infra/worker_detector.py).
+for gpu workers the model registry (detection/registry.yaml, LAL_DETECTOR_REGISTRY; infra/worker_detector.py).
+A removed setting (LAL_WORKER_DETECTOR_CONFIG / _CHECKPOINT, LAL_WORKER_SCORE_THRESHOLD) that is
+still set stops the worker at start with a message saying what replaces it (docs/adr/0040).
 
 The broker message carries only the job id; payload, state, progress and errors are rows of the
 `jobs` table. Messages are acknowledged late (after the task) and a worker takes one at a time, so a
@@ -23,6 +25,7 @@ from __future__ import annotations
 
 import logging
 import socket
+import sys
 import threading
 import time
 
@@ -37,10 +40,14 @@ from infra.observability import (
     request_id_var,
     start_metrics_server,
 )
-from infra.settings import get_settings
+from infra.settings import RemovedSetting, get_settings
 
 log = logging.getLogger(__name__)
-settings = get_settings()
+try:
+    settings = get_settings()
+except RemovedSetting as exc:                 # a readable message instead of a traceback
+    print(f"ERROR: {exc}", file=sys.stderr)
+    raise SystemExit(2) from None
 
 app = Celery("lal", broker=settings.redis_url or "redis://127.0.0.1:56379/0")
 app.conf.update(
@@ -84,7 +91,7 @@ class _WorkerContext:
     table gets one write per interval, not one per frame. should_stop() reads the flag at the same
     rate."""
 
-    keeps_detector = True       # a GPU worker loads its one detector once and keeps it
+    keeps_detector = True       # a GPU worker holds one model at a time and keeps it between jobs
 
     def __init__(self, store, job_id: str, send=None) -> None:
         self.store, self.job_id, self.send = store, job_id, send or dispatch
@@ -126,7 +133,7 @@ def run_job(job_id: str, worker: str | None = None, store=None, send=None) -> st
     `store`: the PgJobStore (default: the worker's, from LAL_DATABASE_URL); `send(job_id, queue)`:
     how follow-up jobs a task submits are dispatched (default: the broker)."""
     from infra.tasks import TASKS, JobCancelled, TaskFailed
-    from infra.worker_detector import DetectorMismatch
+    from infra.worker_detector import ModelUnavailable
 
     store = store or job_store()
     payload = store.start(job_id, worker or f"{socket.gethostname()}")
@@ -150,7 +157,7 @@ def run_job(job_id: str, worker: str | None = None, store=None, send=None) -> st
         ctx.close()
         store.cancelled(job_id, str(exc) or "cancelled")
         state = "cancelled"
-    except (DetectorMismatch, TaskFailed) as exc:
+    except (ModelUnavailable, TaskFailed) as exc:
         ctx.close()
         store.fail(job_id, str(exc))
     except Exception as exc:
@@ -205,11 +212,12 @@ def _recover_on_start(sender=None, **_) -> None:
     """A starting worker requeues jobs whose worker died and sends queued jobs again (a lost broker
     message must not leave a job queued forever; a duplicate message is harmless)."""
     try:
-        from infra.worker_detector import start_fingerprint_heartbeat
+        from infra.worker_detector import start_fingerprint_heartbeat, start_idle_release
 
-        start_fingerprint_heartbeat()          # only a worker that has the weights publishes (and refreshes)
+        if start_fingerprint_heartbeat() is not None:   # only a worker that has weights publishes (and refreshes)
+            start_idle_release()                        # and frees its model after LAL_DETECTOR_IDLE_SECONDS
     except Exception:
-        log.exception("publishing the detector fingerprint failed")
+        log.exception("publishing the detector fingerprints failed")
     try:
         store = job_store()
         store.recover_stale()

@@ -562,7 +562,7 @@ function applyState(s) {
 function render() {
   const s = state, st = s.stats, shown = visibleBoxes();
   $('seq').textContent = s.sequence;
-  $('sub').textContent = `Frame ${s.frame + 1} of ${s.num_frames}, ${s.mode} mode`;
+  $('sub').textContent = `Frame ${s.frame + 1} of ${s.num_frames}, ${s.mode} mode` + (s.model_name ? `, ${s.model_name}` : '');
   $('progress').textContent = `Reviewed ${st.reviewed} of ${st.total} boxes (${Math.round(st.reviewed_fraction * 100)}%)`;
   $('bar').style.width = (st.reviewed_fraction * 100) + '%';
   strip.setAttribute('aria-valuenow', s.frame); strip.setAttribute('aria-valuemax', s.num_frames - 1);

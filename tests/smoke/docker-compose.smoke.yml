@@ -1,13 +1,27 @@
 # Test-only additions to docker-compose.yml for scripts/smoke_stack.py (never used in a deployment):
 # a gpu-queue worker built from the app image that runs the fake detector (tests/fakes.py), so the
-# assisted path is tested without a GPU. The real GPU worker (--profile gpu) is not started.
+# assisted path is tested without a GPU. The real GPU worker (--profile gpu) is not started. Every
+# service reads the test model registry (tests/fake_models/registry.yaml: fake_a, fake_b; ADR 0040).
+x-fake-models: &fake-models
+  LAL_DETECTOR_REGISTRY: /app/tests/fake_models/registry.yaml
+  LAL_DEFAULT_DETECTOR: fake_a
+
 services:
+  api:
+    environment: *fake-models
+    volumes:
+      - ./tests:/app/tests:ro
+  worker-cpu:
+    environment: *fake-models
+    volumes:
+      - ./tests:/app/tests:ro
   worker-fake-gpu:
     extends:
       file: docker-compose.yml          # paths are relative to the project directory (the first -f file)
       service: worker-cpu
     command: ["celery", "-A", "infra.celery_app", "worker", "-Q", "gpu", "-P", "solo", "-n", "gpu@%h", "-l", "info"]
     environment:
+      <<: *fake-models
       LAL_WORKER_DETECTOR_FACTORY: tests.fakes:FakeDetector
     volumes:
       - ./tests:/app/tests:ro

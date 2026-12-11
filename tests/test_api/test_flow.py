@@ -323,15 +323,11 @@ def test_resuming_does_not_wait_behind_detection_on_the_gpu_queue(api, anna):
     assert anna.get(f"/api/v1/tabs/{blocked['sid']}").json()["status"] == "ready"
 
 
-def test_a_cached_result_is_built_on_the_cpu_queue_once_the_gpu_worker_published_its_model(api, anna):
+def test_a_cached_result_is_built_on_the_cpu_queue(api, anna):
     """Another user opens the same sequence after detection ran: the cpu step finds the cache entry
-    of the published model and builds the session itself; no gpu job."""
-    from infra import worker_detector as wd
-
+    of the opening's model (its recorded hashes, ADR 0040) and builds the session itself; no gpu job."""
     seq = upload(anna)
     api.open_tab(anna, seq["id"], "assisted")                              # detection on the gpu step
-    if wd.published_fingerprint() is None:
-        pytest.skip("no weights on disk: the gpu step publishes no fingerprint")
     api.user("boss", "admin")
     admin = api.login("boss", "tab-cccccccc")
     folder = api.env.data_root / "drive_a"                                 # the registered copy of a folder

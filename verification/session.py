@@ -104,6 +104,9 @@ class AnnotationSession:
         # "score_threshold"} of the detection-cache entry the session was built from; None for a
         # manual session (no detector) and for sessions stored before it was recorded
         self.detector: dict | None = None
+        # registry id of that model (docs/adr/0040); "unknown" when it could not be recovered for a
+        # session stored before it was recorded; None for a manual session
+        self.model: str | None = None
         # What changed since the session was loaded, for stores that write only the difference
         # (PgSessionStore: frame rows and history rows). Whole-document stores ignore them.
         self.dirty_frames: set[int] = set()
@@ -345,6 +348,8 @@ class AnnotationSession:
         }
         if self.detector is not None:
             data["detector"] = dict(self.detector)
+        if self.model is not None:
+            data["model"] = self.model
         if include_events:
             data["events"] = [asdict(e) for e in self.events]
         return data
@@ -362,6 +367,7 @@ class AnnotationSession:
         s.events = [Event(**e) for e in data.get("events", [])]
         s.revision = int(data.get("revision", 0))
         s.detector = dict(data["detector"]) if data.get("detector") is not None else None
+        s.model = data.get("model")
         s._undo = [_step_from_dict(d) for d in data.get("undo", [])][-UNDO_LIMIT:]
         s._redo = [_step_from_dict(d) for d in data.get("redo", [])][-UNDO_LIMIT:]
         return s
@@ -373,6 +379,8 @@ class AnnotationSession:
                "next_track_id": self._next_track_id}
         if self.detector is not None:
             out["detector"] = dict(self.detector)
+        if self.model is not None:
+            out["model"] = self.model
         return out
 
     def history_dicts(self) -> dict[str, list[dict]]:

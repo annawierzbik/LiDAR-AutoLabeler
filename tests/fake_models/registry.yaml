@@ -1,0 +1,35 @@
+# Model registry of the tests, the e2e stack and the smoke stack (docs/adr/0040): two "models" run by
+# tests.fakes:FakeDetector (LAL_WORKER_DETECTOR_FACTORY). Their files only need to exist and match the
+# recorded hashes. Paths are relative to the repository root.
+default: fake_a
+models:
+  - id: fake_a
+    name: Fake model A
+    description: FakeDetector, first model (tests only).
+    config: tests/fake_models/fake_a.yaml
+    checkpoint: tests/fake_models/fake_a.pth
+    classes: [Car, Pedestrian, Cyclist]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: 8742740f5907a335
+    checkpoint_hash: 2b3fe407731d60d2
+  - id: fake_b
+    name: Fake model B - cars only
+    description: FakeDetector, second model (tests only).
+    config: tests/fake_models/fake_b.yaml
+    checkpoint: tests/fake_models/fake_b.pth
+    classes: [Car]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: 591703f9801c531b
+    checkpoint_hash: 3db88d9847a25c4a
+  - id: fake_missing
+    name: Fake model without weights
+    description: Its weights do not exist (tests of an unavailable model).
+    config: tests/fake_models/fake_a.yaml
+    checkpoint: tests/fake_models/missing.pth
+    classes: [Car]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: 8742740f5907a335
+    checkpoint_hash: 0000000000000000

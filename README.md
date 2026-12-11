@@ -109,7 +109,7 @@ export LAL_COOKIE_SECURE=false                         # tylko lokalnie, bez TLS
 export LAL_DATA_ROOT=/dane/lidar                       # foldery, które admin może zarejestrować
 python -m infra.migrate                                # migracje Alembic (schemat)
 python -m scripts.create_user admin --role admin       # pierwszy administrator (pyta o hasło)
-celery -A infra.celery_app worker -Q gpu -P solo -n gpu@%h    # otwieranie sesji z detekcją (jeden model)
+celery -A infra.celery_app worker -Q gpu -P solo -n gpu@%h    # otwieranie sesji z detekcją (jeden model naraz)
 celery -A infra.celery_app worker -Q cpu -P solo -n cpu@%h    # eksport, sesje ręczne (można uruchomić kilka)
 celery -A infra.celery_app beat                              # harmonogram: usuwanie wygasłych eksportów (jeden)
 python -m scripts.web                                  # http://127.0.0.1:8000, logowanie
@@ -119,6 +119,30 @@ docker compose -f docker-compose.db.yml down           # stop (dane zostają; -v
 Hasło `lal_local` dotyczy tylko lokalnego kontenera (inne: zmienna `LAL_DEV_DB_PASSWORD` przy starcie;
 nazwy są inne niż we wdrożeniowym `.env`, żeby ten plik nie zmieniał haseł kontenerów do testów).
 Workery potrzebują tych samych zmiennych `LAL_*` co serwer.
+
+### Wybór detektora (`docs/adr/0040-detector-selection.md`)
+
+Modele są w rejestrze `detection/registry.yaml`: nazwa, konfiguracja, wagi, klasy, próg pewności
+(`score_threshold`, 0,6) i dolna granica podpowiedzi (`hint_min_score`, 0,4), osobno dla każdego
+modelu. Domyślny jest PointPillars z zoo OpenPCDet (`LAL_DEFAULT_DETECTOR`); dostępne są też
+PointPillars z czystego podziału treningowego, SECOND, PV-RCNN, Voxel R-CNN (tylko samochody) i
+PointPillars dostrojony na nuScenes. Tylko PointPillars ma progi dobrane na danych (E3, E10); dla
+pozostałych modeli to te same wartości bez strojenia. Model bez wag (albo z innymi wagami niż w
+rejestrze) jest pokazany jako niedostępny i nie blokuje aplikacji.
+
+- Model wybiera się na stronie głównej przy otwieraniu sekwencji w trybie wspomaganym. Inny model to
+  inna sesja (klucz `..._assisted_<model>`); istniejąca sesja nigdy nie jest przeliczana. Nagłówek
+  strony adnotacji i lista sesji w panelu administratora pokazują model; panel ma też tabelę modeli.
+- Worker GPU trzyma jeden model naraz: zadanie z innym modelem zwalnia poprzedni i ładuje nowy
+  (zmiana trwa ok. 0,2-0,6 s, `results/ADR0040/`), a po `LAL_DETECTOR_IDLE_SECONDS` (600 s) bez
+  zadań model jest zwalniany. Worker publikuje w Redis odciski wszystkich swoich dostępnych modeli.
+- Gdy żaden worker GPU nie działa, dostępność jest nieznana: sekwencję z detekcją w cache można
+  otworzyć od razu, a zadanie detekcji czeka w kolejce (strona mówi to wprost).
+- `GET /api/v1/models`; `POST /api/v1/tabs` przyjmuje `model` (brak = domyślny; nieznany: 400,
+  niedostępny: 409).
+- Usunięte ustawienia: `LAL_WORKER_DETECTOR_CONFIG`, `LAL_WORKER_DETECTOR_CHECKPOINT`,
+  `LAL_WORKER_SCORE_THRESHOLD`. Jeśli któreś jest ustawione, worker kończy się komunikatem, co je
+  zastępuje.
 
 - Logowanie: role `annotator` i `admin`; hasła jako skróty argon2. Tokeny JWT są wyłącznie w
   ciasteczkach HttpOnly, żądania zmieniające stan niosą nagłówek CSRF
@@ -179,8 +203,11 @@ docker compose down                              # stop; dane zostają w wolumen
 docker compose down -v                           # stop i USUNIĘCIE danych (baza, MinIO)
 ```
 
-Worker GPU wymaga sterownika NVIDIA i NVIDIA Container Toolkit; wagi (`pointpillar_7728.pth`)
-są montowane z folderu `LAL_MODELS_DIR` (domyślnie `./checkpoints`), nie ma ich w obrazie.
+Worker GPU wymaga sterownika NVIDIA i NVIDIA Container Toolkit; wagi (`pointpillar_7728.pth` oraz
+`model_zoo/second.pth`, `model_zoo/pv_rcnn.pth`, `model_zoo/voxel_rcnn_car.pth`) są montowane z
+folderu `LAL_MODELS_DIR` (domyślnie `./checkpoints`), nie ma ich w obrazie. Modele spoza
+`checkpoints/` (PointPillars z czystego podziału i dostrojony na nuScenes) są w obrazie niedostępne,
+dopóki nie dostarczy się ich konfiguracji i wag.
 Na `https://localhost` ustaw `LAL_HSTS_MAX_AGE=0`, inaczej przeglądarka zapamięta HTTPS dla
 wszystkich portów localhost.
 

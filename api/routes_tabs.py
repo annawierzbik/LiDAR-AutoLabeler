@@ -37,6 +37,8 @@ LOADING = ("queued", "running", "cancelling")
 class OpenTab(BaseModel):
     sequence_id: int
     mode: str = Field("assisted", pattern="^(assisted|manual)$")
+    model: str | None = Field(None, max_length=64,
+                              description="detector model (GET /models); assisted mode only; default: the default model")
     start: int = Field(0, ge=0)
     stop: int | None = Field(None, ge=1, description="exclusive; default: the whole sequence")
 
@@ -157,7 +159,11 @@ def _view(svc: Services, tab: dict, user: Principal, client: str) -> dict:
         return {**out, "status": "finished", "message": "finished"}
     job = _job(svc, tab)
     if job.state in LOADING:
-        return {**out, "progress": {"state": job.state, "fraction": job.progress, "message": job.message,
+        message = job.message
+        if job.state == "queued" and job.kind == "open_session_detect" and _no_gpu_worker(svc):
+            message = ("waiting for a GPU worker: the detection job is queued and starts when a GPU worker "
+                       "is running")
+        return {**out, "progress": {"state": job.state, "fraction": job.progress, "message": message,
                                     "attempts": job.attempts}}
     if job.state != "done":
         return {**out, "status": "error", "message": "cancelled" if job.state == "cancelled" else job.message}
@@ -168,8 +174,43 @@ def _view(svc: Services, tab: dict, user: Principal, client: str) -> dict:
     return {**out, "status": "ready", "num_frames": job.result["num_frames"]}
 
 
+def _no_gpu_worker(svc: Services) -> bool:
+    """True when the queue runs on Celery and no GPU worker published a model lately."""
+    from infra.worker_detector import published_fingerprints
+
+    return svc.settings.job_queue == "celery" and not published_fingerprints()
+
+
+def _model(svc: Services, body: OpenTab) -> str | None:
+    """The registry id of the opening's model; 400 unknown_model, 409 model_unavailable."""
+    from detection.registry import UnknownModel
+    from infra.worker_detector import availability, registry
+
+    if body.mode == "manual":
+        if body.model is not None:
+            raise ApiError(400, "a model is chosen only in assisted mode", code="model_in_manual_mode")
+        return None
+    try:
+        entry = registry().get(body.model)
+    except UnknownModel as exc:
+        raise ApiError(400, str(exc), code="unknown_model") from None
+    view = next(v for v in availability() if v["id"] == entry.id)
+    if view["available"] is False:
+        raise ApiError(409, f"model {entry.id} is not available: {view['reason']}", code="model_unavailable")
+    return entry.id
+
+
 # ------------------------------------------------------------------ endpoints
-@router.post("/tabs", status_code=201, responses=responses(404, 409))
+@router.get("/models", tags=["models"], responses=responses())
+def list_models(user: CurrentUser, svc: Svc):
+    """The detector models (docs/adr/0040): id, name, description, classes, thresholds, default,
+    available (true / false / null = unknown: no GPU worker published its models) and reason."""
+    from infra.worker_detector import availability
+
+    return {"items": availability()}
+
+
+@router.post("/tabs", status_code=201, responses=responses(400, 404, 409))
 def open_tab(body: OpenTab, user: CurrentUser, client: ClientId,
              svc: Svc):
     """Open a sequence in this browser tab: submits the job that builds (or resumes) the user's
@@ -183,9 +224,10 @@ def open_tab(body: OpenTab, user: CurrentUser, client: ClientId,
     if body.mode == "assisted" and not svc.settings.assisted_mode:
         raise ApiError(409, "assisted mode is not available here (no GPU worker; LAL_ASSISTED_MODE=false); "
                             "open the sequence in manual mode", code="assisted_unavailable")
+    model = _model(svc, body)
     sid = svc.tabs.new_id()
     owner = seq["owner_id"]                     # an admin opening a user's sequence works on that user's session
-    payload = open_session_payload(seq["spec"], owner, seq["id"], body.mode, body.start, body.stop)
+    payload = open_session_payload(seq["spec"], owner, seq["id"], body.mode, body.start, body.stop, model)
     title = f"{seq['name']} ({seq['num_frames']} frames)"
     job_id = svc.queue.submit(open_session_kind(body.mode), payload, title=title, reuse_done=opening_reusable)
     svc.tabs.create(sid, user.id, client, seq["id"], job_id, title)
@@ -295,5 +337,11 @@ def export(sid: str, r: ExportRequest, user: CurrentUser, client: ClientId,
 @router.get("/sessions", tags=["sessions"], responses=responses())
 def list_sessions(page: Page, user: CurrentUser,
                   svc: Svc):
-    """The user's sessions (admins: everyone's), most recently changed first."""
-    return page.wrap(*svc.sessions.page(owner_filter(user), page.limit, page.offset))
+    """The user's sessions (admins: everyone's), most recently changed first, with the model."""
+    from infra.worker_detector import registry
+
+    items, total = svc.sessions.page(owner_filter(user), page.limit, page.offset)
+    reg = registry()
+    for it in items:
+        it["model_name"] = reg.name_of(it.get("model"))
+    return page.wrap(items, total)

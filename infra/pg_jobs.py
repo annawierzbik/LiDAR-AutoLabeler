@@ -28,6 +28,14 @@ from infra.jobs import FINAL, JobStatus
 ACTIVE = text("state IN ('queued', 'running')")
 
 
+
+def job_model(payload: dict) -> str | None:
+    """The detector model a job names (docs/adr/0040): an opening's args.model, a detection's model."""
+    args = payload.get("args")
+    if isinstance(args, dict) and args.get("mode") == "assisted":
+        return args.get("model")
+    return payload.get("model") if isinstance(payload.get("model"), str) else None
+
 class PgJobStore:
     def __init__(self, engine: Engine, stale_seconds: float = 60.0, max_attempts: int = 3,
                  clock: Callable[[], float] = time.time) -> None:
@@ -56,7 +64,7 @@ class PgJobStore:
                     pg_insert(JobRow)
                     .values(id=job_id, kind=kind, queue=queue, title=title, state="queued", progress=0.0,
                             message="", cache_key=dedupe, owner_id=payload.get("owner_id"),
-                            payload={**payload, "job_id": job_id})
+                            model=job_model(payload), payload={**payload, "job_id": job_id})
                     .on_conflict_do_nothing(index_elements=[JobRow.cache_key], index_where=ACTIVE)
                     .returning(JobRow.id)).scalar()
                 if made is not None:

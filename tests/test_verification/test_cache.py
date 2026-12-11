@@ -15,6 +15,7 @@ from detection.fov import describe
 from ingestion.folder import FolderSequence, folder_key
 from pipeline.detect_track import current_meta, save_results
 from pipeline.session_builder import build_session
+from tests.model_registry import use_registry, write_registry
 from verification import cache
 
 AZ = describe("azimuth")    # the mode "auto" resolves to for a folder (no calibration)
@@ -44,10 +45,11 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(detection.paths, "DEFAULT_CFG", cfg)
     monkeypatch.setattr(detection.paths, "DEFAULT_CKPT", ckpt)
     monkeypatch.setattr(cache, "_warned", set())
+    use_registry(monkeypatch, write_registry(tmp_path / "registry.yaml", {"test": (cfg, ckpt)}))   # the default model
 
     calls = []
 
-    def fake_track(seq, indices, threshold, fov="auto"):
+    def fake_track(seq, indices, threshold, fov="auto", **_):
         calls.append(threshold)
         return [[box(100 + i, score=0.95)] for i in indices]
 

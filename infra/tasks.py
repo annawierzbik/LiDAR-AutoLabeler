@@ -70,8 +70,9 @@ def export_blobs() -> BlobStore:
 # ------------------------------------------------------------------ detect_track
 def detect_track_payload(args) -> dict:
     """The JSON payload of a detect_track job for session-builder arguments."""
-    out = {k: getattr(args, k) for k in ("folder", "data_root", "split", "sequence", "start", "stop", "threshold",
-                                        "fov", "use_cache_without_weights")}
+    out = {k: getattr(args, k, None) for k in ("folder", "data_root", "split", "sequence", "start", "stop",
+                                               "threshold", "fov", "use_cache_without_weights")}
+    out["model"] = getattr(args, "model", None)
     for k in ("blob_prefix", "frames"):                  # an API sequence: its storage and frame list
         if getattr(args, k, None):
             out[k] = getattr(args, k)
@@ -81,7 +82,7 @@ def detect_track_payload(args) -> dict:
 def detect_track(payload: dict, ctx: TaskContext) -> dict:
     from detection.fov import sequence_mode
     from infra.sequences import open_blob_sequence
-    from infra.worker_detector import get_detector, make_for_job, release
+    from infra.worker_detector import ModelUnavailable, make_for_job, release, use_detector
     from pipeline.detect_track import (
         Cancelled,
         current_meta,
@@ -93,32 +94,48 @@ def detect_track(payload: dict, ctx: TaskContext) -> dict:
         cache_key_name,
         file_names,
         has_split,
+        model_entry,
+        threshold_of,
     )
     from verification import cache
 
-    args = Namespace(**payload)
+    args = Namespace(**{"model": None, **payload})
     seq = open_blob_sequence(args)
     _, name, legacy = file_names(args)
     stop = min(args.stop if args.stop is not None else len(seq), len(seq))
     want = range(args.start, stop)
     if len(want) == 0:
         raise ValueError(f"Empty frame range {args.start}..{args.stop} (the sequence has {len(seq)} frames)")
-    meta = current_meta(args.threshold, sequence_mode(seq, args.fov), args.split if has_split(args) else None)
+    try:
+        model = model_entry(args).id
+    except KeyError as exc:
+        raise TaskFailed(str(exc)) from None
+    threshold = threshold_of(args)
+    meta = current_meta(threshold, sequence_mode(seq, args.fov), args.split if has_split(args) else None, model)
     if _find_cached(name, want, meta, args.use_cache_without_weights, legacy) is not None:
         ctx.progress(1.0, "found in the detection cache")
         return {"cached": True, "frames": len(want)}
-    ctx.progress(0.0, "loading the detector")
-    keep = getattr(ctx, "keeps_detector", False)
-    detector = get_detector(meta, args.fov) if keep else make_for_job(meta, args.fov)
+    ctx.progress(0.0, f"loading the detector ({model})")
+
+    def run(detector):
+        return track_sequence(seq, want, threshold, args.fov, detector=detector,
+                              should_stop=ctx.should_stop, progress=lambda f: ctx.progress(f, "detecting"))
+
     try:
-        results = track_sequence(seq, want, args.threshold, args.fov, detector=detector,
-                                 should_stop=ctx.should_stop, progress=lambda f: ctx.progress(f, "detecting"))
+        if getattr(ctx, "keeps_detector", False):
+            with use_detector(model, args.fov) as detector:
+                results = run(detector)
+        else:
+            detector = make_for_job(model, args.fov)
+            try:
+                results = run(detector)
+            finally:
+                detector = None                                     # the only reference
+                release()
+    except ModelUnavailable as exc:
+        raise TaskFailed(str(exc)) from None
     except Cancelled as exc:
         raise JobCancelled(str(exc)) from None
-    finally:
-        if not keep:
-            detector = None                                         # the only reference
-            release()
     blobs = results_blobs()
     key = cache.output_key(blobs, cache_key_name(name, want, len(seq)), meta)
     write_results(blobs, key, want, results, meta)
@@ -127,13 +144,14 @@ def detect_track(payload: dict, ctx: TaskContext) -> dict:
 
 # ------------------------------------------------------------------ open_session
 def open_session_payload(spec: dict, owner_id: int, sequence_id: int, mode: str = "assisted",
-                         start: int = 0, stop: int | None = None) -> dict:
-    """Payload of an open_session(_manual) job: session-builder arguments of the sequence `spec`.
+                         start: int = 0, stop: int | None = None, model: str | None = None) -> dict:
+    """Payload of an open_session(_manual) job: session-builder arguments of the sequence `spec`
+    (with the registry id of the model in assisted mode; None in manual mode).
     It names no browser tab, so tabs of one owner opening the same sequence, mode and range at the
     same time get the same job (one detection run; review after phase 4)."""
     from pipeline.session_builder import make_args
 
-    args = make_args(**spec, mode=mode, start=start, stop=stop)
+    args = make_args(**spec, mode=mode, start=start, stop=stop, model=model if mode == "assisted" else None)
     return {"args": vars(args), "owner_id": owner_id, "sequence_id": sequence_id}
 
 
@@ -151,17 +169,15 @@ def open_session_kind(mode: str) -> str:
 
 def open_session(payload: dict, ctx: TaskContext) -> dict:
     """cpu queue. Resume the owner's session, or build it in manual mode or from the detection
-    cache (judged with the GPU workers' published model fingerprint); if it needs a detection run,
-    submit open_session_detect (gpu queue) with the same payload and return {"next_job": id}:
-    the tab follows that job."""
-    from infra.worker_detector import published_fingerprint
+    cache (judged with the recorded hashes of the job's model, docs/adr/0040: no GPU worker is
+    needed for that); if it needs a detection run, submit open_session_detect (gpu queue) with the
+    same payload and return {"next_job": id}: the tab follows that job."""
 
     def detect(a) -> None:
         raise NeedsDetection()
 
-    fingerprint = published_fingerprint()        # None: no GPU worker refreshed it lately (TTL)
     try:
-        return _open(payload, ctx, detect, fingerprint, use_cache=fingerprint is not None)
+        return _open(payload, ctx, detect, recorded=True)
     except NeedsDetection:
         nxt = ctx.submit("open_session_detect", payload, title="detection", reuse_done=opening_reusable)
         ctx.progress(1.0, "waiting for detection on the gpu queue")
@@ -170,37 +186,34 @@ def open_session(payload: dict, ctx: TaskContext) -> dict:
 
 def open_session_detect(payload: dict, ctx: TaskContext) -> dict:
     """gpu queue: open_session with detection + tracking right here, in this job, when the cache
-    has no result for this worker's model."""
-    from infra.worker_detector import publish_fingerprint
-
-    publish_fingerprint()
+    has no result for the job's model."""
 
     def detect(a) -> None:
         detect_track(detect_track_payload(a), ctx)
 
-    return _open(payload, ctx, detect, None)
+    return _open(payload, ctx, detect, recorded=False)
 
 
-def _open(payload: dict, ctx: TaskContext, detect, detector: dict | None, use_cache: bool = True) -> dict:
+def _open(payload: dict, ctx: TaskContext, detect, recorded: bool, use_cache: bool = True) -> dict:
     """Make sure the owner's session of the sequence exists (resume, manual, cached detections or
     `detect`) and return what a request needs to serve it."""
     from infra.settings import make_session_store
     from pipeline.session_builder import prepare
 
-    args = Namespace(**payload["args"], owner=payload["owner_id"])
+    args = Namespace(**{"model": None, **payload["args"]}, owner=payload["owner_id"])
     store = make_session_store()
     if ctx.should_stop():
         raise JobCancelled("cancelled")
     try:
-        _, key = prepare(args, store, detect, detector, use_cache)
-    except (FileNotFoundError, ValueError) as exc:
+        _, key = prepare(args, store, detect, recorded, use_cache)
+    except (FileNotFoundError, ValueError, KeyError) as exc:
         raise TaskFailed(str(exc)) from None
     if hasattr(store, "set_owner"):
         store.set_owner(key, payload["owner_id"], payload["sequence_id"])
     s = store.load(key)
     ctx.progress(1.0, "ready")
     return {"session_key": key, "num_frames": s.num_frames, "frame_offset": s.frame_offset,
-            "sequence": s.sequence}
+            "sequence": s.sequence, "model": s.model}
 
 
 # ------------------------------------------------------------------------ export

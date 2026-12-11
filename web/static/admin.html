@@ -56,7 +56,7 @@
 <main>
   <div id="who"><a href="/">Sequences</a><span id="me"></span><button id="logout">Log out</button></div>
   <h1>Admin</h1>
-  <p class="lead">Users, sequences, jobs and sessions of everyone.</p>
+  <p class="lead">Users, sequences, jobs, sessions and detector models.</p>
   <div class="msg err" id="denied" role="alert" hidden></div>
 
   <div id="panel" hidden>
@@ -93,8 +93,15 @@
 
     <section aria-labelledby="hSessions">
       <h2 id="hSessions">Sessions</h2>
-      <table aria-label="Sessions"><thead><tr><th>Owner</th><th>Sequence</th><th>Mode</th><th>Status</th><th>Last change</th></tr></thead><tbody id="sessions"></tbody></table>
+      <table aria-label="Sessions"><thead><tr><th>Owner</th><th>Sequence</th><th>Mode</th><th>Model</th><th>Status</th><th>Last change</th></tr></thead><tbody id="sessions"></tbody></table>
       <div class="pager" id="sessionsPager"></div>
+    </section>
+
+    <section aria-labelledby="hModels">
+      <h2 id="hModels">Detector models</h2>
+      <p class="hint">The model registry (detection/registry.yaml), read-only. Availability as the server sees it: the models the running GPU workers published.</p>
+      <table aria-label="Detector models"><thead><tr><th>Id</th><th>Name</th><th>Classes</th><th class="num">Threshold</th><th>Available</th><th>Checkpoint</th></tr></thead><tbody id="models"></tbody></table>
+      <div class="msg" id="modelMsg" role="status"></div>
     </section>
   </div>
 </main>
@@ -256,9 +263,21 @@ document.addEventListener('visibilitychange', refreshJobs);
 const sessionsTable = pagedTable('/api/v1/sessions', 'sessions', 'sessionsPager', (items, body) => {
   for (const s of items) {
     const seq = s.sequence_id != null && names.seqs.has(s.sequence_id) ? names.seqs.get(s.sequence_id) : (s.sequence ?? '—');
-    body.appendChild(row([td(owner(s.owner_id)), td(seq), td(s.mode ?? '—'), td(s.status), td(age(s.updated_at))]));
+    body.appendChild(row([td(owner(s.owner_id)), td(seq), td(s.mode ?? '—'), td(s.model_name ?? '—'), td(s.status),
+                          td(age(s.updated_at))]));
   }
 }, 'No sessions.');
+
+// ----------------------------------------------------------------------- models
+async function loadModels() {
+  const body = $('models'); body.replaceChildren();
+  for (const m of (await getJson('/api/v1/models')).items) {
+    const avail = m.available === true ? 'yes' : m.available === false ? `no: ${m.reason}` : `unknown: ${m.reason}`;
+    body.appendChild(row([td(m.id + (m.default ? ' (default)' : '')), td(m.name), td(m.classes.join(', ')),
+                          td(`${m.score_threshold} / hints ${m.hint_min_score}`, 'num'), td(avail),
+                          td(m.checkpoint_hash.slice(0, 8))]));
+  }
+}
 
 // ------------------------------------------------------------------------ start
 $('logout').onclick = logout;
@@ -274,7 +293,8 @@ $('logout').onclick = logout;
     }
     await Promise.all([loadAll('/api/v1/users', names.users, 'username'), loadAll('/api/v1/sequences', names.seqs, 'name')]);
     $('panel').hidden = false;
-    await Promise.all([users.load(), seqs.load(), sessionsTable.load()]);
+    await Promise.all([users.load(), seqs.load(), sessionsTable.load(),
+                       loadModels().catch(e => say($('modelMsg'), errorText(e), 'err'))]);
     refreshJobs();
   } catch (e) {
     if (e.status === 403) { $('denied').hidden = false; $('denied').textContent = 'This page is for administrators.'; }

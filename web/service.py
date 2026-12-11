@@ -61,6 +61,15 @@ def point_bytes(points: PointSource, cache: PointCache | None, cache_key, index:
     return data
 
 
+def _model_name(model: str | None) -> str | None:
+    """Display name of a registry model id ("unknown model" for a session whose model is unknown)."""
+    if model is None:
+        return None
+    from detection.registry import get_registry
+
+    return get_registry().name_of(model)
+
+
 class ReviewService:
     def __init__(self, session: AnnotationSession, store: SessionStore, key: str, points: PointSource,
                  sequence=None, point_cache: PointCache | None = None) -> None:
@@ -91,6 +100,8 @@ class ReviewService:
         return {
             "sequence": s.sequence,
             "mode": s.mode,
+            "model": s.model,
+            "model_name": _model_name(s.model),
             "frame": frame,
             "num_frames": s.num_frames,
             "revision": s.revision,

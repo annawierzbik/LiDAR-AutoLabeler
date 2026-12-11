@@ -62,7 +62,9 @@
 
     <h2>Your sequences</h2>
     <p class="hint"><label>Open in mode <select id="mode" aria-label="Mode">
-      <option value="assisted">assisted (proposed boxes)</option><option value="manual">manual (no detector)</option></select></label></p>
+      <option value="assisted">assisted (proposed boxes)</option><option value="manual">manual (no detector)</option></select></label>
+      <label id="modelLabel">&nbsp;with detector <select id="model" aria-label="Detector"></select></label></p>
+    <p class="hint" id="modelInfo" role="note"></p>
     <ul id="seqs"></ul>
     <p class="hint" id="noSeqs" hidden>No sequences yet: upload one below.</p>
     <div class="msg" id="openMsg" role="status"></div>
@@ -111,6 +113,8 @@ const store = {
 // the job's progress is shown, and Cancel stops it (detection stops at the next frame).
 function describeProgress(p) {
   if (!p) return 'Loading the sequence...';
+  if (p.state === 'queued' && p.message && p.message.startsWith('waiting for a GPU worker'))
+    return 'Waiting for a GPU worker: no GPU worker is running now. The detection job is queued and starts when one is.';
   if (p.state === 'queued') return 'Waiting for a free worker...' + (p.attempts > 0 ? ` (attempt ${p.attempts + 1})` : '');
   if (p.state === 'cancelling') return 'Stopping...';
   if (p.message === 'detecting') return `Detecting objects: ${Math.round(p.fraction * 100)}%`;
@@ -134,7 +138,9 @@ async function openSequence(seq) {
   const buttons = document.querySelectorAll('#seqs button');
   for (const b of buttons) b.disabled = true;
   try {
-    const { sid } = await postJson('/api/v1/tabs', { sequence_id: seq.id, mode: $('mode').value });
+    const body = { sequence_id: seq.id, mode: $('mode').value };
+    if (body.mode === 'assisted' && $('model').value) body.model = $('model').value;
+    const { sid } = await postJson('/api/v1/tabs', body);
     await openWhenReady(sid, $('openMsg'));
   } catch (e) { say($('openMsg'), e.message, 'err'); }
   for (const b of buttons) b.disabled = false;
@@ -181,8 +187,42 @@ $('register').onclick = async () => {
   $('register').disabled = false;
 };
 
+// ------------------------------------------------------------------- detector models
+// Only in assisted mode. Unavailable models are disabled with their reason; when no GPU worker has
+// published its models the status is unknown: the choice is allowed (a cached result opens at once,
+// otherwise the detection job waits in the queue for a GPU worker).
+let models = [];
+function modelText(m) {
+  if (m.available === false) return `${m.name} (unavailable: ${m.reason})`;
+  if (m.available === null) return `${m.name} (status unknown, GPU worker unavailable)`;
+  return m.name + (m.default ? ' (default)' : '');
+}
+function showModelInfo() {
+  const m = models.find(x => x.id === $('model').value);
+  $('modelInfo').textContent = m && $('mode').value === 'assisted'
+    ? m.description + (m.available === null ? ' Status unknown, GPU worker unavailable: a sequence detected before opens at once, otherwise detection waits for a GPU worker.' : '')
+    : '';
+}
+async function loadModels() {
+  models = (await getJson('/api/v1/models')).items;
+  const sel = $('model'); sel.replaceChildren();
+  for (const m of models) {
+    const o = document.createElement('option');
+    o.value = m.id; o.textContent = modelText(m); o.disabled = m.available === false;
+    sel.appendChild(o);
+  }
+  const usable = models.filter(m => m.available !== false);
+  const remembered = store.get('model', '');
+  const pick = usable.find(m => m.id === remembered) || usable.find(m => m.default) || usable[0];
+  if (pick) sel.value = pick.id;
+  showModelInfo();
+}
+function showModelChoice() { $('modelLabel').hidden = $('mode').value !== 'assisted'; showModelInfo(); }
+
 $('mode').value = store.get('mode', 'assisted');
-$('mode').onchange = () => store.set('mode', $('mode').value);
+$('mode').onchange = () => { store.set('mode', $('mode').value); showModelChoice(); };
+$('model').onchange = () => { store.set('model', $('model').value); showModelInfo(); };
+showModelChoice();
 $('logout').onclick = logout;
 
 (async function start() {
@@ -199,7 +239,7 @@ $('logout').onclick = logout;
         $('regOwner').appendChild(o);
       }
     }
-    await loadSequences();
+    await Promise.all([loadSequences(), loadModels()]);
   } catch (e) { if (e.status !== 401) say($('openMsg'), e.message, 'err'); }
 })();
 

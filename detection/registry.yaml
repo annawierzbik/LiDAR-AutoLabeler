@@ -1,0 +1,70 @@
+# Detector models of the application (docs/adr/0040). Read by detection/registry.py.
+#
+# Paths are relative to the repository root (/app in the images). config_hash / checkpoint_hash are
+# the recorded fingerprints (verification.cache.config_hash / file_hash): a model is available only
+# when both files exist and match them. score_threshold = system threshold (detections at or above
+# it are tracked into proposals); hint_min_score = lower bound of the hints (docs/adr/0041).
+# Only PointPillars has thresholds chosen on data (E3: 0.6, ADR 0037; E10: 0.4, ADR 0039); the other
+# models use the same values untuned (E4: their score distributions differ, most for PV-RCNN).
+default: pointpillars
+models:
+  - id: pointpillars
+    name: PointPillars (KITTI, OpenPCDet zoo)
+    description: OpenPCDet model-zoo PointPillars trained on the whole KITTI 3D train split (3712 frames). The default.
+    config: OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml
+    checkpoint: checkpoints/pointpillar_7728.pth
+    classes: [Car, Pedestrian, Cyclist]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: e39199f912022cf9
+    checkpoint_hash: 15ffe9d9c348af93
+  - id: pointpillars_clean
+    name: PointPillars (KITTI, clean training split)
+    description: PointPillars trained on train_clean (2255 frames, no raw drives shared with the tracking sequences; ADR 0029). The system of the experiments E1-E10.
+    config: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml
+    checkpoint: OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth
+    classes: [Car, Pedestrian, Cyclist]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: 1325212f227d204d
+    checkpoint_hash: 8a36afd446665503
+  - id: second
+    name: SECOND (KITTI, OpenPCDet zoo)
+    description: OpenPCDet model-zoo SECOND trained on the KITTI 3D train split (E4, E6). Threshold not tuned for it.
+    config: OpenPCDet/tools/cfgs/kitti_models/second.yaml
+    checkpoint: checkpoints/model_zoo/second.pth
+    classes: [Car, Pedestrian, Cyclist]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: d846e512b2a7db8d
+    checkpoint_hash: e779f35c764e0b5e
+  - id: pv_rcnn
+    name: PV-RCNN (KITTI, OpenPCDet zoo)
+    description: OpenPCDet model-zoo PV-RCNN trained on the KITTI 3D train split (E4). Threshold not tuned for it; its score distribution differs most (E4).
+    config: OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml
+    checkpoint: checkpoints/model_zoo/pv_rcnn.pth
+    classes: [Car, Pedestrian, Cyclist]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: e776473b341d2696
+    checkpoint_hash: e1b321e093223f2f
+  - id: voxel_rcnn_car
+    name: Voxel R-CNN (KITTI, OpenPCDet zoo) - cars only
+    description: OpenPCDet model-zoo Voxel R-CNN trained on the KITTI 3D train split for cars only (E4). Detects no pedestrians or cyclists.
+    config: OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml
+    checkpoint: checkpoints/model_zoo/voxel_rcnn_car.pth
+    classes: [Car]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: e7ccc8e4cc4caa96
+    checkpoint_hash: 3543eb1ac7d94506
+  - id: pointpillars_nuscenes
+    name: PointPillars fine-tuned on nuScenes
+    description: Clean PointPillars fine-tuned on 67 nuScenes trainval scenes (E9, ADR 0038, all scenes, seed 666). Evaluated only on the 10 nuScenes mini scenes.
+    config: OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml
+    checkpoint: OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed666/pointpillar_e9_all_seed666.pth
+    classes: [Car, Pedestrian, Cyclist]
+    score_threshold: 0.6
+    hint_min_score: 0.4
+    config_hash: 1325212f227d204d
+    checkpoint_hash: e745f3304e02dada

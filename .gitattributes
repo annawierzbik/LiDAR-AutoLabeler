@@ -7,3 +7,6 @@ docker-compose*.yml text eol=lf
 *.patch -text
 # vendored third-party files are stored byte for byte
 web/static/vendor/swagger-ui-*/** -text
+
+# fake detector models of the tests: their hashes are recorded in tests/fake_models/registry.yaml
+tests/fake_models/** -text

@@ -30,6 +30,8 @@ x-app-env: &app-env
   LAL_EXPORT_TTL_HOURS: ${LAL_EXPORT_TTL_HOURS:-24}
   LAL_EXPORT_PRUNE_MINUTES: ${LAL_EXPORT_PRUNE_MINUTES:-15}
   LAL_ASSISTED_MODE: ${LAL_ASSISTED_MODE:-false}      # true only together with --profile gpu
+  LAL_DEFAULT_DETECTOR: ${LAL_DEFAULT_DETECTOR:-pointpillars}    # registry id (detection/registry.yaml, ADR 0040)
+  LAL_DETECTOR_IDLE_SECONDS: ${LAL_DETECTOR_IDLE_SECONDS:-600}  # the GPU worker frees its model after this idle time
   LAL_ACCESS_TOKEN_MINUTES: ${LAL_ACCESS_TOKEN_MINUTES:-15}
   LAL_REFRESH_TOKEN_DAYS: ${LAL_REFRESH_TOKEN_DAYS:-7}
   LAL_LOG_FORMAT: ${LAL_LOG_FORMAT:-json}
@@ -142,7 +144,8 @@ services:
       dockerfile: deploy/Dockerfile.gpu
     volumes:
       - ${LAL_DATA_DIR:-./deploy/empty-data}:/data:ro
-      # the weights are mounted, not baked in: <dir>/pointpillar_7728.pth (detection/paths.py)
+      # the weights are mounted, not baked in: the checkpoints/ paths of detection/registry.yaml
+      # (pointpillar_7728.pth, model_zoo/*.pth); missing ones make their model unavailable (ADR 0040)
       - ${LAL_MODELS_DIR:-./checkpoints}:/app/checkpoints:ro
     deploy:
       resources:

@@ -6,6 +6,7 @@ fastapi==0.161.1
 uvicorn==0.54.0
 pydantic-settings==2.16.3
 PyJWT==2.15.1
+PyYAML==6.0.3            # the detector model registry (detection/registry.yaml, ADR 0040)
 argon2-cffi==23.1.0
 sqlalchemy==2.0.36
 alembic==1.14.0

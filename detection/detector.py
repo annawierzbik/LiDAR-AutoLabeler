@@ -1,4 +1,4 @@
-"""OpenPCDet PointPillars wrapped behind a minimal interface.
+"""OpenPCDet detectors (PointPillars by default) wrapped behind a minimal interface.
 
     detector = Detector()
     boxes = detector.predict(frame)      # List[BoundingBox3D] in LiDAR frame
@@ -31,7 +31,9 @@ from ingestion.frame import Frame
 if str(OPENPCDET_ROOT) not in sys.path:  # allows use without `pip install -e`
     sys.path.insert(0, str(OPENPCDET_ROOT))
 
-from pcdet.config import cfg, cfg_from_yaml_file
+from easydict import EasyDict
+from pcdet.config import cfg as _global_cfg
+from pcdet.config import cfg_from_yaml_file
 from pcdet.datasets import DatasetTemplate
 from pcdet.models import build_network, load_data_to_gpu
 from pcdet.utils import common_utils
@@ -46,6 +48,38 @@ def _chdir(path: Path) -> Iterator[None]:
         yield
     finally:
         os.chdir(old)
+
+
+class CheckpointMismatch(RuntimeError):
+    """The checkpoint does not fill every parameter of the model built from the config."""
+
+
+def model_config(cfg_file: Path) -> EasyDict:
+    """The config of one model in its own EasyDict (docs/adr/0040). OpenPCDet's `cfg_from_yaml_file`
+    into the process-wide `pcdet.config.cfg` merges every model into the same object, so a second
+    model inherited stale keys of the first (docs/known_issues.md); here each detector starts from
+    the global defaults (ROOT_DIR, LOCAL_RANK) only, and the global config is never written."""
+    config = EasyDict({"ROOT_DIR": _global_cfg.ROOT_DIR, "LOCAL_RANK": _global_cfg.LOCAL_RANK})
+    with _chdir(cfg_file.parents[2]):  # .../tools
+        cfg_from_yaml_file(str(cfg_file), config)
+    return config
+
+
+def load_checkpoint_strict(model, checkpoint: Path, logger, to_cpu: bool) -> int:
+    """OpenPCDet's load_params_from_file, but every parameter of the model must be loaded
+    (it loads with strict=False and only logs "loaded n/m"): CheckpointMismatch otherwise.
+    Returns the number of loaded tensors."""
+    logger.info("==> Loading parameters from checkpoint %s to %s", checkpoint, "CPU" if to_cpu else "GPU")
+    state = torch.load(str(checkpoint), map_location=torch.device("cpu") if to_cpu else None)
+    model_state, loaded = model._load_state_dict(state["model_state"], strict=False)
+    missing = [k for k in model_state if k not in loaded]
+    if missing:
+        raise CheckpointMismatch(
+            f"checkpoint {checkpoint} loaded {len(loaded)} of {len(model_state)} model parameters "
+            f"(not loaded, first {min(5, len(missing))}: {', '.join(missing[:5])}); config and weights do not belong "
+            "together")
+    logger.info("==> Done (loaded %d/%d)", len(loaded), len(model_state))
+    return len(loaded)
 
 
 class _InMemoryDataset(DatasetTemplate):
@@ -73,7 +107,8 @@ class _InMemoryDataset(DatasetTemplate):
 
 
 class Detector:
-    """PointPillars (Car / Pedestrian / Cyclist) trained on KITTI 3D detection."""
+    """An OpenPCDet detector (default: the zoo PointPillars, Car / Pedestrian / Cyclist, KITTI).
+    Several detectors, also of different models, can live in one process (own config each)."""
 
     def __init__(
         self,
@@ -101,8 +136,7 @@ class Detector:
         self.last_fov: str | None = None  # resolved mode of the last predict() call
         self.logger = common_utils.create_logger()
 
-        with _chdir(cfg_file.parents[2]):  # .../tools
-            cfg_from_yaml_file(str(cfg_file), cfg)
+        cfg = self.cfg = model_config(cfg_file)
         cfg.MODEL.POST_PROCESSING.SCORE_THRESH = score_threshold
         self.class_names: list[str] = list(cfg.CLASS_NAMES)
 
@@ -110,9 +144,7 @@ class Detector:
         self.model = build_network(
             model_cfg=cfg.MODEL, num_class=len(self.class_names), dataset=self.dataset
         )
-        self.model.load_params_from_file(
-            filename=str(checkpoint), logger=self.logger, to_cpu=(device == "cpu")
-        )
+        self.loaded_parameters = load_checkpoint_strict(self.model, checkpoint, self.logger, device == "cpu")
         self.model.to(device)
         self.model.eval()
 

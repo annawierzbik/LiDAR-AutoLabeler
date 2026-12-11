@@ -36,6 +36,7 @@ Status: accepted (phase 3)
   `detect_track` job.
 - **One detector per GPU worker process** (`infra/worker_detector.py`): a process loads the configuration
   of `LAL_WORKER_DETECTOR_*` (config, checkpoint, score threshold, factory) once, on its first job.
+  (Superseded by ADR 0040: a worker holds one model of the registry at a time and switches on demand.)
   A job whose cache metadata needs another configuration fails with a message naming both; it never
   runs on the wrong model. The FOV crop is a per-job setting of the loaded detector.
 - **Cooperative cancellation** (plan of ADR 0014): `should_stop()` is checked before every frame; a

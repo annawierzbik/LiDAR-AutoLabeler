@@ -250,3 +250,128 @@ def test_the_detector_of_a_session_is_stored_with_its_metadata(pg_engine):
     store.create("with_detector", s)
     store.create("without", AnnotationSession.from_tracking("0000", [[box(10)]]))
     assert store.load("with_detector").detector == s.detector and store.load("without").detector is None
+
+
+ZOO = {"detector_config_hash": "e39199f912022cf9", "checkpoint_hash": "15ffe9d9c348af93", "score_threshold": 0.6}
+SECOND = {"detector_config_hash": "d846e512b2a7db8d", "checkpoint_hash": "e779f35c764e0b5e", "score_threshold": 0.6}
+
+
+def _insert_0005_session(c, key, doc, frames=True):
+    from sqlalchemy import text
+
+    c.execute(text("INSERT INTO sessions (key, document, revision, status) VALUES (:k, CAST(:d AS jsonb), 1, 'open')"),
+              {"k": key, "d": json.dumps(doc)})
+    if frames:
+        c.execute(text("INSERT INTO session_frames (session_key, frame, annotations) VALUES (:k, 0, '[]'::jsonb)"),
+                  {"k": key})
+        c.execute(text("INSERT INTO session_history (session_key, stack, label, frames) "
+                       "VALUES (:k, 'undo', 'accept', '{}'::jsonb)"), {"k": key})
+        c.execute(text("INSERT INTO session_events (session_key, t, action, frame, detail) "
+                       "VALUES (:k, 1.0, 'accept', 0, '{}'::jsonb)"), {"k": key})
+
+
+def _rows(c, sql):
+    from sqlalchemy import text
+
+    return [tuple(r) for r in c.execute(text(sql)).all()]
+
+
+def test_migration_0006_puts_the_model_into_assisted_sessions_and_back(fresh_db_url):
+    """ADR 0040: assisted sessions get the model that generated them (detector record -> registry
+    hashes frozen in the migration) or "unknown", and their key the model suffix; children, job
+    session keys and the session key in job results follow; the downgrade restores everything."""
+    from sqlalchemy import create_engine, text
+
+    from infra.migrate import downgrade, upgrade
+
+    upgrade(fresh_db_url, "0005")
+    base = {"version": 2, "sequence": "0000", "frame_offset": 0, "num_frames": 1, "next_track_id": 0}
+    engine = create_engine(fresh_db_url)
+    with engine.begin() as c:
+        _insert_0005_session(c, "u1_training_0000_assisted", {**base, "mode": "assisted", "detector": ZOO})
+        _insert_0005_session(c, "u1_training_0001_assisted", {**base, "mode": "assisted", "detector": SECOND})
+        _insert_0005_session(c, "u1_training_0002_assisted", {**base, "mode": "assisted"})           # no record
+        _insert_0005_session(c, "u1_training_0003_assisted", {**base, "mode": "assisted",
+                                                              "detector": {**ZOO, "checkpoint_hash": "other"}})
+        _insert_0005_session(c, "u1_training_0000_manual", {**base, "mode": "manual"})
+        c.execute(text("INSERT INTO jobs (id, kind, title, state, progress, message, result, session_key, payload) "
+                       "VALUES ('j1', 'open_session', '', 'done', 1.0, '', "
+                       "CAST(:r AS jsonb), 'u1_training_0000_assisted', '{}'::jsonb)"),
+                  {"r": json.dumps({"session_key": "u1_training_0000_assisted", "num_frames": 1})})
+        c.execute(text("INSERT INTO jobs (id, kind, title, state, progress, message, result, payload) "
+                       "VALUES ('j2', 'open_session', '', 'done', 1.0, '', CAST(:r AS jsonb), '{}'::jsonb)"),
+                  {"r": json.dumps({"session_key": "u1_training_0000_manual"})})
+    before = {t: _rows(engine.connect(), f"SELECT count(*) FROM {t}") for t in
+              ("session_frames", "session_history", "session_events")}
+
+    upgrade(fresh_db_url, "0006")
+    with engine.connect() as c:
+        sessions = dict(_rows(c, "SELECT key, model FROM sessions"))
+        docs = dict(_rows(c, "SELECT key, document ->> 'model' FROM sessions"))
+        children = {t: _rows(c, f"SELECT DISTINCT session_key FROM {t} ORDER BY 1") for t in
+                    ("session_frames", "session_history", "session_events")}
+        jobs = _rows(c, "SELECT id, session_key, result ->> 'session_key', model FROM jobs ORDER BY id")
+    assert sessions == {"u1_training_0000_assisted_pointpillars": "pointpillars",
+                        "u1_training_0001_assisted_second": "second",
+                        "u1_training_0002_assisted_unknown": "unknown",
+                        "u1_training_0003_assisted_unknown": "unknown",
+                        "u1_training_0000_manual": None}
+    assert docs == sessions
+    assert children["session_frames"] == [(k,) for k in sorted(sessions)]          # renamed by ON UPDATE CASCADE
+    assert children["session_events"] == children["session_history"] == children["session_frames"]
+    assert jobs == [("j1", "u1_training_0000_assisted_pointpillars", "u1_training_0000_assisted_pointpillars",
+                     "pointpillars"), ("j2", None, "u1_training_0000_manual", None)]
+    loaded = PgSessionStore(engine).load("u1_training_0001_assisted_second")
+    assert loaded.model == "second" and loaded.detector == SECOND
+
+    downgrade(fresh_db_url, "0005")
+    with engine.connect() as c:
+        keys = sorted(r[0] for r in _rows(c, "SELECT key FROM sessions"))
+        cols = {r[0] for r in _rows(c, "SELECT column_name FROM information_schema.columns WHERE table_name = 'sessions'")}
+        jobs = _rows(c, "SELECT id, session_key, result ->> 'session_key' FROM jobs ORDER BY id")
+        docs = _rows(c, "SELECT count(*) FROM sessions WHERE document ? 'model'")
+        after = {t: _rows(c, f"SELECT count(*) FROM {t}") for t in ("session_frames", "session_history", "session_events")}
+    assert keys == ["u1_training_0000_assisted", "u1_training_0000_manual", "u1_training_0001_assisted",
+                    "u1_training_0002_assisted", "u1_training_0003_assisted"]
+    assert "model" not in cols and docs == [(0,)] and after == before
+    assert jobs == [("j1", "u1_training_0000_assisted", "u1_training_0000_assisted"),
+                    ("j2", None, "u1_training_0000_manual")]
+    engine.dispose()
+
+
+def test_migration_0006_downgrade_refuses_when_two_models_share_a_sequence(fresh_db_url):
+    from sqlalchemy import create_engine
+
+    from infra.migrate import downgrade, upgrade
+
+    upgrade(fresh_db_url, "0005")
+    engine = create_engine(fresh_db_url)
+    base = {"version": 2, "sequence": "0000", "frame_offset": 0, "num_frames": 1, "next_track_id": 0, "mode": "assisted"}
+    with engine.begin() as c:
+        _insert_0005_session(c, "u1_training_0000_assisted", {**base, "detector": ZOO})
+    upgrade(fresh_db_url, "0006")
+    store = PgSessionStore(engine)
+    s = AnnotationSession.from_tracking("0000", [[box(10)]])
+    s.model = "second"
+    store.create("u1_training_0000_assisted_second", s)
+    with pytest.raises(Exception, match="downgrade 0006 refused.*u1_training_0000_assisted: "
+                                        "u1_training_0000_assisted_pointpillars, u1_training_0000_assisted_second"):
+        downgrade(fresh_db_url, "0005")
+    with engine.connect() as c:
+        assert sorted(r[0] for r in _rows(c, "SELECT key FROM sessions")) == [
+            "u1_training_0000_assisted_pointpillars", "u1_training_0000_assisted_second"]   # nothing changed
+        assert _rows(c, "SELECT version_num FROM alembic_version") == [("0006",)]
+    engine.dispose()
+
+
+def test_the_model_column_follows_the_session(pg_engine):
+    from sqlalchemy import text
+
+    store = PgSessionStore(pg_engine)
+    s = AnnotationSession.from_tracking("0000", [[box(10)]])
+    s.model = "pv_rcnn"
+    store.create("model_col", s)
+    with pg_engine.connect() as c:
+        assert c.execute(text("SELECT model FROM sessions WHERE key = 'model_col'")).scalar() == "pv_rcnn"
+    assert store.load("model_col").model == "pv_rcnn"
+    assert [r["model"] for r in store.page(None, 100, 0)[0] if r["key"] == "model_col"] == ["pv_rcnn"]
