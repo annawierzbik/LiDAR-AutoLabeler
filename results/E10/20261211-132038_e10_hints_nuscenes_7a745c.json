@@ -1,0 +1,1088 @@
+{
+  "experiment_id": "E10",
+  "run_id": "20261211-132038_e10_hints_nuscenes_7a745c",
+  "timestamp": "2026-12-11T13:20:38+01:00",
+  "git": {
+    "commit": "0e30890ec489979e0999773436b8e7dc1581639f",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E10/20261211-131805_e10_hints_test_49065e.json",
+      "results/E10/20261211-131805_e10_hints_test_49065e.start.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.start.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.start.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.start.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.start.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.start.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.start.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.start.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.start.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.start.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.start.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.start.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.start.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.start.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.start.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.start.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.start.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.start.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.start.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.start.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.start.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.start.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.start.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.start.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.start.json"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+py0e30890",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": "unknown",
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "1229",
+          "memory.total": "12282",
+          "utilization.gpu": "6",
+          "temperature.gpu": "34"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    },
+    "cudnn_at_finish": {
+      "benchmark": true,
+      "deterministic": false
+    }
+  },
+  "config": {
+    "status": "frozen",
+    "written": "2026-12-10",
+    "run": "python -m experiments.run_e10_hints --config experiments/configs/E10_frozen_test.yaml --final --frozen-from 20261210-212842_e10_hints_dev_fabc4f",
+    "note": "Test split, once, the chosen source and configuration only (ADR 0039). B and A+B had no configuration within 1 false hint per frame on dev. Nothing in this file or the code changes before the test run.",
+    "experiment_id": "E10",
+    "seed": 0,
+    "mode": "nuscenes",
+    "sequences": "kitti_tracking_dev_test_v2.json:test",
+    "cache_experiment": "E1",
+    "detector_fov": "auto",
+    "model": "clean_666",
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      }
+    },
+    "system": {
+      "score_threshold": 0.6,
+      "tracker": {
+        "min_hits": 3,
+        "max_age": 5
+      }
+    },
+    "match_iou": 0.3,
+    "reference_e3_run": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2",
+    "distance_bins": [
+      0,
+      20,
+      40,
+      null
+    ],
+    "workers": 4,
+    "A_fixed": {
+      "max_bev_iou_with_system": 0.1
+    },
+    "B_fixed": {
+      "max_range_m": 80.0,
+      "ground": {
+        "candidate_max_z": -1.0,
+        "fit_range": 40.0,
+        "iterations": 200,
+        "inlier_distance": 0.15,
+        "max_tilt_deg": 15.0,
+        "min_height": 0.3,
+        "max_height": 3.0,
+        "fallback_z": -1.73
+      },
+      "size_rules": {
+        "min_height": 0.5,
+        "max_height": 2.6,
+        "ped_max_l": 1.2,
+        "ped_max_w": 1.2,
+        "ped_min_h": 1.0,
+        "cyc_max_l": 2.2,
+        "cyc_max_w": 1.0,
+        "cyc_min_h": 1.0,
+        "car_max_l": 6.0,
+        "car_max_w": 2.5,
+        "car_min_h": 0.8,
+        "car_max_h": 2.2
+      },
+      "max_fraction_in_system_box": 0.5,
+      "temporal_radius_m": 2.0
+    },
+    "grid": {
+      "A": {
+        "s_min": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5
+        ]
+      },
+      "B": {
+        "eps_min": [
+          0.3,
+          0.5
+        ],
+        "eps_per_m": [
+          0.01,
+          0.02
+        ],
+        "min_samples": [
+          5,
+          10,
+          20
+        ],
+        "temporal": [
+          false,
+          true
+        ]
+      }
+    },
+    "selection": {
+      "rule": "Per source (A, B, A+B): the configuration with the largest coverage of missed objects (pooled over dev) among those with on average <= 1 false hint per frame. Ties: fewer false hints per frame, then the more conservative configuration (higher s_min, temporal on, more min_samples, smaller eps_min, smaller eps_per_m). The best source is the one with the largest coverage at budget 1 (ties: fewer false hints per frame). Budgets 0.5 and 2 are reported descriptively.",
+      "main_budget": 1.0,
+      "budgets": [
+        0.5,
+        1.0,
+        2.0
+      ]
+    },
+    "nuscenes": {
+      "variant": "aligned",
+      "models": [
+        "clean_666",
+        "second",
+        "e9_all_seed666"
+      ],
+      "note": "Descriptive only: the parameters chosen on KITTI dev, unchanged; v1.0-mini, aligned, front wedge +-39.75 deg, missed objects on keyframes (tracker on all 10 Hz frames, as E7); no DontCare.",
+      "model_specs": {
+        "clean_666": {
+          "cache_experiment": "E6",
+          "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+          "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+        },
+        "second": {
+          "cache_experiment": "E6",
+          "cfg": "OpenPCDet/tools/cfgs/kitti_models/second.yaml",
+          "weights": "checkpoints/model_zoo/second.pth"
+        },
+        "e9_all_seed666": {
+          "cache_experiment": "E9",
+          "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+          "weights": "OpenPCDet/output/kitti_models_e9/pointpillar_e9_all/seed666/pointpillar_e9_all_seed666.pth"
+        }
+      }
+    },
+    "chosen": {
+      "source": "A",
+      "configuration": {
+        "source": "A",
+        "s_min": 0.4
+      },
+      "name": "A_s0.4"
+    },
+    "chosen_per_source": {
+      "A": {
+        "source": "A",
+        "s_min": 0.4
+      },
+      "B": null,
+      "AB": null
+    },
+    "frozen_from": "20261210-212842_e10_hints_dev_fabc4f"
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": true
+  },
+  "dataset": "nuscenes_mini",
+  "split": "all 10 scenes (descriptive, frozen parameters)",
+  "model": "clean_666+second+e9_all_seed666",
+  "weights": null,
+  "detector_fov": "azimuth",
+  "metrics": {
+    "note": "Descriptive only: the parameters chosen on KITTI dev, unchanged; v1.0-mini, aligned, front wedge +-39.75 deg, missed objects on keyframes (tracker on all 10 Hz frames, as E7); no DontCare.",
+    "results": {
+      "clean_666": {
+        "keyframes": 404,
+        "missed_in_view": 2539,
+        "clear_mot_system": {
+          "scene-0061": {
+            "frames": 39,
+            "gt_objects": 373,
+            "gt_tracks": 49,
+            "num_matches": 22,
+            "iou_sum": 13.941213289052872,
+            "MOTA": 0.04557640750670244,
+            "MOTP_mean_iou": 0.6336915131387669,
+            "recall": 0.058981233243967826,
+            "precision": 0.88,
+            "false_negatives": 351,
+            "false_positives": 3,
+            "id_switches": 2,
+            "fragmentations": 7,
+            "mostly_tracked": 0,
+            "mostly_lost": 47
+          },
+          "scene-0103": {
+            "frames": 40,
+            "gt_objects": 528,
+            "gt_tracks": 64,
+            "num_matches": 48,
+            "iou_sum": 27.963427902672244,
+            "MOTA": 0.06060606060606055,
+            "MOTP_mean_iou": 0.5825714146390051,
+            "recall": 0.09090909090909091,
+            "precision": 0.7619047619047619,
+            "false_negatives": 480,
+            "false_positives": 15,
+            "id_switches": 1,
+            "fragmentations": 7,
+            "mostly_tracked": 0,
+            "mostly_lost": 54
+          },
+          "scene-0553": {
+            "frames": 41,
+            "gt_objects": 280,
+            "gt_tracks": 19,
+            "num_matches": 6,
+            "iou_sum": 3.704038343952986,
+            "MOTA": 0.0035714285714285587,
+            "MOTP_mean_iou": 0.6173397239921643,
+            "recall": 0.02142857142857143,
+            "precision": 0.5454545454545454,
+            "false_negatives": 274,
+            "false_positives": 5,
+            "id_switches": 0,
+            "fragmentations": 0,
+            "mostly_tracked": 0,
+            "mostly_lost": 17
+          },
+          "scene-0655": {
+            "frames": 41,
+            "gt_objects": 292,
+            "gt_tracks": 59,
+            "num_matches": 29,
+            "iou_sum": 17.598401296242304,
+            "MOTA": 0.07876712328767121,
+            "MOTP_mean_iou": 0.6068414240083553,
+            "recall": 0.09931506849315068,
+            "precision": 0.8285714285714286,
+            "false_negatives": 263,
+            "false_positives": 6,
+            "id_switches": 0,
+            "fragmentations": 3,
+            "mostly_tracked": 1,
+            "mostly_lost": 49
+          },
+          "scene-0757": {
+            "frames": 41,
+            "gt_objects": 86,
+            "gt_tracks": 12,
+            "num_matches": 26,
+            "iou_sum": 14.76078865368985,
+            "MOTA": 0.2441860465116279,
+            "MOTP_mean_iou": 0.5677226405265328,
+            "recall": 0.3023255813953488,
+            "precision": 0.896551724137931,
+            "false_negatives": 60,
+            "false_positives": 3,
+            "id_switches": 2,
+            "fragmentations": 5,
+            "mostly_tracked": 0,
+            "mostly_lost": 5
+          },
+          "scene-0796": {
+            "frames": 40,
+            "gt_objects": 116,
+            "gt_tracks": 24,
+            "num_matches": 8,
+            "iou_sum": 5.158496508218878,
+            "MOTA": 0.06034482758620685,
+            "MOTP_mean_iou": 0.6448120635273598,
+            "recall": 0.06896551724137931,
+            "precision": 0.8888888888888888,
+            "false_negatives": 108,
+            "false_positives": 1,
+            "id_switches": 0,
+            "fragmentations": 0,
+            "mostly_tracked": 2,
+            "mostly_lost": 20
+          },
+          "scene-0916": {
+            "frames": 41,
+            "gt_objects": 432,
+            "gt_tracks": 53,
+            "num_matches": 41,
+            "iou_sum": 29.030303065701688,
+            "MOTA": 0.08796296296296291,
+            "MOTP_mean_iou": 0.7080561723341875,
+            "recall": 0.09490740740740741,
+            "precision": 0.9318181818181818,
+            "false_negatives": 391,
+            "false_positives": 3,
+            "id_switches": 0,
+            "fragmentations": 4,
+            "mostly_tracked": 1,
+            "mostly_lost": 41
+          },
+          "scene-1077": {
+            "frames": 41,
+            "gt_objects": 161,
+            "gt_tracks": 36,
+            "num_matches": 7,
+            "iou_sum": 3.713554532474355,
+            "MOTA": 0.037267080745341574,
+            "MOTP_mean_iou": 0.5305077903534793,
+            "recall": 0.043478260869565216,
+            "precision": 0.875,
+            "false_negatives": 154,
+            "false_positives": 1,
+            "id_switches": 0,
+            "fragmentations": 0,
+            "mostly_tracked": 0,
+            "mostly_lost": 32
+          },
+          "scene-1094": {
+            "frames": 40,
+            "gt_objects": 384,
+            "gt_tracks": 43,
+            "num_matches": 37,
+            "iou_sum": 23.229489280126906,
+            "MOTA": 0.07291666666666663,
+            "MOTP_mean_iou": 0.6278240345980245,
+            "recall": 0.09635416666666667,
+            "precision": 0.8809523809523809,
+            "false_negatives": 347,
+            "false_positives": 5,
+            "id_switches": 4,
+            "fragmentations": 6,
+            "mostly_tracked": 0,
+            "mostly_lost": 38
+          },
+          "scene-1100": {
+            "frames": 40,
+            "gt_objects": 134,
+            "gt_tracks": 14,
+            "num_matches": 23,
+            "iou_sum": 16.600383419713076,
+            "MOTA": 0.14925373134328357,
+            "MOTP_mean_iou": 0.7217558008570902,
+            "recall": 0.17164179104477612,
+            "precision": 0.8846153846153846,
+            "false_negatives": 111,
+            "false_positives": 3,
+            "id_switches": 0,
+            "fragmentations": 1,
+            "mostly_tracked": 2,
+            "mostly_lost": 7
+          }
+        },
+        "results": {
+          "A": {
+            "configuration": {
+              "source": "A",
+              "s_min": 0.4
+            },
+            "name": "A_s0.4",
+            "coverage": 0.07837731390311146,
+            "missed": 2539,
+            "hit": 199,
+            "by_class": {
+              "Car": {
+                "missed": 1418,
+                "hit": 183,
+                "coverage": 0.12905500705218617
+              },
+              "Cyclist": {
+                "missed": 37,
+                "hit": 0,
+                "coverage": 0.0
+              },
+              "Pedestrian": {
+                "missed": 1084,
+                "hit": 16,
+                "coverage": 0.014760147601476014
+              }
+            },
+            "by_distance": {
+              "0-20": {
+                "missed": 580,
+                "hit": 73,
+                "coverage": 0.12586206896551724
+              },
+              "20-40": {
+                "missed": 1247,
+                "hit": 119,
+                "coverage": 0.0954290296712109
+              },
+              "40+": {
+                "missed": 712,
+                "hit": 7,
+                "coverage": 0.009831460674157303
+              }
+            },
+            "by_points": {
+              "0": {
+                "missed": 13,
+                "hit": 0,
+                "coverage": 0.0
+              },
+              "1-10": {
+                "missed": 1761,
+                "hit": 27,
+                "coverage": 0.015332197614991482
+              },
+              "11-50": {
+                "missed": 614,
+                "hit": 125,
+                "coverage": 0.20358306188925082
+              },
+              ">50": {
+                "missed": 151,
+                "hit": 47,
+                "coverage": 0.31125827814569534
+              }
+            },
+            "false_per_frame_mean": 0.7128712871287128,
+            "false_per_frame_median": 1.0,
+            "false_total": 288,
+            "frames": 404,
+            "hints_total": 487,
+            "not_counted_in_dontcare": 0,
+            "false_near_matched_gt": 0,
+            "false_near_ignore_class": 29,
+            "hit_class_agrees": 0.949748743718593,
+            "B_fit_iou_ge_tau_fix": null
+          }
+        }
+      },
+      "second": {
+        "keyframes": 404,
+        "missed_in_view": 2389,
+        "clear_mot_system": {
+          "scene-0061": {
+            "frames": 39,
+            "gt_objects": 373,
+            "gt_tracks": 49,
+            "num_matches": 18,
+            "iou_sum": 12.97136430792209,
+            "MOTA": 0.03753351206434319,
+            "MOTP_mean_iou": 0.7206313504401162,
+            "recall": 0.04825737265415549,
+            "precision": 0.9473684210526315,
+            "false_negatives": 355,
+            "false_positives": 1,
+            "id_switches": 3,
+            "fragmentations": 5,
+            "mostly_tracked": 0,
+            "mostly_lost": 47
+          },
+          "scene-0103": {
+            "frames": 40,
+            "gt_objects": 528,
+            "gt_tracks": 64,
+            "num_matches": 79,
+            "iou_sum": 50.43622387761134,
+            "MOTA": 0.1382575757575758,
+            "MOTP_mean_iou": 0.6384332136406499,
+            "recall": 0.14962121212121213,
+            "precision": 0.9404761904761905,
+            "false_negatives": 449,
+            "false_positives": 5,
+            "id_switches": 1,
+            "fragmentations": 5,
+            "mostly_tracked": 0,
+            "mostly_lost": 52
+          },
+          "scene-0553": {
+            "frames": 41,
+            "gt_objects": 280,
+            "gt_tracks": 19,
+            "num_matches": 27,
+            "iou_sum": 15.518011692936527,
+            "MOTA": 0.08571428571428574,
+            "MOTP_mean_iou": 0.5747411738124639,
+            "recall": 0.09642857142857143,
+            "precision": 0.9,
+            "false_negatives": 253,
+            "false_positives": 3,
+            "id_switches": 0,
+            "fragmentations": 3,
+            "mostly_tracked": 1,
+            "mostly_lost": 15
+          },
+          "scene-0655": {
+            "frames": 41,
+            "gt_objects": 292,
+            "gt_tracks": 59,
+            "num_matches": 39,
+            "iou_sum": 25.804506074827504,
+            "MOTA": 0.12671232876712324,
+            "MOTP_mean_iou": 0.661654001918654,
+            "recall": 0.13356164383561644,
+            "precision": 0.9512195121951219,
+            "false_negatives": 253,
+            "false_positives": 2,
+            "id_switches": 0,
+            "fragmentations": 1,
+            "mostly_tracked": 2,
+            "mostly_lost": 45
+          },
+          "scene-0757": {
+            "frames": 41,
+            "gt_objects": 86,
+            "gt_tracks": 12,
+            "num_matches": 38,
+            "iou_sum": 22.042389671417133,
+            "MOTA": 0.38372093023255816,
+            "MOTP_mean_iou": 0.5800628860899245,
+            "recall": 0.4418604651162791,
+            "precision": 0.9047619047619048,
+            "false_negatives": 48,
+            "false_positives": 4,
+            "id_switches": 1,
+            "fragmentations": 4,
+            "mostly_tracked": 2,
+            "mostly_lost": 3
+          },
+          "scene-0796": {
+            "frames": 40,
+            "gt_objects": 116,
+            "gt_tracks": 24,
+            "num_matches": 14,
+            "iou_sum": 8.74611114137656,
+            "MOTA": 0.11206896551724133,
+            "MOTP_mean_iou": 0.6247222243840399,
+            "recall": 0.1206896551724138,
+            "precision": 0.9333333333333333,
+            "false_negatives": 102,
+            "false_positives": 1,
+            "id_switches": 0,
+            "fragmentations": 0,
+            "mostly_tracked": 2,
+            "mostly_lost": 17
+          },
+          "scene-0916": {
+            "frames": 41,
+            "gt_objects": 432,
+            "gt_tracks": 53,
+            "num_matches": 79,
+            "iou_sum": 57.69976357691076,
+            "MOTA": 0.1689814814814815,
+            "MOTP_mean_iou": 0.7303767541381109,
+            "recall": 0.18287037037037038,
+            "precision": 0.9518072289156626,
+            "false_negatives": 353,
+            "false_positives": 4,
+            "id_switches": 2,
+            "fragmentations": 6,
+            "mostly_tracked": 2,
+            "mostly_lost": 38
+          },
+          "scene-1077": {
+            "frames": 41,
+            "gt_objects": 161,
+            "gt_tracks": 36,
+            "num_matches": 31,
+            "iou_sum": 15.587066938107032,
+            "MOTA": 0.12422360248447206,
+            "MOTP_mean_iou": 0.5028086109066785,
+            "recall": 0.19254658385093168,
+            "precision": 0.7380952380952381,
+            "false_negatives": 130,
+            "false_positives": 11,
+            "id_switches": 0,
+            "fragmentations": 8,
+            "mostly_tracked": 0,
+            "mostly_lost": 26
+          },
+          "scene-1094": {
+            "frames": 40,
+            "gt_objects": 384,
+            "gt_tracks": 43,
+            "num_matches": 43,
+            "iou_sum": 29.339225049816328,
+            "MOTA": 0.08072916666666663,
+            "MOTP_mean_iou": 0.6823075592980541,
+            "recall": 0.11197916666666667,
+            "precision": 0.7962962962962963,
+            "false_negatives": 341,
+            "false_positives": 11,
+            "id_switches": 1,
+            "fragmentations": 6,
+            "mostly_tracked": 1,
+            "mostly_lost": 38
+          },
+          "scene-1100": {
+            "frames": 40,
+            "gt_objects": 134,
+            "gt_tracks": 14,
+            "num_matches": 29,
+            "iou_sum": 22.467389571373165,
+            "MOTA": 0.15671641791044777,
+            "MOTP_mean_iou": 0.7747375714266609,
+            "recall": 0.21641791044776118,
+            "precision": 0.7837837837837838,
+            "false_negatives": 105,
+            "false_positives": 8,
+            "id_switches": 0,
+            "fragmentations": 2,
+            "mostly_tracked": 4,
+            "mostly_lost": 6
+          }
+        },
+        "results": {
+          "A": {
+            "configuration": {
+              "source": "A",
+              "s_min": 0.4
+            },
+            "name": "A_s0.4",
+            "coverage": 0.08664713269150272,
+            "missed": 2389,
+            "hit": 207,
+            "by_class": {
+              "Car": {
+                "missed": 1274,
+                "hit": 169,
+                "coverage": 0.1326530612244898
+              },
+              "Cyclist": {
+                "missed": 37,
+                "hit": 1,
+                "coverage": 0.02702702702702703
+              },
+              "Pedestrian": {
+                "missed": 1078,
+                "hit": 37,
+                "coverage": 0.03432282003710575
+              }
+            },
+            "by_distance": {
+              "0-20": {
+                "missed": 517,
+                "hit": 64,
+                "coverage": 0.12379110251450677
+              },
+              "20-40": {
+                "missed": 1160,
+                "hit": 136,
+                "coverage": 0.11724137931034483
+              },
+              "40+": {
+                "missed": 712,
+                "hit": 7,
+                "coverage": 0.009831460674157303
+              }
+            },
+            "by_points": {
+              "0": {
+                "missed": 13,
+                "hit": 0,
+                "coverage": 0.0
+              },
+              "1-10": {
+                "missed": 1754,
+                "hit": 49,
+                "coverage": 0.027936145952109463
+              },
+              "11-50": {
+                "missed": 513,
+                "hit": 130,
+                "coverage": 0.253411306042885
+              },
+              ">50": {
+                "missed": 109,
+                "hit": 28,
+                "coverage": 0.25688073394495414
+              }
+            },
+            "false_per_frame_mean": 0.594059405940594,
+            "false_per_frame_median": 0.0,
+            "false_total": 240,
+            "frames": 404,
+            "hints_total": 447,
+            "not_counted_in_dontcare": 0,
+            "false_near_matched_gt": 0,
+            "false_near_ignore_class": 30,
+            "hit_class_agrees": 0.927536231884058,
+            "B_fit_iou_ge_tau_fix": null
+          }
+        }
+      },
+      "e9_all_seed666": {
+        "keyframes": 404,
+        "missed_in_view": 2161,
+        "clear_mot_system": {
+          "scene-0061": {
+            "frames": 39,
+            "gt_objects": 373,
+            "gt_tracks": 49,
+            "num_matches": 43,
+            "iou_sum": 32.543430806833705,
+            "MOTA": 0.11528150134048254,
+            "MOTP_mean_iou": 0.7568239722519466,
+            "recall": 0.11528150134048257,
+            "precision": 1.0,
+            "false_negatives": 330,
+            "false_positives": 0,
+            "id_switches": 0,
+            "fragmentations": 4,
+            "mostly_tracked": 1,
+            "mostly_lost": 47
+          },
+          "scene-0103": {
+            "frames": 40,
+            "gt_objects": 528,
+            "gt_tracks": 64,
+            "num_matches": 104,
+            "iou_sum": 72.74473700255726,
+            "MOTA": 0.17613636363636365,
+            "MOTP_mean_iou": 0.6994686250245891,
+            "recall": 0.19696969696969696,
+            "precision": 0.9454545454545454,
+            "false_negatives": 424,
+            "false_positives": 6,
+            "id_switches": 5,
+            "fragmentations": 12,
+            "mostly_tracked": 1,
+            "mostly_lost": 47
+          },
+          "scene-0553": {
+            "frames": 41,
+            "gt_objects": 280,
+            "gt_tracks": 19,
+            "num_matches": 101,
+            "iou_sum": 58.35420882583101,
+            "MOTA": 0.3214285714285714,
+            "MOTP_mean_iou": 0.577764443820109,
+            "recall": 0.3607142857142857,
+            "precision": 0.926605504587156,
+            "false_negatives": 179,
+            "false_positives": 8,
+            "id_switches": 3,
+            "fragmentations": 22,
+            "mostly_tracked": 2,
+            "mostly_lost": 7
+          },
+          "scene-0655": {
+            "frames": 41,
+            "gt_objects": 292,
+            "gt_tracks": 59,
+            "num_matches": 61,
+            "iou_sum": 44.62623057176201,
+            "MOTA": 0.20205479452054798,
+            "MOTP_mean_iou": 0.7315775503567542,
+            "recall": 0.2089041095890411,
+            "precision": 0.9682539682539683,
+            "false_negatives": 231,
+            "false_positives": 2,
+            "id_switches": 0,
+            "fragmentations": 2,
+            "mostly_tracked": 5,
+            "mostly_lost": 40
+          },
+          "scene-0757": {
+            "frames": 41,
+            "gt_objects": 86,
+            "gt_tracks": 12,
+            "num_matches": 46,
+            "iou_sum": 31.231835186598367,
+            "MOTA": 0.43023255813953487,
+            "MOTP_mean_iou": 0.6789529388390949,
+            "recall": 0.5348837209302325,
+            "precision": 0.8363636363636363,
+            "false_negatives": 40,
+            "false_positives": 9,
+            "id_switches": 0,
+            "fragmentations": 4,
+            "mostly_tracked": 3,
+            "mostly_lost": 2
+          },
+          "scene-0796": {
+            "frames": 40,
+            "gt_objects": 116,
+            "gt_tracks": 24,
+            "num_matches": 19,
+            "iou_sum": 14.11243118028872,
+            "MOTA": 0.15517241379310343,
+            "MOTP_mean_iou": 0.7427595358046695,
+            "recall": 0.16379310344827586,
+            "precision": 0.95,
+            "false_negatives": 97,
+            "false_positives": 1,
+            "id_switches": 0,
+            "fragmentations": 1,
+            "mostly_tracked": 3,
+            "mostly_lost": 13
+          },
+          "scene-0916": {
+            "frames": 41,
+            "gt_objects": 432,
+            "gt_tracks": 53,
+            "num_matches": 85,
+            "iou_sum": 56.32642179140932,
+            "MOTA": 0.16435185185185186,
+            "MOTP_mean_iou": 0.662663785781286,
+            "recall": 0.19675925925925927,
+            "precision": 0.8673469387755102,
+            "false_negatives": 347,
+            "false_positives": 13,
+            "id_switches": 1,
+            "fragmentations": 5,
+            "mostly_tracked": 1,
+            "mostly_lost": 37
+          },
+          "scene-1077": {
+            "frames": 41,
+            "gt_objects": 161,
+            "gt_tracks": 36,
+            "num_matches": 57,
+            "iou_sum": 40.23551550921284,
+            "MOTA": 0.34782608695652173,
+            "MOTP_mean_iou": 0.705886237003734,
+            "recall": 0.35403726708074534,
+            "precision": 0.9827586206896551,
+            "false_negatives": 104,
+            "false_positives": 1,
+            "id_switches": 0,
+            "fragmentations": 2,
+            "mostly_tracked": 1,
+            "mostly_lost": 24
+          },
+          "scene-1094": {
+            "frames": 40,
+            "gt_objects": 384,
+            "gt_tracks": 43,
+            "num_matches": 61,
+            "iou_sum": 43.36552878549571,
+            "MOTA": 0.13020833333333337,
+            "MOTP_mean_iou": 0.710910307958946,
+            "recall": 0.15885416666666666,
+            "precision": 0.8840579710144928,
+            "false_negatives": 323,
+            "false_positives": 8,
+            "id_switches": 3,
+            "fragmentations": 9,
+            "mostly_tracked": 0,
+            "mostly_lost": 35
+          },
+          "scene-1100": {
+            "frames": 40,
+            "gt_objects": 134,
+            "gt_tracks": 14,
+            "num_matches": 48,
+            "iou_sum": 32.642064805620734,
+            "MOTA": 0.32089552238805974,
+            "MOTP_mean_iou": 0.6800430167837653,
+            "recall": 0.3582089552238806,
+            "precision": 0.9411764705882353,
+            "false_negatives": 86,
+            "false_positives": 3,
+            "id_switches": 2,
+            "fragmentations": 5,
+            "mostly_tracked": 4,
+            "mostly_lost": 3
+          }
+        },
+        "results": {
+          "A": {
+            "configuration": {
+              "source": "A",
+              "s_min": 0.4
+            },
+            "name": "A_s0.4",
+            "coverage": 0.23137436372049977,
+            "missed": 2161,
+            "hit": 500,
+            "by_class": {
+              "Car": {
+                "missed": 1153,
+                "hit": 250,
+                "coverage": 0.2168256721595837
+              },
+              "Cyclist": {
+                "missed": 34,
+                "hit": 5,
+                "coverage": 0.14705882352941177
+              },
+              "Pedestrian": {
+                "missed": 974,
+                "hit": 245,
+                "coverage": 0.2515400410677618
+              }
+            },
+            "by_distance": {
+              "0-20": {
+                "missed": 380,
+                "hit": 172,
+                "coverage": 0.45263157894736844
+              },
+              "20-40": {
+                "missed": 1089,
+                "hit": 287,
+                "coverage": 0.263544536271809
+              },
+              "40+": {
+                "missed": 692,
+                "hit": 41,
+                "coverage": 0.059248554913294796
+              }
+            },
+            "by_points": {
+              "0": {
+                "missed": 13,
+                "hit": 0,
+                "coverage": 0.0
+              },
+              "1-10": {
+                "missed": 1713,
+                "hit": 300,
+                "coverage": 0.17513134851138354
+              },
+              "11-50": {
+                "missed": 377,
+                "hit": 167,
+                "coverage": 0.44297082228116713
+              },
+              ">50": {
+                "missed": 58,
+                "hit": 33,
+                "coverage": 0.5689655172413793
+              }
+            },
+            "false_per_frame_mean": 1.5767326732673268,
+            "false_per_frame_median": 1.0,
+            "false_total": 637,
+            "frames": 404,
+            "hints_total": 1137,
+            "not_counted_in_dontcare": 0,
+            "false_near_matched_gt": 0,
+            "false_near_ignore_class": 68,
+            "hit_class_agrees": 0.952,
+            "B_fit_iou_ge_tau_fix": null
+          }
+        }
+      }
+    }
+  },
+  "timing": {},
+  "notes": "E10 hints on nuScenes mini, descriptive"
+}
