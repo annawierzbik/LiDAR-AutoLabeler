@@ -141,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
                              "LAL_SMOKE_MINIO_PASSWORD": values["LAL_MINIO_PASSWORD"]})
         if args.gpu:                                             # the real model needs real point clouds
             test_env["LAL_SMOKE_FRAMES_DIR"] = str(ROOT / "data" / "raw" / "training" / "velodyne" / "0000")
+            test_env["LAL_SMOKE_GPU"] = "1"                       # the real worker-gpu is a scrape target too
         if args.up_only:
             log(f"up at https://localhost:{args.https_port}; user admin, password {admin_password}")
             if args.ops:

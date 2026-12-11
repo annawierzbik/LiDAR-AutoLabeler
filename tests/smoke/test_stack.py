@@ -143,10 +143,17 @@ def test_two_users_upload_review_export_and_finish(page, browser, url, console_e
     page.keyboard.press("y")
     until(lambda: len(statuses()) == n + 1, what="redo")
 
+    # frames with a box, from the session itself: with the real model (--gpu) not every frame has
+    # one (KITTI 0000 frame 5 after the azimuth crop of an upload without calibration: its cyclist
+    # scores 0.586, below the threshold 0.6 of ADR 0037)
+    with_boxes = sum(1 for f in range(FRAMES) if statuses(f))
+    assert with_boxes > 0
     page.click("#exp summary")
     page.check("#expUnrev")
     page.click("#expRun")
-    expect(page.locator("#expInfo")).to_contain_text(f"{FRAMES} frames with", timeout=30000)
+    expect(page.locator("#expInfo")).to_contain_text(f"{with_boxes} frames with", timeout=30000)
+    if with_boxes < FRAMES:
+        expect(page.locator("#expInfo")).to_contain_text(f"Left out: {FRAMES - with_boxes} frames without boxes")
     with page.expect_download() as dl:
         page.click("#expGo")
     names = zipfile.ZipFile(dl.value.path()).namelist()
@@ -238,7 +245,8 @@ def test_one_request_id_in_nginx_api_and_worker_logs_and_metrics_stay_inside(url
         active = json.loads(raw)["data"]["activeTargets"]
         jobs = [(t["labels"]["job"], t["health"]) for t in active]
         assert sum(1 for j, h in jobs if j == "api" and h == "up") >= 1, jobs
-        assert sum(1 for j, h in jobs if j == "workers" and h == "up") == 3 and all(h == "up" for _, h in jobs), jobs
+        workers = 3 + (os.environ.get("LAL_SMOKE_GPU") == "1")    # worker-cpu x 3 (+ the real worker-gpu)
+        assert sum(1 for j, h in jobs if j == "workers" and h == "up") == workers and all(h == "up" for _, h in jobs), jobs
         return jobs
 
     print(f"prometheus targets: {wait_until(targets, timeout=90, step=5)}")

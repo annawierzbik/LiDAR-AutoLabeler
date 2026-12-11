@@ -19,3 +19,20 @@ Issues found and documented but deliberately not fixed. Each entry: what happens
   unchanged by the fix (reference recorded before it). The one-model-per-process guard of
   `experiments/run_e6_nuscenes_detection.py` was removed afterwards; the experiment configs still say
   how their runs were made.
+
+## The `--gpu` smoke test expected a box on every frame (fixed with ADR 0040)
+
+* **What it was:** `tests/smoke/test_stack.py` (written with `scripts/smoke_stack.py --gpu` on
+  2026-11-17, default score threshold 0.5) expected the export to report "6 frames with" boxes.
+  ADR 0037 (2026-12-09) raised the default threshold to 0.6 and the `--gpu` run was not repeated.
+* **Seen (2026-12-11):** `--gpu` failed with "5 frames with 9 boxes ... Left out: 1 frames without
+  boxes", the same on `main` and on the ADR 0040 branch; two later smoke tests failed only because
+  the first one stopped before recording its sequence.
+* **Cause:** an uploaded folder has no calibration, so `fov=auto` is the azimuth crop (39.75°); with
+  it the cyclist of KITTI 0000 frame 5 scores 0.586 (0.767 with the camera crop of the KITTI loader),
+  below 0.6. Reproduced locally without Docker; no code defect.
+* **Fix:** the test counts the frames with boxes from the session state (`/api/v1/tabs/<sid>/state`)
+  and expects that number in the export text, plus "Left out: n frames without boxes" when some
+  frames have none; it holds for the fake and the real detector. The metrics test behind it, never
+  reached with `--gpu` since, expected 3 scraped workers; with `--gpu` the real `worker-gpu` is
+  scraped too (4). `smoke_stack.py --gpu` sets `LAL_SMOKE_GPU=1` and the test expects 4 then.
