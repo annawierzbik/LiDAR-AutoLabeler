@@ -269,9 +269,12 @@ def start_idle_release(idle_seconds: float | None = None, every: float | None = 
     return _idle
 
 
-def make_for_job(model_id: str | None, fov: str):
-    """A detector of the job's model, for one job (thread mode)."""
-    return _build(_entry(model_id), fov)
+def make_for_job(model_id: str | None, fov: str, threshold: float | None = None):
+    """A detector of the job's model, for one job (thread mode), at the job's score threshold
+    (`--threshold` of the command line) or else the registry's."""
+    entry = _entry(model_id)
+    return _factory()(cfg_file=entry.config, checkpoint=entry.checkpoint,
+                      score_threshold=entry.score_threshold if threshold is None else threshold, fov=fov)
 
 
 def release() -> None:

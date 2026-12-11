@@ -160,6 +160,13 @@ The allocated memory after a switch is that of the new model only (42 to 80 MiB)
   * The file session store (desktop / CLI, no Alembic) keeps working: an old file
     `..._assisted.json` is resumed under the new key only when its recorded detector is the
     requested model (the existing legacy-key path of `prepare`).
+  * `scripts.import_sessions` (files into PostgreSQL) applies the same rule to an imported file
+    `..._assisted.json`: stored as `..._assisted_<model>` with the session's `model`, else the model
+    of its detector record (the current registry), else `unknown`.
+* **GPU worker and the job threshold**: a GPU worker's detector filters at the registry's
+  `score_threshold`, so a `detect_track` job that asks for another threshold (only the command line
+  can, `--threshold`; the API never sends one) fails with a message naming both values. Thread mode
+  (command line without Celery) builds a detector per job and keeps using the job's own threshold.
 * `unknown` is only for sessions whose model cannot be recovered. They stay listed, open and edit
   normally (from the sessions list); the UI shows "unknown model". A new opening never produces
   `unknown`, and an `unknown` session is never recomputed.

@@ -161,7 +161,9 @@ rejestrze) jest pokazany jako niedostępny i nie blokuje aplikacji.
   procesów API może działać za load balancerem.
 
 Sesje zapisane wcześniej w plikach można przenieść do bazy:
-`python -m scripts.import_sessions --owner <użytkownik>`. Sesje bez właściciela, które już są w
+`python -m scripts.import_sessions --owner <użytkownik>` (plik `..._assisted.json` trafia pod klucz
+`..._assisted_<model>`: model sesji lub model z jej zapisu detektora, inaczej `unknown`;
+`docs/adr/0040-detector-selection.md`). Sesje bez właściciela, które już są w
 bazie (widzi je tylko admin), przypisuje `python -m scripts.assign_session_owner <użytkownik> --all`
 (`--list` pokazuje je, `--dry-run` tylko wypisuje nowe klucze). Potem otwiera je karta tego
 użytkownika dla tej samej sekwencji (`docs/adr/0017-ownership-tabs-and-session-locks.md`).

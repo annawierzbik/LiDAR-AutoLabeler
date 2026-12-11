@@ -107,10 +107,16 @@ def detect_track(payload: dict, ctx: TaskContext) -> dict:
     if len(want) == 0:
         raise ValueError(f"Empty frame range {args.start}..{args.stop} (the sequence has {len(seq)} frames)")
     try:
-        model = model_entry(args).id
+        entry = model_entry(args)
     except KeyError as exc:
         raise TaskFailed(str(exc)) from None
+    model = entry.id
     threshold = threshold_of(args)
+    keeps = getattr(ctx, "keeps_detector", False)
+    if keeps and threshold != entry.score_threshold:     # a GPU worker's detector filters at the registry's
+        raise TaskFailed(f"the job asks for score threshold {threshold}, but model {model} has "
+                         f"{entry.score_threshold} in the model registry, the only source of thresholds "
+                         "(docs/adr/0040)")
     meta = current_meta(threshold, sequence_mode(seq, args.fov), args.split if has_split(args) else None, model)
     if _find_cached(name, want, meta, args.use_cache_without_weights, legacy) is not None:
         ctx.progress(1.0, "found in the detection cache")
@@ -122,11 +128,11 @@ def detect_track(payload: dict, ctx: TaskContext) -> dict:
                               should_stop=ctx.should_stop, progress=lambda f: ctx.progress(f, "detecting"))
 
     try:
-        if getattr(ctx, "keeps_detector", False):
+        if keeps:
             with use_detector(model, args.fov) as detector:
                 results = run(detector)
         else:
-            detector = make_for_job(model, args.fov)
+            detector = make_for_job(model, args.fov, threshold)              # thread mode: the job's own
             try:
                 results = run(detector)
             finally:

@@ -15,6 +15,11 @@ Without --owner the sessions have no owner: admins see them, but no browser tab 
 --owner the key becomes the one a tab of that user opens for the same sequence, range and mode
 (u<id>_<key>, a legacy KITTI key also gains its split: pipeline.session_builder.key_for_owner).
 Sessions imported earlier without an owner are assigned with scripts.assign_session_owner.
+
+An assisted session file from before the model was part of the key (<...>_assisted) is stored as
+<...>_assisted_<model> (docs/adr/0040, as migration 0006 does in the database): the session's own
+`model`, else the registry model whose hashes its detector record names, else "unknown" (such a
+session opens and edits normally, the UI shows "unknown model").
 """
 from __future__ import annotations
 
@@ -30,7 +35,8 @@ from verification.session import AnnotationSession
 
 def import_folder(folder: Path, store: PgSessionStore, replace: bool = False, owner_id: int | None = None) -> dict:
     """{"imported": [...], "skipped": [...], "failed": {key: reason}}; keys as stored."""
-    from pipeline.session_builder import key_for_owner
+    from detection.registry import UNKNOWN
+    from pipeline.session_builder import key_for_owner, model_of_detector
 
     out: dict = {"imported": [], "skipped": [], "failed": {}}
     for path in sorted(Path(folder).glob("*.json")):
@@ -40,6 +46,9 @@ def import_folder(folder: Path, store: PgSessionStore, replace: bool = False, ow
         except (OSError, ValueError, KeyError, TypeError) as exc:
             out["failed"][key] = f"{type(exc).__name__}: {exc}"
             continue
+        if key.endswith("_assisted"):
+            session.model = session.model or model_of_detector(session.detector) or UNKNOWN
+            key = f"{key}_{session.model}"
         if owner_id is not None:
             key = key_for_owner(key, session.sequence, owner_id)
         if store.exists(key):

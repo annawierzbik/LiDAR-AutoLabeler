@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from tests.model_registry import FAKE_REGISTRY
+
 pytestmark = [pytest.mark.worker, pytest.mark.postgres]
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -67,7 +69,7 @@ def env(tmp_path, pg_url, pg_engine):
         rng.uniform(-20, 20, (300, 4)).astype("<f4").tofile(folder / f"{i:06d}.bin")
     worker_env = {**os.environ, "LAL_JOB_QUEUE": "celery", "LAL_REDIS_URL": REDIS_URL, "LAL_DATABASE_URL": pg_url,
                   "LAL_RESULTS_DIR": str(tmp_path / "results"), "LAL_WORKER_DETECTOR_FACTORY": "tests.fakes:FakeDetector",
-                  "LAL_FAKE_DETECTOR_DELAY": "0.08", "LAL_JOB_HEARTBEAT_SECONDS": "0.3",
+                  "LAL_DETECTOR_REGISTRY": str(FAKE_REGISTRY), "LAL_FAKE_DETECTOR_DELAY": "0.08", "LAL_JOB_HEARTBEAT_SECONDS": "0.3",
                   "LAL_JOB_STALE_SECONDS": "2", "LAL_CELERY_VISIBILITY_TIMEOUT": "4", "PYTHONUNBUFFERED": "1"}
     workers: list[Worker] = []
 
@@ -151,11 +153,11 @@ def test_a_killed_worker_does_not_leave_the_job_running(env):
     assert cache_files(env.results) == [st.result["cache_key"]]      # one complete cache entry
 
 
-def test_a_job_for_another_detector_configuration_fails_clearly(env):
-    env.start_worker("w1")                                           # loads score threshold 0.5
+def test_a_job_with_another_threshold_than_the_registry_fails_clearly(env):
+    env.start_worker("w1")                                           # the registry: 0.6 (docs/adr/0040)
     job = env.queue.submit("detect_track", payload(env.folder, stop=5, threshold=0.7), "drive")
     st = wait_for(env.queue, job, lambda s: s.state in ("done", "failed"), logs=env.logs)
-    assert st.state == "failed" and "another detector loaded" in st.message and "0.7" in st.message
+    assert st.state == "failed" and "score threshold 0.7" in st.message and "0.6 in the model registry" in st.message
     assert cache_files(env.results) == []
 
 
@@ -186,7 +188,7 @@ def test_heartbeat_continues_while_the_model_loads_and_during_a_slow_frame(env):
     running = [i for i, s in enumerate(seen_states) if s[0] == "running"]
     assert running and all(s[0] != "queued" for s in seen_states[running[0]:])   # never requeued
     assert st.attempts == 1
-    loading = [b for b in beats if b[2] == "loading the detector"]
+    loading = [b for b in beats if b[2] == "loading the detector (fake_a)"]
     assert loading and max(b[1] for b in loading) - min(b[1] for b in loading) > 2.5   # beats during the load
     stalled = [b for b in beats if b[2] == "detecting" and 0.4 < b[3] < 0.6]          # around frame 5
     assert stalled and max(b[1] for b in stalled) - min(b[1] for b in stalled) > 2.5   # beats during the slow frame

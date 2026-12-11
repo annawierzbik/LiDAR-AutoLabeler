@@ -11,7 +11,7 @@ import time
 from common.boxes import BoundingBox3D
 
 
-def fake_track(seq, indices, threshold, fov="auto", detector=None, should_stop=None, progress=None):
+def fake_track(seq, indices, threshold, fov="auto", detector=None, should_stop=None, progress=None, model=None):
     from pipeline.detect_track import Cancelled
 
     delay = float(os.environ.get("LAL_E2E_TRACK_DELAY", "0"))

@@ -121,6 +121,14 @@ def test_thread_mode_uses_the_jobs_own_threshold(env):
     assert st.state == "done", st.message                           # as before phase 3
 
 
+def test_a_gpu_worker_refuses_a_threshold_other_than_the_registrys(env):
+    from infra.tasks import TaskFailed, detect_track
+
+    with pytest.raises(TaskFailed, match="score threshold 0.7, but model fake_a has 0.6 in the model registry"):
+        detect_track(payload(env.folder, stop=3, threshold=0.7), WorkerCtx())
+    assert cache_files(env.results) == []
+
+
 class WorkerCtx:
     """The context of a GPU worker process (keeps one detector)."""
     keeps_detector = True

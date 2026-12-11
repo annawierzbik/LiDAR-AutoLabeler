@@ -49,15 +49,15 @@ def test_import_json_sessions(pg_engine, tmp_path):
 
     store = PgSessionStore(pg_engine)
     out = import_folder(tmp_path, store)
-    assert out["imported"] == ["a_assisted", "old_assisted"] and list(out["failed"]) == ["broken"]
-    a = store.load("a_assisted")
+    assert out["imported"] == ["a_assisted_unknown", "old_assisted_unknown"] and list(out["failed"]) == ["broken"]
+    a = store.load("a_assisted_unknown")
     assert a.revision == 1 and a.undo() == "accept"                 # v2: history imported
-    assert [e.action for e in store.events("a_assisted")] == [e.action for e in s.events]
-    assert store.load("old_assisted").revision == 0                  # v1: revision 0
+    assert [e.action for e in store.events("a_assisted_unknown")] == [e.action for e in s.events]
+    assert store.load("old_assisted_unknown").revision == 0                  # v1: revision 0
     again = import_folder(tmp_path, store)
-    assert again["imported"] == [] and again["skipped"] == ["a_assisted", "old_assisted"]
-    assert import_folder(tmp_path, store, replace=True)["imported"] == ["a_assisted", "old_assisted"]
-    assert len(store.events("a_assisted")) == len(s.events)          # replaced, not doubled
+    assert again["imported"] == [] and again["skipped"] == ["a_assisted_unknown", "old_assisted_unknown"]
+    assert import_folder(tmp_path, store, replace=True)["imported"] == ["a_assisted_unknown", "old_assisted_unknown"]
+    assert len(store.events("a_assisted_unknown")) == len(s.events)          # replaced, not doubled
 
 
 def test_concurrent_saves_one_wins(pg_engine):
@@ -163,9 +163,9 @@ def test_import_writes_frames_and_history_rows(pg_engine, tmp_path):
     s.save(tmp_path / "x_assisted.json")
     import_folder(tmp_path, PgSessionStore(pg_engine))
     with pg_engine.connect() as c:
-        frames = c.execute(text("SELECT frame FROM session_frames WHERE session_key = 'x_assisted' "
+        frames = c.execute(text("SELECT frame FROM session_frames WHERE session_key = 'x_assisted_unknown' "
                                 "ORDER BY frame")).scalars().all()
-        history = c.execute(text("SELECT stack, label FROM session_history WHERE session_key = 'x_assisted'")).all()
+        history = c.execute(text("SELECT stack, label FROM session_history WHERE session_key = 'x_assisted_unknown'")).all()
     assert frames == [0, 1] and [tuple(h) for h in history] == [("undo", "accept_track")]
 
 
@@ -212,12 +212,24 @@ def test_import_with_an_owner_uses_the_key_a_tab_opens(pg_engine, tmp_path):
     from pipeline.session_builder import make_args, session_keys
     from scripts.import_sessions import import_folder
 
+    from detection.registry import get_registry
+
     uid = UserStore(pg_engine).create("anna", "a long password 1").id
-    _old_session().save(tmp_path / "0000_assisted.json")
+    old = _old_session()
+    pp = get_registry().get("pointpillars")                 # the model that made it (docs/adr/0040)
+    old.detector = {"detector_config_hash": pp.config_hash, "checkpoint_hash": pp.checkpoint_hash,
+                    "score_threshold": 0.6}
+    old.save(tmp_path / "0000_assisted.json")
+    other = _old_session()                                  # no detector record: its model is unknown
+    other.sequence = "0001"
+    other.save(tmp_path / "0001_assisted.json")
     store = PgSessionStore(pg_engine)
     out = import_folder(tmp_path, store, owner_id=uid)
-    tab_key = session_keys(Namespace(**vars(make_args(sequence="0000", split="training", mode="assisted")), owner=uid))[0]
-    assert out["imported"] == [tab_key] and store.owner(tab_key) == uid
+    tab_key = session_keys(Namespace(**vars(make_args(sequence="0000", split="training", mode="assisted",
+                                                      model="pointpillars")), owner=uid))[0]
+    assert out["imported"] == [tab_key, f"u{uid}_training_0001_assisted_unknown"] and store.owner(tab_key) == uid
+    assert store.load(tab_key).model == "pointpillars"
+    assert store.load(f"u{uid}_training_0001_assisted_unknown").model == "unknown"
 
 
 def test_assign_session_owner_script(pg_url, pg_engine, monkeypatch, capsys):
