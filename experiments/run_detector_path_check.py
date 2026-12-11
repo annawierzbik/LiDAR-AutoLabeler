@@ -7,7 +7,7 @@ section=azimuth (no model): azimuth atan2(y, x) of the points OpenPCDet's get_fo
     (FOV_POINTS_ONLY, real image size of every frame) over all KITTI val frames: min/max and the
     |azimuth| quantiles; the 99.5 % quantile is the default theta of detection.fov's "azimuth" mode.
     Also the share of GT boxes (Car/Pedestrian/Cyclist) whose center lies outside |azimuth| <= theta.
-section=model (one model per process: the Detector writes pcdet's global config):
+section=model (one model per process when it was run; since ADR 0040 each Detector has its own config):
     path "test_py"   result.pkl of tools/test.py (experiments.run_eval_detector_val; KittiDataset with
                      FOV_POINTS_ONLY)
     path "wrapper_<mode>"  detection.detector.Detector on the raw .bin with the crop <mode>
