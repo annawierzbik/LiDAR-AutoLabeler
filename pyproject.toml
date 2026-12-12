@@ -1,0 +1,7 @@
+# Ruff (CI lint job, .github/workflows/ci.yml): the default rules of the pinned ruff version, as before
+# this file existed; only the paths below are added to ruff's default excludes.
+[tool.ruff]
+# Jupyter notebooks are analysis notebooks (they read saved results and make figures and tables), not
+# application code: they are run and checked by scripts/run_result_notebooks.py, not linted. results/
+# holds experiment outputs only.
+extend-exclude = ["notebooks/", "results/"]
