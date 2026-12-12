@@ -263,6 +263,25 @@ def new_session(args, seq, detect=None, recorded: bool = False, use_cache: bool 
     return session
 
 
+def hints_lookup(args, seq, session, recorded: bool = False) -> str | None:
+    """The key of the hints entry of an assisted session (docs/adr/0041): made with the session's
+    model, the proposals' settings and the model's hint_min_score, covering the session's frames;
+    None when there is none yet. `recorded` as in new_session."""
+    from detection.registry import get_registry
+    from pipeline import hints_cache
+    from pipeline.detect_track import current_meta
+
+    entry = get_registry().get(session.model)
+    split = args.split if has_split(args) else None
+    meta = current_meta(threshold_of(args), sequence_mode(seq, args.fov), split, entry.id)
+    if recorded:
+        meta.update(detector_config_hash=entry.config_hash, checkpoint_hash=entry.checkpoint_hash)
+    _, name, _ = file_names(args)
+    want = range(session.frame_offset, session.frame_offset + session.num_frames)
+    found = hints_cache.find(results_blobs(), name, want, hints_cache.hints_meta(meta, entry.hint_min_score))
+    return found[0] if found else None
+
+
 def prepare(args, store, detect=None, recorded: bool = False, use_cache: bool = True) -> tuple[object, str]:
     """Make sure the session of `args` exists in `store`; returns (sequence, key).
 

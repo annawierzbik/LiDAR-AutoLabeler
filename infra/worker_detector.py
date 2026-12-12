@@ -188,15 +188,29 @@ def availability() -> list[dict]:
     return out
 
 
+def can_detect(model_id: str | None) -> bool:
+    """Whether a detection job for this model can run now: thread mode, its files are here; Celery
+    mode, a GPU worker published it (docs/adr/0041: a hints-only job is queued only then)."""
+    return any(v["id"] == model_id and v["available"] is True for v in availability())
+
+
 # ------------------------------------------------------------------ the held model
 def _factory():
     module, _, name = get_settings().worker_detector_factory.partition(":")
     return getattr(importlib.import_module(module), name)
 
 
+def detection_threshold(entry, threshold: float | None = None) -> float:
+    """The score threshold the network runs at: the system threshold (the job's, else the model's),
+    or the model's `hint_min_score` when that is lower and hints are on (one pass gives proposals and
+    hints, docs/adr/0041)."""
+    t = entry.score_threshold if threshold is None else threshold
+    return min(t, entry.hint_min_score) if get_settings().hints_enabled else t
+
+
 def _build(entry, fov: str):
     return _factory()(cfg_file=entry.config, checkpoint=entry.checkpoint,
-                      score_threshold=entry.score_threshold, fov=fov)
+                      score_threshold=detection_threshold(entry), fov=fov)
 
 
 def _drop() -> float:
@@ -274,7 +288,7 @@ def make_for_job(model_id: str | None, fov: str, threshold: float | None = None)
     (`--threshold` of the command line) or else the registry's."""
     entry = _entry(model_id)
     return _factory()(cfg_file=entry.config, checkpoint=entry.checkpoint,
-                      score_threshold=entry.score_threshold if threshold is None else threshold, fov=fov)
+                      score_threshold=detection_threshold(entry, threshold), fov=fov)
 
 
 def release() -> None:

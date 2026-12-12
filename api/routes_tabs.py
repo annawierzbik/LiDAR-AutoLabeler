@@ -49,6 +49,8 @@ class Action(BaseModel):
     index: int | None = None
     track_id: int | None = None
     label: str | None = None
+    hint: str | None = None             # hint actions (docs/adr/0041): the hint id <frame>:<k>
+    visible: bool | None = None         # hints_toggle
 
 
 class ExportRequest(BaseModel):
@@ -64,6 +66,8 @@ class Ready:
     num_frames: int
     frame_offset: int
     spec: dict                  # the sequence's session-builder arguments (blob_prefix or folder)
+    hints_key: str | None = None        # the hints entry of the session (docs/adr/0041), None: no hints
+    hints_message: str | None = None    # why there are none, for the client
 
 
 def lock_owner(user: Principal, client: str) -> str:
@@ -77,16 +81,36 @@ def _tab(svc: Services, sid: str, user: Principal) -> dict:
         raise not_found("tab", sid) from None
 
 
-def _job(svc: Services, tab: dict):
-    """The tab's opening job: the last of its chain (an opening on the cpu queue that needed
-    detection names the gpu job it submitted as `next_job`)."""
-    st = svc.queue.status(tab["job_id"])
+def _chain(svc: Services, tab: dict) -> list:
+    """The jobs of the tab's opening, in order: an opening on the cpu queue that needed detection
+    or hints names the gpu job it submitted as `next_job`."""
+    chain = [svc.queue.status(tab["job_id"])]
     for _ in range(4):
+        st = chain[-1]
         nxt = (st.result or {}).get("next_job") if st.state == "done" else None
         if not nxt:
             break
-        st = svc.queue.status(nxt)
-    return st
+        chain.append(svc.queue.status(nxt))
+    return chain
+
+
+def _job(svc: Services, tab: dict):
+    """The tab's opening job: the last of its chain. A hints job (docs/adr/0041) that failed or was
+    cancelled never fails the opening: the session opens without hints (the job before it in the
+    chain is done and has the session) and the result says why."""
+    chain = _chain(svc, tab)
+    last = chain[-1]
+    if last.state in ("failed", "cancelled") and last.kind == "open_session_hints" and len(chain) > 1:
+        from dataclasses import replace
+
+        from infra.tasks import HINTS_UNAVAILABLE
+
+        prev = chain[-2]
+        reason = last.message or last.state
+        result = {**{k: v for k, v in prev.result.items() if k != "next_job"}, "hints_key": None,
+                  "hints_message": f"{HINTS_UNAVAILABLE}: {reason}", "hints_job_failed": reason}
+        return replace(prev, result=result)
+    return last
 
 
 def _ready(svc: Services, sid: str, user: Principal) -> Ready:
@@ -100,7 +124,8 @@ def _ready(svc: Services, sid: str, user: Principal) -> Ready:
         raise ApiError(409, msg or f"the session is not ready ({job.state})", code="not_ready")
     seq = svc.sequences.get(tab["sequence_id"], None)
     r = job.result
-    return Ready(tab, r["session_key"], r["num_frames"], r["frame_offset"], seq["spec"])
+    return Ready(tab, r["session_key"], r["num_frames"], r["frame_offset"], seq["spec"], r.get("hints_key"),
+                 r.get("hints_message"))
 
 
 def _lock(svc: Services, ready: Ready, user: Principal, client: str) -> None:
@@ -149,7 +174,17 @@ def review(svc: Services, sid: str, user: Principal, client: str) -> ReviewServi
         session = svc.sessions.load(ready.key)
     except SessionNotFound:
         raise ApiError(409, f"session {ready.key} no longer exists", code="not_ready") from None
-    return ReviewService(session, svc.sessions, ready.key, _points(ready.spec), point_cache=svc.point_cache)
+    hints = None
+    if ready.hints_key and svc.settings.hints_enabled and session.mode == "assisted":
+        from infra.storage import results_store
+        from pipeline import hints_cache
+
+        try:
+            hints = hints_cache.load(results_store(), ready.hints_key, session.frame_offset, session.num_frames)
+        except (KeyError, ValueError):                 # the entry was deleted: no hints, say so
+            ready.hints_message = "hints unavailable for this session: the hints entry is gone"
+    return ReviewService(session, svc.sessions, ready.key, _points(ready.spec), point_cache=svc.point_cache,
+                         hints=hints, hints_message=ready.hints_message, hints_enabled=svc.settings.hints_enabled)
 
 
 def _view(svc: Services, tab: dict, user: Principal, client: str) -> dict:
@@ -160,7 +195,7 @@ def _view(svc: Services, tab: dict, user: Principal, client: str) -> dict:
     job = _job(svc, tab)
     if job.state in LOADING:
         message = job.message
-        if job.state == "queued" and job.kind == "open_session_detect" and _no_gpu_worker(svc):
+        if job.state == "queued" and job.kind in ("open_session_detect", "open_session_hints") and _no_gpu_worker(svc):
             message = ("waiting for a GPU worker: the detection job is queued and starts when a GPU worker "
                        "is running")
         return {**out, "progress": {"state": job.state, "fraction": job.progress, "message": message,
@@ -168,10 +203,19 @@ def _view(svc: Services, tab: dict, user: Principal, client: str) -> dict:
     if job.state != "done":
         return {**out, "status": "error", "message": "cancelled" if job.state == "cancelled" else job.message}
     try:
-        _lock(svc, _ready(svc, tab["id"], user), user, client)
+        ready = _ready(svc, tab["id"], user)
+        _lock(svc, ready, user, client)
     except ApiError as exc:
         return {**out, "status": "error", "message": exc.message}
-    return {**out, "status": "ready", "num_frames": job.result["num_frames"]}
+    if job.result.get("hints_job_failed"):      # the hints job died: log it with the session (ADR 0041)
+        import time
+
+        from verification.session import Event
+
+        svc.sessions.append_events(ready.key, [Event(time.time(), "hints_unavailable",
+                                                     detail={"reason": job.result["hints_job_failed"]})])
+    return {**out, "status": "ready", "num_frames": job.result["num_frames"],
+            "hints_message": job.result.get("hints_message")}
 
 
 def _no_gpu_worker(svc: Services) -> bool:
@@ -267,6 +311,17 @@ def next_pending(sid: str, frame: int, user: CurrentUser, client: ClientId,
         raise ApiError(400, str(exc)) from None
 
 
+@router.get("/tabs/{sid}/next_hint", responses=responses(400, 404, 409))
+def next_hint(sid: str, frame: int, user: CurrentUser, client: ClientId, svc: Svc, after: str | None = None):
+    """The next visible hint after `after` (or from `frame` on), wrapping around (docs/adr/0041):
+    {"frame", "hint"}, or {"frame": null, "hint": null} when no hint is shown."""
+    try:
+        found = review(svc, sid, user, client).next_hint(frame, after)
+    except ValueError as exc:
+        raise ApiError(400, str(exc)) from None
+    return found or {"frame": None, "hint": None}
+
+
 @router.get("/tabs/{sid}/points/{frame}", responses=responses(404, 409),
             response_class=Response, openapi_extra={"responses": {"200": {"content": {"application/octet-stream": {}}}}})
 def points(sid: str, frame: int, user: CurrentUser, svc: Svc):
@@ -285,7 +340,7 @@ def action(sid: str, a: Action, user: CurrentUser, client: ClientId,
     "result". 409 code "revision_conflict" when the session was changed elsewhere meanwhile."""
     try:
         return review(svc, sid, user, client).act(a.name, frame=a.frame, index=a.index, track_id=a.track_id,
-                                                  label=a.label)
+                                                  label=a.label, hint=a.hint, visible=a.visible)
     except UnknownAction:
         raise ApiError(400, f"unknown action '{a.name}'", code="unknown_action") from None
     except RevisionConflict as exc:

@@ -50,9 +50,9 @@ def main() -> None:
                      "first_inference_s": round(first - ready, 3), "later_s_per_frame": round(later, 4),
                      "switch_total_s": round(first - t, 3),
                      "allocated_mib": round(torch.cuda.memory_allocated() / 2**20)})
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], check=False, capture_output=True, text=True).stdout.strip()
     out = {"what": "in-process model switches through infra.worker_detector.use_detector (ADR 0040)",
-           "code": commit, "dirty": bool(subprocess.run(["git", "status", "--porcelain", "--", "detection", "infra"],
+           "code": commit, "dirty": bool(subprocess.run(["git", "status", "--porcelain", "--", "detection", "infra"], check=False,
                                                           capture_output=True, text=True).stdout.strip()),
            "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__, "imports_s": round(imports, 2),
            "frames": f"KITTI tracking training 0000, frames 0..{args.frames - 1}", "rows": rows}

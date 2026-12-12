@@ -3,7 +3,7 @@ GET /models, the model of an opening (default, 400, 409), two sessions of one se
 models, the model in the tab state and the sessions list, waiting for a GPU worker."""
 import pytest
 
-from tests.test_api.test_flow import anna, upload  # noqa: F401  (the fixture and the helper)
+from tests.test_api.test_flow import upload
 
 pytestmark = pytest.mark.postgres
 

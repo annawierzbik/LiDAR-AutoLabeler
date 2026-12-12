@@ -11,6 +11,11 @@ Every change goes through a transaction, so undo/redo and the timestamped event 
 File format v2 also stores the revision (number of changes so far, used for optimistic locking)
 and the last UNDO_LIMIT undo/redo steps, so undo keeps working after a reload. v1 files (no
 revision, no history) still load: revision 0, empty history.
+
+A frame's list may end with records that are not boxes: a dismissed hint (docs/adr/0041) is stored
+there as `DismissedHint`, so undo / redo and the stores keep it with the frame. Every reader of boxes
+goes through `annotations()` (or `_boxes`), which leaves the records out; records always follow the
+boxes, so a box's index is its position in the list.
 """
 from __future__ import annotations
 
@@ -52,21 +57,52 @@ KEY_STATUSES = (Status.PENDING, Status.ACCEPTED, Status.EDITED, Status.MANUAL)  
 class Annotation:
     box: BoundingBox3D
     status: Status = Status.PENDING
+    # where the box came from when not the default (system for system boxes, manual for drawn ones):
+    # "hint" = an accepted hint (docs/adr/0041); stored only when set, so old sessions load unchanged
+    source: str | None = None
 
     def with_status(self, status: Status) -> Annotation:
         return replace(self, status=status)
+
+    @property
+    def origin(self) -> str:
+        return self.source or ("manual" if self.status is Status.MANUAL else "system")
 
     def to_dict(self) -> dict:
         # the same dict as {"box": dataclasses.asdict(self.box), ...}, built directly: asdict
         # deep-copies field by field and was most of the time spent saving a session
         b = self.box
-        return {"box": {"x": b.x, "y": b.y, "z": b.z, "dx": b.dx, "dy": b.dy, "dz": b.dz, "heading": b.heading,
-                        "label": b.label, "score": b.score, "track_id": b.track_id},
-                "status": self.status.value}
+        d = {"box": {"x": b.x, "y": b.y, "z": b.z, "dx": b.dx, "dy": b.dy, "dz": b.dz, "heading": b.heading,
+                     "label": b.label, "score": b.score, "track_id": b.track_id},
+             "status": self.status.value}
+        if self.source is not None:
+            d["source"] = self.source
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> Annotation:
-        return cls(BoundingBox3D(**d["box"]), _STATUS[d["status"]])
+        return cls(BoundingBox3D(**d["box"]), _STATUS[d["status"]], d.get("source"))
+
+
+@dataclass(frozen=True)
+class DismissedHint:
+    """A hint the annotator dismissed in this frame (docs/adr/0041): not a box, never exported, not a
+    pending decision; kept in the frame's list after its boxes."""
+    hint: str
+
+    def to_dict(self) -> dict:
+        return {"dismissed_hint": self.hint}
+
+
+def item_from_dict(d: dict):
+    """An element of a frame's list: an Annotation or a DismissedHint record."""
+    return DismissedHint(d["dismissed_hint"]) if "dismissed_hint" in d else Annotation.from_dict(d)
+
+
+def _put(items: list, ann: Annotation) -> None:
+    """Append a box before the records of a frame's list."""
+    i = next((k for k, x in enumerate(items) if not isinstance(x, Annotation)), len(items))
+    items.insert(i, ann)
 
 
 @dataclass
@@ -136,17 +172,25 @@ class AnnotationSession:
         return s
 
     # ------------------------------------------------------------------ reading
+    def _boxes(self, frame: int) -> list[Annotation]:
+        """The boxes of a frame (its records left out); index = position in the frame's list."""
+        return [a for a in self.frames[frame] if isinstance(a, Annotation)]
+
     def annotations(self, frame: int) -> list[Annotation]:
-        return list(self.frames[self._check(frame)])
+        return self._boxes(self._check(frame))
+
+    def dismissed_hints(self, frame: int) -> set[str]:
+        """Ids of the hints dismissed in a frame (docs/adr/0041)."""
+        return {x.hint for x in self.frames[self._check(frame)] if isinstance(x, DismissedHint)}
 
     def final_boxes(self, frame: int, include_pending: bool = False) -> list[BoundingBox3D]:
         keep = INCLUDED + ((Status.PENDING,) if include_pending else ())
-        return [a.box for a in self.frames[self._check(frame)] if a.status in keep]
+        return [a.box for a in self.annotations(frame) if a.status in keep]
 
     def stats(self) -> dict:
         counts = {s.value: 0 for s in Status}
-        for anns in self.frames.values():
-            for a in anns:
+        for f in self.frames:
+            for a in self._boxes(f):
                 counts[a.status.value] += 1
         total = sum(counts.values())
         reviewed = total - counts["pending"] - counts["interpolated"]
@@ -154,7 +198,7 @@ class AnnotationSession:
                 "reviewed_fraction": reviewed / total if total else 1.0}
 
     def frame_has_pending(self, frame: int) -> bool:
-        return any(a.status in NEEDS_REVIEW for a in self.frames[self._check(frame)])
+        return any(a.status in NEEDS_REVIEW for a in self.annotations(frame))
 
     def next_pending_frame(self, frame: int) -> int | None:
         """First frame after `frame` (wrapping around) that still has pending boxes."""
@@ -173,7 +217,7 @@ class AnnotationSession:
         return frame
 
     def _item(self, frame: int, idx: int) -> Annotation:
-        anns = self.frames[self._check(frame)]
+        anns = self.annotations(frame)
         if not 0 <= idx < len(anns):
             raise IndexError(f"no annotation {idx} in frame {frame}")
         return anns[idx]
@@ -203,15 +247,15 @@ class AnnotationSession:
 
     # ---------------------------------------------------------- gap filling
     def _track_ids(self) -> list[int]:
-        return sorted({a.box.track_id for anns in self.frames.values() for a in anns
+        return sorted({a.box.track_id for f in self.frames for a in self._boxes(f)
                        if a.box.track_id is not None})
 
     def _fill_track(self, track_id: int) -> None:
         """Recompute the INTERPOLATED boxes of one track (in place, not undoable by itself)."""
         keys: dict[int, BoundingBox3D] = {}
         blocked = set()  # frames where the track already has a real (or rejected) box
-        for f, anns in self.frames.items():
-            for a in anns:
+        for f in self.frames:
+            for a in self._boxes(f):
                 if a.box.track_id != track_id or a.status is Status.INTERPOLATED:
                     continue
                 blocked.add(f)
@@ -219,19 +263,20 @@ class AnnotationSession:
                     keys.setdefault(f, a.box)
         plan = fill_plan(keys, self.max_gap)
         for f, anns in self.frames.items():
-            new = [a for a in anns if not (a.box.track_id == track_id and a.status is Status.INTERPOLATED)]
+            new = [a for a in anns if not (isinstance(a, Annotation) and a.box.track_id == track_id
+                                           and a.status is Status.INTERPOLATED)]
             if f in plan and f not in blocked:
-                new.append(Annotation(plan[f], Status.INTERPOLATED))
+                _put(new, Annotation(plan[f], Status.INTERPOLATED))
             if new != anns:
                 self.frames[f] = new
 
     def fill_gaps(self) -> int:
         """Fill every hole (up to `max_gap` frames) of every track. Returns how many boxes were added."""
-        before = sum(a.status is Status.INTERPOLATED for anns in self.frames.values() for a in anns)
+        before = sum(a.status is Status.INTERPOLATED for f in self.frames for a in self._boxes(f))
         with self._transaction("fill_gaps", range(self.num_frames)):
             for tid in self._track_ids():
                 self._fill_track(tid)
-        return sum(a.status is Status.INTERPOLATED for anns in self.frames.values() for a in anns) - before
+        return sum(a.status is Status.INTERPOLATED for f in self.frames for a in self._boxes(f)) - before
 
     # --------------------------------------------------------------- operations
     def accept(self, frame: int, idx: int) -> None:
@@ -251,7 +296,7 @@ class AnnotationSession:
 
     def _set_track(self, track_id: int, status: Status, from_frame: int, label: str) -> int:
         targets = [(f, i) for f in range(from_frame, self.num_frames)
-                   for i, a in enumerate(self.frames[f])
+                   for i, a in enumerate(self._boxes(f))
                    if a.box.track_id == track_id and a.status in NEEDS_REVIEW]
         with self._transaction(label, {f for f, _ in targets}, track_id=track_id,
                                from_frame=from_frame, count=len(targets)):
@@ -277,17 +322,55 @@ class AnnotationSession:
         status = Status.MANUAL if a.status is Status.MANUAL else Status.EDITED
         with self._transaction("edit", [frame], refill_track=a.box.track_id, index=idx,
                                track_id=a.box.track_id, fields=sorted(fields)):
-            self.frames[frame][idx] = Annotation(new_box, status)
+            self.frames[frame][idx] = Annotation(new_box, status, a.source)
 
     def add_manual(self, frame: int, box: BoundingBox3D, track_id: int | None = None) -> int:
         """Add a human-drawn box. Gets a fresh track id unless one is given. Returns its index."""
         tid = track_id if track_id is not None else (
             box.track_id if box.track_id is not None else self.new_track_id())
         self._next_track_id = max(self._next_track_id, tid + 1)
+        new = Annotation(box.with_track_id(tid), Status.MANUAL)
         with self._transaction("add", [self._check(frame)], refill_track=tid, track_id=tid,
                                label_name=box.label):
-            self.frames[frame].append(Annotation(box.with_track_id(tid), Status.MANUAL))
-        return len(self.frames[frame]) - 1
+            _put(self.frames[frame], new)
+        return self._position(frame, new)
+
+    def _position(self, frame: int, ann: Annotation) -> int:
+        """Index of this very Annotation object among the frame's boxes."""
+        return next(i for i, a in enumerate(self._boxes(frame)) if a is ann)
+
+    # -------------------------------------------------------- hints (docs/adr/0041)
+    def accept_hint(self, frame: int, hint: str, box: BoundingBox3D, score: float | None = None) -> dict:
+        """Add the hint's box as a human box (status MANUAL, source "hint"). It joins an existing track
+        when one fits (verification.hints.choose_track, section 4a), else it gets a new track id; the
+        interpolation of that track is recomputed in the same undo step.
+        Returns {"index", "track_id", "joined"}."""
+        from tracking.tracker import DEFAULT_MAX_CENTER_DISTANCE
+        from verification.hints import choose_track
+
+        frame = self._check(frame)
+        boxes = {f: self._boxes(f) for f in range(max(0, frame - self.max_gap),
+                                                  min(self.num_frames, frame + self.max_gap + 1))}
+        tid = choose_track(boxes, frame, box, self.max_gap, KEY_STATUSES, Status.REJECTED,
+                           DEFAULT_MAX_CENTER_DISTANCE)
+        joined = tid is not None
+        if tid is None:
+            tid = self.new_track_id()
+        self._next_track_id = max(self._next_track_id, tid + 1)
+        new = Annotation(box.with_track_id(tid), Status.MANUAL, "hint")
+        with self._transaction("hint_accept", [frame], refill_track=tid, hint=hint, label_name=box.label,
+                               score=score if score is not None else box.score, track_id=tid, joined=joined,
+                               index=len(self._boxes(frame))):
+            _put(self.frames[frame], new)
+        return {"index": self._position(frame, new), "track_id": tid, "joined": joined}
+
+    def dismiss_hint(self, frame: int, hint: str, **detail) -> None:
+        """Hide a hint in this session: a DismissedHint record in the frame's list (undoable)."""
+        frame = self._check(frame)
+        if hint in self.dismissed_hints(frame):
+            return
+        with self._transaction("hint_dismiss", [frame], hint=hint, **detail):
+            self.frames[frame].append(DismissedHint(hint))
 
     def copy_to_frame(self, frame: int, idx: int, target: int) -> int:
         """Copy a box (same track id) into another frame as a human box; returns the new index.
@@ -295,7 +378,7 @@ class AnnotationSession:
         a = self._item(frame, idx)
         tid = a.box.track_id
         if tid is not None and any(x.box.track_id == tid and x.status is not Status.REJECTED
-                                   for x in self.frames[self._check(target)]):
+                                   for x in self.annotations(target)):
             raise ValueError(f"track {tid} already has a box in frame {target}")
         return self.add_manual(target, a.box, track_id=tid)
 
@@ -363,7 +446,7 @@ class AnnotationSession:
         s = cls(data["sequence"], data["num_frames"], data["mode"], data["frame_offset"], clock)
         s._next_track_id = data["next_track_id"]
         for f, anns in data["frames"].items():
-            s.frames[int(f)] = [Annotation.from_dict(a) for a in anns]
+            s.frames[int(f)] = [item_from_dict(a) for a in anns]
         s.events = [Event(**e) for e in data.get("events", [])]
         s.revision = int(data.get("revision", 0))
         s.detector = dict(data["detector"]) if data.get("detector") is not None else None
@@ -416,4 +499,4 @@ def step_to_dict(step) -> dict:
 
 
 def _step_from_dict(d: dict):
-    return d["label"], {int(f): [Annotation.from_dict(a) for a in anns] for f, anns in d["frames"].items()}
+    return d["label"], {int(f): [item_from_dict(a) for a in anns] for f, anns in d["frames"].items()}

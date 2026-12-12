@@ -164,6 +164,19 @@ tracker defaults (min_hits 3, max_age 5 = E10 configuration (a)), camera crop:
    6th-7th digit).
 The result (counts per frame, differences) is written to `results/ADR0041/` and summarised here.
 
+**Result (2026-12-12, `results/ADR0041/check_e10.json`, `scripts/check_hints_e10.py`):**
+1. Passed: 832 hints from the application's function on the E1 cache, identical to the E10 hints of
+   0001 (545 Car, 236 Pedestrian, 51 Cyclist in 375 frames).
+2. Not met as written: the detection job gives 831 hints, another count in 7 of 443 frames, scores
+   different by up to 5.9e-3. Cause: the E1 cache was made with `cudnn.benchmark = True` (all
+   experiment runs, `experiments/lib/seeds.py`), the application's detector runs with PyTorch's cuDNN
+   defaults; E4 measured this effect on 0001 (up to 0.006, 24 frames with another raw count). With
+   benchmark on in the job's process (diagnosis only): 832 hints, the same frames and classes, scores
+   within 6e-5, boxes within 1.84e-4 (the 6th-7th significant digit, slightly above 1e-4).
+   The single pass itself does not change the proposals (gpu test: run at 0.4 vs 0.6 bit-identical in
+   one process). The user accepted this result without changing the application (2026-12-12);
+   recorded in `docs/known_issues.md`.
+
 ## Consequences
 * A detection job keeps slightly more detections (score >= 0.4 instead of 0.6) and writes one more
   cache entry; the network runs once as before.

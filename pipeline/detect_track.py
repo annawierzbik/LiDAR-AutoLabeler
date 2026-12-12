@@ -29,11 +29,17 @@ class Cancelled(Exception):
 def track_sequence(seq: SequenceLoader, indices: range, threshold: float, fov: str = "auto", detector=None,
                    should_stop: Callable[[], bool] | None = None,
                    progress: Callable[[float], None] | None = None,
-                   model: str | None = None) -> list[list[BoundingBox3D]]:
+                   model: str | None = None, hint_min_score: float | None = None,
+                   hints_out: list | None = None) -> list[list[BoundingBox3D]]:
     """Detect + track `indices` of `seq`. `detector`: an already loaded detector (a worker's), else
     one of registry model `model` (None: the default) is made for this run. `should_stop` is asked
     before every frame (cooperative cancellation: raises Cancelled, the partial result is dropped);
-    `progress(fraction)` is called after every frame."""
+    `progress(fraction)` is called after every frame.
+
+    With `hint_min_score` (docs/adr/0041) the network runs once with its threshold at that score
+    (the detector passed in must be made with it) and the detections are split: those >= `threshold`
+    go to the tracker (the proposals), the hint candidates of the rest (verification.hints) are
+    appended to `hints_out`, one list per frame."""
     if detector is None:
         from detection.detector import (
             Detector,  # heavy import (torch + pcdet), only when needed
@@ -41,19 +47,56 @@ def track_sequence(seq: SequenceLoader, indices: range, threshold: float, fov: s
         from detection.registry import get_registry
 
         entry = get_registry().get(model)
-        detector = Detector(entry.config, entry.checkpoint, score_threshold=threshold, fov=fov)
+        low = threshold if hint_min_score is None else min(threshold, hint_min_score)
+        detector = Detector(entry.config, entry.checkpoint, score_threshold=low, fov=fov)
+    view = _view_of(seq, indices, fov) if hint_min_score is not None else None
     tracker = Tracker()
     results = []
     t0 = time.time()
     for n, i in enumerate(indices, 1):
         if should_stop is not None and should_stop():
             raise Cancelled(f"stopped after {n - 1} of {len(indices)} frames")
-        results.append(tracker.update(detector.predict(seq[i])))
+        dets = detector.predict(seq[i])
+        tracked = tracker.update([d for d in dets if d.score >= threshold])
+        results.append(tracked)
+        if hint_min_score is not None:
+            from verification.hints import hint_candidates
+
+            hints_out.append(hint_candidates(dets, tracked, threshold, hint_min_score, view))
         if progress is not None:
             progress(n / len(indices))
         if n % 10 == 0 or n == len(indices):
             print(f"  {n}/{len(indices)} frames ({(time.time() - t0) / n:.2f} s/frame)")
     return results
+
+
+def _view_of(seq, indices: range, fov: str):
+    """The view mask of a run (the resolved crop of the sequence, docs/adr/0041)."""
+    from detection.fov import sequence_mode
+    from verification.hints import view_mask
+
+    mode = sequence_mode(seq, fov)
+    return view_mask(mode, seq[indices.start].calib if mode == "camera" else None)
+
+
+def hints_for_tracked(seq: SequenceLoader, indices: range, tracked: list[list[BoundingBox3D]], threshold: float,
+                      hint_min_score: float, fov: str, detector,
+                      should_stop: Callable[[], bool] | None = None,
+                      progress: Callable[[float], None] | None = None) -> list[list[BoundingBox3D]]:
+    """Hints of a session whose proposals are cached (the hints-only job, docs/adr/0041): the network
+    once at `hint_min_score`; the system is the cached tracker output `tracked` (one list per frame of
+    `indices`), so the hints match the proposals the session shows. The new proposals are discarded."""
+    from verification.hints import hint_candidates
+
+    view = _view_of(seq, indices, fov)
+    out = []
+    for n, (i, system) in enumerate(zip(indices, tracked), 1):
+        if should_stop is not None and should_stop():
+            raise Cancelled(f"stopped after {n - 1} of {len(indices)} frames")
+        out.append(hint_candidates(detector.predict(seq[i]), system, threshold, hint_min_score, view))
+        if progress is not None:
+            progress(n / len(indices))
+    return out
 
 
 def current_meta(threshold: float, fov: str, split: str | None, model: str | None = None) -> dict:

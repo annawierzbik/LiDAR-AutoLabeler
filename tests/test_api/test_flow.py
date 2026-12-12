@@ -11,12 +11,6 @@ from tests.test_api.conftest import FRAMES, frames_zip
 pytestmark = pytest.mark.postgres
 
 
-@pytest.fixture
-def anna(api):
-    api.user("anna")
-    return api.login("anna")
-
-
 def upload(c, data=None, name="drive"):
     r = c.upload(data or frames_zip(), name)
     assert r.status_code == 201, r.text

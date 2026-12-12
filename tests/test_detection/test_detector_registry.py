@@ -44,21 +44,28 @@ def _frames(sequence="0000", indices=FRAMES):
 
 
 def _alone(model_id: str) -> list:
-    """Detections of one model in a fresh process (nothing else ever loaded there)."""
+    """Detections of one model in a fresh process (nothing else ever loaded there), at the score
+    threshold the worker builds it with (detection_threshold: hint_min_score with hints on, ADR 0041)."""
     code = ("import json, sys; from detection.registry import load_registry; from detection.detector import Detector; "
+            "from infra.worker_detector import detection_threshold; "
             "from tests.test_detection.test_detector_registry import _boxes, _frames; "
             f"e = load_registry().get({model_id!r}); "
-            "d = Detector(e.config, e.checkpoint, score_threshold=e.score_threshold, fov='auto'); "
+            "d = Detector(e.config, e.checkpoint, score_threshold=detection_threshold(e), fov='auto'); "
             "print('RESULT' + json.dumps(_boxes(d, _frames())))")
-    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    out = subprocess.run([sys.executable, "-c", code], check=False, cwd=ROOT, capture_output=True, text=True, timeout=600)
     assert out.returncode == 0, out.stderr[-2000:]
     return json.loads(next(line for line in out.stdout.splitlines() if line.startswith("RESULT"))[6:])
 
 
 def _same(a: list, b: list) -> None:
+    """Same boxes per frame within TOL: each box is paired with the closest box of the other run (pairing
+    by score order mismatches boxes whose scores are nearly equal, which separate processes may swap)."""
     assert [len(f) for f in a] == [len(f) for f in b]
     for fa, fb in zip(a, b):
-        for x, y in zip(sorted(fa, key=lambda r: -r[7]), sorted(fb, key=lambda r: -r[7])):
+        rest = list(fb)
+        for x in fa:
+            y = min(rest, key=lambda r: max(abs(p - q) for p, q in zip(x[:8], r[:8])))
+            rest.remove(y)
             assert x[8] == y[8]
             assert max(abs(p - q) for p, q in zip(x[:8], y[:8])) <= TOL, (x, y)
 
@@ -77,7 +84,7 @@ def test_switching_models_in_one_process_gives_the_detections_of_separate_proces
     got = []
     try:
         for model in ("pointpillars", "voxel_rcnn_car", "pointpillars"):
-            with wd.use_detector(model, "auto") as det:
+            with wd.use_detector(model, "auto") as det:     # at detection_threshold, as _alone
                 got.append(_boxes(det, frames))
         assert [(s["from"], s["to"]) for s in wd.SWITCHES] == [(None, "pointpillars"), ("pointpillars", "voxel_rcnn_car"),
                                                                ("voxel_rcnn_car", "pointpillars")]
@@ -101,7 +108,13 @@ def test_a_checkpoint_that_does_not_fill_the_model_is_refused():
     from pcdet.models import build_network
     from pcdet.utils import common_utils
 
-    from detection.detector import CheckpointMismatch, _chdir, _InMemoryDataset, load_checkpoint_strict, model_config
+    from detection.detector import (
+        CheckpointMismatch,
+        _chdir,
+        _InMemoryDataset,
+        load_checkpoint_strict,
+        model_config,
+    )
 
     logger = common_utils.create_logger()
 
@@ -130,3 +143,29 @@ def test_clean_pointpillars_detections_are_unchanged_by_the_fix():
     got = _boxes(det, frames)
     want = [[[*b["box"], b["score"], b["label"]] for b in ref["frames"][i]] for i in ref["frames"]]
     _same(got, want)
+
+
+def test_proposals_of_a_run_at_the_hint_bound_equal_a_run_at_the_threshold():
+    """ADR 0041: the network runs once at hint_min_score (0.4); its detections >= 0.6 are the same boxes
+    and scores as a run at 0.6 (OpenPCDet's post-processing removes a box only in favour of higher-scored
+    boxes). Same process, KITTI tracking 0000 and 0001, every model of the registry that is here."""
+    from detection.detector import Detector
+    from detection.registry import load_registry
+
+    _need("pointpillars")
+    checked = []
+    for e in load_registry():
+        if not e.available() or e.id == "pointpillars_nuscenes":
+            continue
+        frames = _frames("0000", [0, 50, 100]) + _frames("0001", [0, 200])
+        low = Detector(e.config, e.checkpoint, score_threshold=e.hint_min_score, fov="auto")
+        at_low = [[r for r in f if r[7] >= e.score_threshold] for f in _boxes(low, frames)]
+        del low
+        high = Detector(e.config, e.checkpoint, score_threshold=e.score_threshold, fov="auto")
+        at_high = _boxes(high, frames)
+        del high
+        assert at_low == at_high, e.id                    # bit-identical in one process
+        assert sum(map(len, at_high)) > 0
+        checked.append(e.id)
+    assert "pointpillars" in checked
+

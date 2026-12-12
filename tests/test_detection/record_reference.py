@@ -26,7 +26,7 @@ def main() -> None:
     for i in FRAMES:
         frames[str(i)] = [{"box": [b.x, b.y, b.z, b.dx, b.dy, b.dz, b.heading], "label": b.label, "score": b.score}
                           for b in det.predict(seq[i])]
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], check=False, capture_output=True, text=True, cwd=ROOT).stdout.strip()
     OUT.write_text(json.dumps({"sequence": SEQUENCE, "score_threshold": THRESHOLD, "fov": "auto",
                                "cfg": str(CFG.relative_to(ROOT)).replace("\\", "/"),
                                "checkpoint": str(CKPT.relative_to(ROOT)).replace("\\", "/"),

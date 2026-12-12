@@ -220,7 +220,7 @@ def test_delete_is_refused_while_sessions_exist_unless_an_admin_forces_it(api, a
     seq = anna.upload(frames_zip()).json()
     sid = _open_and_cache(api, anna, seq["id"])
     cached = [k for k in results_blobs().list() if k.startswith("seq-")]
-    assert len(cached) == 1                                            # the detection cache of the upload
+    assert len(cached) == 2                                            # the detection cache and hints of the upload
     r = anna.delete(f"/api/v1/sequences/{seq['id']}")
     assert r.status_code == 409 and r.json()["error"]["code"] == "in_use"
     key = r.json()["error"]["details"]["sessions"][0]
@@ -231,7 +231,7 @@ def test_delete_is_refused_while_sessions_exist_unless_an_admin_forces_it(api, a
     assert r.status_code == 409                                        # an admin needs force too
     r = admin.delete(f"/api/v1/sequences/{seq['id']}?force=true")
     assert r.status_code == 200, r.text
-    assert r.json()["sessions_deleted"] == [key] and r.json()["cache_deleted"] == cached
+    assert r.json()["sessions_deleted"] == [key] and sorted(r.json()["cache_deleted"]) == sorted(cached)
     assert r.json()["frames_deleted"] == FRAMES and uploads(api) == []
     assert not api.svc.sessions.exists(key) and [k for k in results_blobs().list() if k.startswith("seq-")] == []
     assert anna.get(f"/api/v1/tabs/{sid}").status_code == 404           # the tab went with it

@@ -144,6 +144,29 @@ rejestrze) jest pokazany jako niedostępny i nie blokuje aplikacji.
   `LAL_WORKER_SCORE_THRESHOLD`. Jeśli któreś jest ustawione, worker kończy się komunikatem, co je
   zastępuje.
 
+### Podpowiedzi przeoczonych obiektów (`docs/adr/0041-missed-object-hints.md`)
+
+W trybie wspomaganym strona adnotacji pokazuje podpowiedzi: wykrycia tego samego modelu z pewnością
+między `hint_min_score` a `score_threshold` (0,4-0,6), które nie nachodzą na tory systemu (BEV IoU
+≤ 0,1), w polu widzenia detektora (źródło A z E10). Podpowiedź to półprzezroczysta kolumna w kolorze
+sugerowanej klasy (z przerywanym obrysem), nie pudełko; nie trafia do eksportu i nie jest decyzją
+do podjęcia (ramka z samymi rozstrzygniętymi pudełkami jest przejrzana).
+
+- `G` następna podpowiedź, `H` pokaż / ukryj. Na zaznaczonej podpowiedzi `A` / `Enter` dodaje ją jako
+  pudełko (status manual, źródło „hint”; dołącza do pasującego toru tej samej klasy z pudełkiem w
+  odległości ≤ 3 ramek, inaczej nowy tor), `R` / `Delete` ją odrzuca. Wszystko można cofnąć.
+- Podpowiedź znika, gdy w tej ramce leży na niej dowolne pudełko sesji (także odrzucone), i wraca po
+  cofnięciu tego pudełka. Nagłówek pokazuje liczniki: w ramce i w całej sekwencji.
+- Sieć działa raz: zadanie detekcji uruchamia model z progiem `hint_min_score` i dzieli wykrycia
+  (≥ próg systemu do trackera, reszta to kandydaci podpowiedzi). Podpowiedzi mają osobny wpis w
+  cache (`<nazwa>[_f<a>-<b>]_hints.json`, per model i dolną granicę). Starsze sesje dostają je przy
+  następnym otwarciu (zadanie tylko podpowiedzi na GPU, propozycje się nie zmieniają). Jeśli to się
+  nie uda albo żaden worker GPU nie ma modelu, sesja otwiera się bez podpowiedzi, z komunikatem.
+- `LAL_HINTS_ENABLED=false` wyłącza podpowiedzi całkowicie. `LAL_HINTS_MIN_SCORE` nie istnieje
+  (dolna granica jest w rejestrze); ustawiona zatrzymuje start z komunikatem.
+- Zdarzenia w logu sesji: `hint_goto`, `hint_accept` (z numerem toru i `joined`), `hint_dismiss`,
+  `hints_toggle`, `hints_unavailable`.
+
 - Logowanie: role `annotator` i `admin`; hasła jako skróty argon2. Tokeny JWT są wyłącznie w
   ciasteczkach HttpOnly, żądania zmieniające stan niosą nagłówek CSRF
   (`docs/adr/0016-auth-tokens-and-csrf.md`). Kolejnych użytkowników dodaje admin w panelu

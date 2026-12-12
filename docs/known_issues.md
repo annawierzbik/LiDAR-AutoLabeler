@@ -36,3 +36,20 @@ Issues found and documented but deliberately not fixed. Each entry: what happens
   frames have none; it holds for the fake and the real detector. The metrics test behind it, never
   reached with `--gpu` since, expected 3 scraped workers; with `--gpu` the real `worker-gpu` is
   scraped too (4). `smoke_stack.py --gpu` sets `LAL_SMOKE_GPU=1` and the test expects 4 then.
+
+## The application's detections differ slightly from the experiment caches (cuDNN settings, ADR 0041)
+
+* **What it is:** the experiment runs (E1-E10) set `torch.backends.cudnn.benchmark = True`
+  (`experiments/lib/seeds.py`); the application's detector (`detection.detector.Detector`, API jobs,
+  GPU worker) leaves cuDNN at PyTorch's defaults. Other cuDNN kernels change scores in the 3rd digit.
+* **Seen (2026-12-12, the E10 check of ADR 0041, `results/ADR0041/`):** on KITTI 0001 with
+  `pointpillars_clean` the detection job gives 831 hints against 832 of E10, another count in 7 of 443
+  frames, scores different by up to 5.9e-3; the hint function on the E1 cache is identical to E10.
+  With benchmark on in the job's process: the same counts, boxes within 1.84e-4, scores within 6e-5.
+  E4 measured the same effect (deterministic cuDNN: up to 0.006, 24 frames with another raw count).
+* **Consequence:** numbers from the application (proposals, hints) match the experiments up to this
+  effect, not bit for bit; detections near the score threshold (0.6) or the hint bound (0.4) can
+  appear in one and not the other.
+* **Decision:** accepted as is (user, 2026-12-12); the application's cuDNN settings are unchanged.
+  Changing them would change the detection and needs its own ADR.
+

@@ -208,11 +208,10 @@ def test_assign_owner_moves_a_session_with_its_frames_history_and_events(pg_engi
 def test_import_with_an_owner_uses_the_key_a_tab_opens(pg_engine, tmp_path):
     from argparse import Namespace
 
+    from detection.registry import get_registry
     from infra.auth import UserStore
     from pipeline.session_builder import make_args, session_keys
     from scripts.import_sessions import import_folder
-
-    from detection.registry import get_registry
 
     uid = UserStore(pg_engine).create("anna", "a long password 1").id
     old = _old_session()

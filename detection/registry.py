@@ -124,8 +124,8 @@ def config_matches(cfg_file: Path, recorded: str) -> bool:
     if cache.config_hash(cfg_file) == recorded:
         return True
     files = cache.config_files(cfg_file)
-    to_lf = lambda b: b.replace(b"\r\n", b"\n")                      # noqa: E731
-    to_crlf = lambda b: to_lf(b).replace(b"\n", b"\r\n")             # noqa: E731
+    to_lf = lambda b: b.replace(b"\r\n", b"\n")
+    to_crlf = lambda b: to_lf(b).replace(b"\n", b"\r\n")
     for convert in (to_lf, to_crlf):
         h = hashlib.sha256()
         for f in files:

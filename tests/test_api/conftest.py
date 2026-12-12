@@ -16,8 +16,8 @@ import pipeline.session_builder
 import tests.fakes
 import verification.paths
 from infra import worker_detector
-from tests.model_registry import use_registry
 from infra.settings import get_settings
+from tests.model_registry import use_registry
 from verification import cache
 
 REDIS_URL = os.environ.get("LAL_TEST_REDIS_URL", "redis://127.0.0.1:56379/7")   # docker-compose.db.yml
@@ -158,3 +158,10 @@ def api(tmp_path, monkeypatch, pg_url, pg_engine):
     a.svc.engine.dispose()
     worker_detector.reset()
     get_settings.cache_clear()
+
+
+@pytest.fixture
+def anna(api):
+    """User anna (annotator), logged in."""
+    api.user("anna")
+    return api.login("anna")

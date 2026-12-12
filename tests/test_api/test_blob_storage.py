@@ -98,7 +98,7 @@ def test_the_whole_flow_on_s3_uses_no_local_folder(api, monkeypatch, s3_bucket, 
     assert r.status_code == 409                                         # it has a session
     a.user("boss", "admin")
     r = a.login("boss", "tab-cccccccc").delete(f"/api/v1/sequences/{seq['id']}?force=true")
-    assert r.status_code == 200 and r.json()["frames_deleted"] == 3 and r.json()["cache_deleted"] == [f"{prefix}.json"]
+    assert r.status_code == 200 and r.json()["frames_deleted"] == 3 and r.json()["cache_deleted"] == [f"{prefix}.json", f"{prefix}_hints.json"]
     assert [k for k in keys() if not k.startswith("exports/")] == []
     results = a.env.results
     assert not results.exists() or [p for p in results.rglob("*") if p.is_file()] == []

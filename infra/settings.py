@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     detector_registry: Path | None = None     # default: detection/registry.yaml
     default_detector: str | None = None       # default: the registry's `default` (pointpillars)
     detector_idle_seconds: float = 600.0      # a GPU worker frees the model after this long without a job
+    hints_enabled: bool = True                # hints for missed objects in assisted mode (docs/adr/0041)
     worker_detector_factory: str = "detection.detector:Detector"   # tests: tests.fakes:FakeDetector
     # API v1 (docs/adr/0016-0018)
     jwt_secret: SecretStr | None = None       # required by the web API; the same value on every replica

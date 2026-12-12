@@ -109,7 +109,7 @@
 <div id="app">
   <div id="stage">
     <div id="view">
-      <div id="hud"><div class="seq" id="seq"></div><div class="sub" id="sub"></div><div id="empty"></div></div>
+      <div id="hud"><div class="seq" id="seq"></div><div class="sub" id="sub"></div><div class="sub" id="hintCount"></div><div id="empty"></div></div>
       <div id="tools" role="toolbar" aria-label="View">
         <button id="v-top" title="Look straight down (V)">Top view</button>
         <button id="v-focus" title="Centre on the selected box (F)">Focus box</button>
@@ -223,6 +223,9 @@
           <span>B, C</span><span>add a box, copy it to the next frame</span>
           <span>Z, Y</span><span>undo, redo</span>
           <span>V, F, 0</span><span>top view, focus on the box, reset view</span>
+          <span class="hintKey">G</span><span class="hintKey">next hint (a possibly missed object)</span>
+          <span class="hintKey">H</span><span class="hintKey">show or hide the hints</span>
+          <span class="hintKey">A, R on a hint</span><span class="hintKey">add it as a box (joins a fitting track), or dismiss it</span>
           <span>Mouse</span><span>drag turns the view, Shift + drag or right drag pans, wheel zooms, click selects a box</span>
         </div>
       </details>
@@ -242,6 +245,9 @@ import { api as call, getJson, postJson, loggedIn, toLogin } from '/static/clien
 
 const COLORS = { pending:0xffa600, accepted:0x40ff40, edited:0x33e6ff, manual:0xff4dff, interpolated:0xbf8cff, rejected:0x8c2626 };
 const SELECTED = 0xffffff;
+// hints (docs/adr/0041): a column in the colour of the suggested class, never a box
+const HINT_COLORS = { Car:0x4da3ff, Pedestrian:0xffe14d, Cyclist:0x4dffc3 };
+const HINT_RADIUS = 0.4;
 const MARK_COLORS = ['#1d252d', '#ffa600', '#46b85a'];   // frame_marks: 0 no boxes, 1 to review, 2 reviewed
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const KEYS = {
@@ -249,7 +255,7 @@ const KEYS = {
   a:'accept', Enter:'accept', r:'reject', Delete:'reject', Backspace:'reject', t:'accept_track', x:'reject_track',
   i:'forward', k:'back', j:'left', l:'right', PageUp:'up', PageDown:'down', ',':'rotate_left', '.':'rotate_right',
   '1':'length_minus', '2':'length_plus', '3':'width_minus', '4':'width_plus', '5':'height_minus', '6':'height_plus',
-  b:'add', c:'copy_next', z:'undo', y:'redo'
+  b:'add', c:'copy_next', z:'undo', y:'redo', g:'next_hint', h:'toggle_hints'
 };
 const REPEATABLE = ['forward','back','left','right','up','down','rotate_left','rotate_right','next','prev'];
 
@@ -284,7 +290,7 @@ scene.add(grid);
 // `state` = what the server returned for the shown frame (all its boxes, rejected ones included).
 // `ui` = everything about what the user looks at; it lives only here (docs/adr/0001).
 let state = null, cloud = null, boxGroup = new THREE.Group(), pickables = [];
-const ui = { frame: 0, selected: null, cls: 'Car', showRejected: false };
+const ui = { frame: 0, selected: null, cls: 'Car', showRejected: false, selHint: null, showHints: true };
 scene.add(boxGroup);
 let pointsToken = 0, playing = false, timer = null, pointSize = +store.get('pointSize', '0.06'), labelsOn = store.get('labels', '1') === '1';
 let tags = [];
@@ -370,7 +376,7 @@ function clampSelection() {
   const sel = selectedBox();
   if (sel && sel.status === 'rejected' && !ui.showRejected) ui.selected = null;
 }
-function select(i) { ui.selected = i; render(); }
+function select(i) { ui.selected = i; ui.selHint = null; render(); }
 function selectStep(step) {
   const idx = visibleBoxes().map(a => a.i);
   if (!idx.length) return select(null);
@@ -382,6 +388,7 @@ function needSelection() { if (selectedBox()) return true; toast('Select a box f
 // accept / reject: with nothing selected the first box to review is selected (as in the desktop
 // window); after a decision the selection moves on to the next box that still needs one
 async function decide(name) {
+  if (selectedHint()) return name === 'accept' ? acceptHint() : dismissHint();
   if (!selectedBox()) { const i = nextToReview(-1); if (i !== null) select(i); return; }
   const s = await act(name, { index: ui.selected });
   if (!s) return;
@@ -417,12 +424,54 @@ async function nextPending() {
 }
 function toggleRejected(on) { ui.showRejected = on; clampSelection(); render(); }
 
+// ---------------------------------------------------------------------- hints
+const hintsOn = () => !!(state && state.hints_enabled);
+const shownHints = () => hintsOn() && ui.showHints ? (state.hints || []) : [];
+const selectedHint = () => shownHints().find(h => h.id === ui.selHint) || null;
+function selectHint(id, log = true) {
+  ui.selHint = id; ui.selected = null; render();
+  const h = selectedHint();
+  if (h && log) api(API + '/action', { name: 'hint_goto', frame: ui.frame, hint: h.id }).catch(() => {});
+}
+async function nextHint() {
+  if (!hintsOn()) return;
+  if (!ui.showHints) toggleHints();
+  try {
+    const q = `${API}/next_hint?frame=${ui.frame}` + (ui.selHint ? `&after=${encodeURIComponent(ui.selHint)}` : '');
+    const r = await (await api(q)).json();
+    if (r.frame === null) return toast('No hints left.');
+    if (r.frame !== ui.frame) await show(r.frame);
+    selectHint(r.hint);
+  } catch (e) { toast('Error: ' + e.message); }
+}
+function toggleHints() {
+  if (!hintsOn()) return;
+  ui.showHints = !ui.showHints;
+  if (!ui.showHints) ui.selHint = null;
+  api(API + '/action', { name: 'hints_toggle', frame: ui.frame, visible: ui.showHints }).catch(() => {});
+  render();
+}
+async function acceptHint() {
+  const h = selectedHint();
+  if (!h) return;
+  const s = await act('hint_accept', { hint: h.id });
+  if (!s) return;
+  ui.selHint = null; ui.selected = s.result.index; render();
+  toast(s.result.joined ? `Added to track #${s.result.track_id}.` : `Added as new track #${s.result.track_id}.`);
+}
+async function dismissHint() {
+  const h = selectedHint();
+  if (!h) return;
+  if (await act('hint_dismiss', { hint: h.id })) { ui.selHint = null; render(); }
+}
+
 const ACTIONS = {
   next: () => show(navBase() + 1), prev: () => show(navBase() - 1), next_pending: nextPending,
   select_next: () => selectStep(1), select_prev: () => selectStep(-1),
   accept: () => decide('accept'), reject: () => decide('reject'),
   accept_track: () => trackAction('accept_track'), reject_track: () => trackAction('reject_track'),
   undo: () => undoRedo('undo'), redo: () => undoRedo('redo'), add: addBox, copy_next: copyNext,
+  next_hint: nextHint, toggle_hints: toggleHints,
 };
 const run = name => (ACTIONS[name] || (() => boxAction(name)))();   // the rest: move / rotate / resize the selected box
 
@@ -452,6 +501,39 @@ const unitEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 const frontCross = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
   [0.5,-0.5,-0.5, 0.5,0.5,0.5,  0.5,0.5,-0.5, 0.5,-0.5,0.5], 3));   // cross on the +x face = heading
+const unitColumn = new THREE.CylinderGeometry(HINT_RADIUS, HINT_RADIUS, 1, 24, 1, true).rotateX(Math.PI / 2);   // axis = z
+const columnEdges = (() => {             // the two rims and four vertical lines, drawn dashed
+  const p = [];
+  for (const z of [-0.5, 0.5]) for (let k = 0; k < 24; k++) {
+    const a0 = k / 24 * 2 * Math.PI, a1 = (k + 1) / 24 * 2 * Math.PI;
+    p.push(HINT_RADIUS * Math.cos(a0), HINT_RADIUS * Math.sin(a0), z, HINT_RADIUS * Math.cos(a1), HINT_RADIUS * Math.sin(a1), z);
+  }
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; p.push(HINT_RADIUS * Math.cos(a), HINT_RADIUS * Math.sin(a), -0.5, HINT_RADIUS * Math.cos(a), HINT_RADIUS * Math.sin(a), 0.5); }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+})();
+const groundRing = new THREE.RingGeometry(HINT_RADIUS * 1.6, HINT_RADIUS * 2, 32);
+
+function drawHints() {
+  for (const h of shownHints()) {
+    const sel = h.id === ui.selHint, color = HINT_COLORS[h.label] ?? 0xcccccc;
+    const g = new THREE.Group();
+    g.position.set(h.x, h.y, h.z);
+    const col = new THREE.Mesh(unitColumn, new THREE.MeshBasicMaterial({ color, transparent:true, opacity: sel ? 0.55 : 0.25, depthWrite:false, side:THREE.DoubleSide }));
+    col.scale.set(1, 1, h.dz); col.userData.hint = h.id; g.add(col); pickables.push(col);
+    const edge = new THREE.LineSegments(columnEdges, new THREE.LineDashedMaterial({ color, dashSize:0.15, gapSize:0.1 }));
+    edge.scale.set(1, 1, h.dz); edge.computeLineDistances(); g.add(edge);
+    if (sel) {
+      const ring = new THREE.Mesh(groundRing, new THREE.MeshBasicMaterial({ color, transparent:true, opacity:0.9, side:THREE.DoubleSide }));
+      ring.position.z = -h.dz / 2; g.add(ring);
+    }
+    boxGroup.add(g);
+    const tag = el('div', 'tag' + (sel ? ' sel' : ''), `hint ${h.label}`);
+    tag.style.setProperty('--c', hex(color));
+    tag.style.display = labelsOn ? '' : 'none';
+    $('labels').appendChild(tag);
+    tags.push({ el: tag, pos: new THREE.Vector3(h.x, h.y, h.z + h.dz / 2) });
+  }
+}
 
 function drawBoxes() {
   for (const ch of [...boxGroup.children]) { boxGroup.remove(ch); ch.traverse(o => o.material && o.material.dispose && o.material.dispose()); }
@@ -473,6 +555,7 @@ function drawBoxes() {
     $('labels').appendChild(tag);
     tags.push({ el: tag, pos: new THREE.Vector3(a.x, a.y, a.z + a.dz / 2) });
   }
+  drawHints();
 }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -484,13 +567,14 @@ renderer.domElement.addEventListener('pointerup', e => {
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(pickables, false)[0];
+  if (hit && hit.object.userData.hint !== undefined) return selectHint(hit.object.userData.hint);
   select(hit ? hit.object.userData.index : null);
 });
 
 // ----------------------------------------------------------------- view tools
 function topView() { const t = controls.target; setView([t.x - 0.5, t.y, 55], [t.x, t.y, 0]); }
 function focusSelected() {
-  const a = selectedBox();
+  const a = selectedBox() || selectedHint();
   if (!a) return toast('Select a box first (click it or press Tab).');
   const off = camera.position.clone().sub(controls.target).setLength(18);
   controls.target.set(a.x, a.y, a.z); camera.position.copy(controls.target).add(off); controls.update();
@@ -552,9 +636,11 @@ strip.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
 const STATUS_ORDER = ['pending', 'interpolated', 'accepted', 'edited', 'manual', 'rejected'];
 function applyState(s) {
   const frameChanged = !state || s.frame !== state.frame;
+  if (!state && s.hints_enabled && s.hints_message) toast(s.hints_message);   // e.g. hints unavailable for this session
   state = s;
   ui.frame = s.frame;
   clampSelection();
+  if (ui.selHint && !selectedHint()) ui.selHint = null;
   render();
   if (frameChanged) loadPoints(s.frame).catch(e => toast('Could not load points: ' + e.message));
 }
@@ -583,9 +669,22 @@ function render() {
   if (!cls.options.length) for (const c of s.classes) cls.add(new Option(c, c));
   cls.value = ui.cls; $('rej').checked = ui.showRejected;
 
-  const sel = selectedBox();
+  for (const k of document.querySelectorAll('.hintKey')) k.style.display = hintsOn() ? '' : 'none';
+  const hc = s.hint_counts;
+  $('hintCount').textContent = !hintsOn() ? '' : s.hints_message ? s.hints_message
+    : `hints: ${hc.frame} in frame, ${hc.sequence} in sequence` + (ui.showHints ? '' : ' (hidden, H shows them)');
+  const sel = selectedBox(), hint = selectedHint();
   const box = $('inspect'); box.replaceChildren();
-  if (!sel) {
+  if (hint) {
+    const f = el('dl', 'facts');
+    const row = (k, v) => { f.append(el('dt', null, k)); f.append(el('dd', null, v)); };
+    row('Hint', 'a possibly missed object (not a box yet)');
+    row('Class', hint.label);
+    row('Confidence', hint.score.toFixed(2));
+    row('Position', `${hint.x.toFixed(1)}, ${hint.y.toFixed(1)}, ${hint.z.toFixed(1)} m`);
+    row('Keys', 'A adds it as a box, R dismisses it');
+    box.append(f);
+  } else if (!sel) {
     box.textContent = 'Click a box in the view or press Tab to select one.';
   } else {
     const pill = el('span', 'status-pill'); const chip = el('i', 'chip'); chip.style.background = hex(COLORS[sel.status]);
@@ -594,6 +693,7 @@ function render() {
     const row = (k, v) => { f.append(el('dt', null, k)); const dd = el('dd'); if (v instanceof Node) dd.append(v); else dd.textContent = v; f.append(dd); };
     row('Status', pill);
     row('Track', sel.track_id != null ? '#' + sel.track_id : 'none');
+    if (sel.source === 'hint') row('Source', 'accepted hint');
     row('Confidence', sel.score != null ? sel.score.toFixed(2) : 'none');
     row('Size', `${sel.dx.toFixed(2)} × ${sel.dy.toFixed(2)} × ${sel.dz.toFixed(2)} m`);
     row('Position', `${sel.x.toFixed(1)}, ${sel.y.toFixed(1)}, ${sel.z.toFixed(1)} m`);
@@ -611,7 +711,14 @@ function render() {
     d.onclick = () => select(a.i);
     list.appendChild(d);
   }
-  if (!shown.length) list.append(el('div', 'muted small', 'Nothing here yet.'));
+  for (const h of shownHints()) {
+    const d = el('div', 'item' + (h.id === ui.selHint ? ' sel' : ''));
+    const chip = el('i', 'chip'); chip.style.background = hex(HINT_COLORS[h.label] ?? 0xcccccc);
+    d.append(chip, el('span', null, `hint · ${h.label} · ${h.score.toFixed(2)}`), el('span', 'r', 'hint'));
+    d.onclick = () => selectHint(h.id);
+    list.appendChild(d);
+  }
+  if (!shown.length && !shownHints().length) list.append(el('div', 'muted small', 'Nothing here yet.'));
   $('empty').textContent = shown.length ? '' : 'No boxes in this frame. Press B to add one.';
   drawBoxes();
   scheduleExport();

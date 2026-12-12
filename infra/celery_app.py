@@ -212,7 +212,10 @@ def _recover_on_start(sender=None, **_) -> None:
     """A starting worker requeues jobs whose worker died and sends queued jobs again (a lost broker
     message must not leave a job queued forever; a duplicate message is harmless)."""
     try:
-        from infra.worker_detector import start_fingerprint_heartbeat, start_idle_release
+        from infra.worker_detector import (
+            start_fingerprint_heartbeat,
+            start_idle_release,
+        )
 
         if start_fingerprint_heartbeat() is not None:   # only a worker that has weights publishes (and refreshes)
             start_idle_release()                        # and frees its model after LAL_DETECTOR_IDLE_SECONDS

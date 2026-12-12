@@ -225,13 +225,16 @@ def new_upload_prefix() -> str:
 def delete_upload_files(seq: dict, uploads, results) -> dict:
     """Remove the frames of a deleted upload (uploads BlobStore, prefix = its location) and its
     detection-cache entries (results BlobStore: <file key>[_f<a>-<b>][_c<config>].json, the names
-    the session builder gives that sequence). Returns the counts and the cache keys removed."""
+    the session builder gives that sequence) and its hints entries (<file key>[_f<a>-<b>]_hints[_c<key>].json,
+    docs/adr/0041). Returns the counts and the cache keys removed."""
     from infra.storage import delete_keys
+    from pipeline import hints_cache
     from pipeline.session_builder import file_names, make_args
     from verification.cache import is_cache_name
 
     frames = remove_upload(uploads, seq["location"])
     name = file_names(make_args(**seq["spec"]))[1]
     cached = [k for k in results.list(name) if "/" not in k and k.endswith(".json") and is_cache_name(k[:-5], name)]
+    cached += hints_cache.candidates(results, name)
     delete_keys(results, cached)
     return {"frames_deleted": frames, "cache_deleted": cached}

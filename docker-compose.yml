@@ -32,6 +32,7 @@ x-app-env: &app-env
   LAL_ASSISTED_MODE: ${LAL_ASSISTED_MODE:-false}      # true only together with --profile gpu
   LAL_DEFAULT_DETECTOR: ${LAL_DEFAULT_DETECTOR:-pointpillars}    # registry id (detection/registry.yaml, ADR 0040)
   LAL_DETECTOR_IDLE_SECONDS: ${LAL_DETECTOR_IDLE_SECONDS:-600}  # the GPU worker frees its model after this idle time
+  LAL_HINTS_ENABLED: ${LAL_HINTS_ENABLED:-true}                 # hints for missed objects (ADR 0041)
   LAL_ACCESS_TOKEN_MINUTES: ${LAL_ACCESS_TOKEN_MINUTES:-15}
   LAL_REFRESH_TOKEN_DAYS: ${LAL_REFRESH_TOKEN_DAYS:-7}
   LAL_LOG_FORMAT: ${LAL_LOG_FORMAT:-json}

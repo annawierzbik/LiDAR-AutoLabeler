@@ -90,7 +90,7 @@ def test_a_celery_worker_with_a_removed_setting_exits_with_the_message():
     from detection.paths import PROJECT_ROOT
 
     env = {**os.environ, "LAL_WORKER_DETECTOR_CHECKPOINT": "old.pth"}
-    out = subprocess.run([sys.executable, "-c", "import infra.celery_app"], cwd=PROJECT_ROOT, env=env,
+    out = subprocess.run([sys.executable, "-c", "import infra.celery_app"], check=False, cwd=PROJECT_ROOT, env=env,
                          capture_output=True, text=True, timeout=120)
     assert out.returncode == 2
     assert "ERROR: Removed settings are still set" in out.stderr and "Traceback" not in out.stderr

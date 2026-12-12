@@ -113,7 +113,12 @@ def wait_for(queue, job_id, check, timeout=60.0, logs=None):
 
 
 def cache_files(results):
-    return sorted(p.name for p in results.glob("*.json")) if results.exists() else []
+    """The proposal entries of the detection cache (the hints entries apart: hint_files)."""
+    return sorted(p.name for p in results.glob("*.json") if "_hints" not in p.name) if results.exists() else []
+
+
+def hint_files(results):
+    return sorted(p.name for p in results.glob("*_hints*.json")) if results.exists() else []
 
 
 def test_submit_progress_and_success(env):

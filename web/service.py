@@ -39,9 +39,11 @@ RESIZES = {
     "height_minus": {"dheight": -SIZE_STEP}, "height_plus": {"dheight": SIZE_STEP},
 }
 LOG_ONLY = ("view", "playback_start", "playback_stop", "playback_tick")           # append-only events
+HINT_LOG_ONLY = ("hint_goto", "hints_toggle")                                      # append-only, hints (ADR 0041)
+HINT_ACTIONS = ("hint_accept", "hint_dismiss")                                     # need frame + hint id
 BOX_ACTIONS = ("accept", "reject", "copy_next", "set_label", *NUDGES, *RESIZES)   # need frame + index
 TRACK_ACTIONS = ("accept_track", "reject_track")                                   # need track_id
-ACTIONS = (*LOG_ONLY, "add", "undo", "redo", *BOX_ACTIONS, *TRACK_ACTIONS)
+ACTIONS = (*LOG_ONLY, *HINT_LOG_ONLY, "add", "undo", "redo", *BOX_ACTIONS, *TRACK_ACTIONS, *HINT_ACTIONS)
 
 
 class UnknownAction(KeyError):
@@ -72,9 +74,13 @@ def _model_name(model: str | None) -> str | None:
 
 class ReviewService:
     def __init__(self, session: AnnotationSession, store: SessionStore, key: str, points: PointSource,
-                 sequence=None, point_cache: PointCache | None = None) -> None:
+                 sequence=None, point_cache: PointCache | None = None, hints: list | None = None,
+                 hints_message: str | None = None, hints_enabled: bool = False) -> None:
         """`session` as loaded from `store` for this request. `sequence` (a SequenceLoader /
-        FolderSequence) is only used by `export` for frame names and calibration."""
+        FolderSequence) is only used by `export` for frame names and calibration. `hints`: the hint
+        boxes of every session frame (docs/adr/0041), None when the session has none;
+        `hints_message` says why (shown by the client); `hints_enabled` = LAL_HINTS_ENABLED and an
+        assisted session."""
         self.session = session
         self.store, self.key = store, key
         self.points_source = points
@@ -82,6 +88,9 @@ class ReviewService:
         self.point_cache = point_cache
         self.loaded_revision = session.revision
         self.save_error: str | None = None   # shown in the browser when storing failed (disk full, ...)
+        self.hints_enabled = hints_enabled and session.mode == "assisted"
+        self.hints = hints if self.hints_enabled else None
+        self.hints_message = hints_message if self.hints_enabled else None
 
     # ------------------------------------------------------------------ queries
     def _frame(self, frame) -> int:
@@ -112,10 +121,51 @@ class ReviewService:
             "annotations": [
                 {"i": i, "x": a.box.x, "y": a.box.y, "z": a.box.z, "dx": a.box.dx, "dy": a.box.dy,
                  "dz": a.box.dz, "heading": a.box.heading, "label": a.box.label, "score": a.box.score,
-                 "track_id": a.box.track_id, "status": a.status.value}
+                 "track_id": a.box.track_id, "status": a.status.value, "source": a.origin}
                 for i, a in enumerate(s.annotations(frame))
             ],
+            **self._hint_state(frame),
         }
+
+    # ------------------------------------------------------------ hints (docs/adr/0041)
+    def visible_hints(self, frame: int) -> list[tuple[str, object]]:
+        """(id, box) of the hints shown in a frame: not dismissed, no box of the session over them."""
+        from verification.hints import visible_hints
+
+        if self.hints is None or frame >= len(self.hints):
+            return []
+        s = self.session
+        return visible_hints(frame, self.hints[frame], [a.box for a in s.annotations(frame)], s.dismissed_hints(frame))
+
+    def _hint_state(self, frame: int) -> dict:
+        out = {"hints_enabled": self.hints_enabled, "hints_message": self.hints_message}
+        if not self.hints_enabled:
+            return out
+        shown = self.visible_hints(frame)
+        total = sum(len(self.visible_hints(f)) for f in range(self.session.num_frames)) if self.hints is not None else 0
+        return {**out, "hints": [{"id": h, "x": b.x, "y": b.y, "z": b.z, "dx": b.dx, "dy": b.dy, "dz": b.dz,
+                                  "heading": b.heading, "label": b.label, "score": b.score} for h, b in shown],
+                "hint_counts": {"frame": len(shown), "sequence": total}}
+
+    def _hint(self, frame: int, hint) -> object:
+        """The box of a visible hint of `frame`; ValueError for an unknown or hidden one."""
+        if hint is None:
+            raise ValueError("this action needs the field 'hint'")
+        found = dict(self.visible_hints(frame)).get(str(hint))
+        if found is None:
+            raise ValueError(f"no visible hint {hint} in frame {frame}")
+        return found
+
+    def next_hint(self, frame: int, after: str | None = None) -> dict | None:
+        """The next visible hint after `after` (or from `frame` on), wrapping: {"frame", "hint"} or None."""
+        from verification.hints import next_hint
+
+        frame = self._frame(frame)
+        if self.hints is None:
+            return None
+        found = next_hint({f: [h for h, _ in self.visible_hints(f)] for f in range(self.session.num_frames)},
+                          frame, after)
+        return None if found is None else {"frame": found[0], "hint": found[1]}
 
     def _frame_marks(self) -> list[int]:
         """One value per frame for the timeline: 0 = no boxes, 1 = boxes still to review, 2 = all reviewed."""
@@ -138,7 +188,8 @@ class ReviewService:
 
     # ------------------------------------------------------------------ actions
     def act(self, name: str, frame: int | None = None, index: int | None = None,
-            track_id: int | None = None, label: str | None = None) -> dict:
+            track_id: int | None = None, label: str | None = None, hint: str | None = None,
+            visible: bool | None = None) -> dict:
         """Run one named action and return the state of the frame it concerns, plus "result".
 
             view                 frame              log that the human looked at `frame` (no change)
@@ -152,6 +203,11 @@ class ReviewService:
                                                     {"copied": false} on the last frame / track already there)
             set_label            frame, index, label
             forward ... rotate_right, length_minus ... height_plus   frame, index (fixed steps)
+            hint_goto            frame, hint        log that the annotator went to a hint (no change)
+            hints_toggle         frame, visible     log showing / hiding the hints (no change)
+            hint_accept          frame, hint        the hint's box as a human box (source hint), joining a
+                                                    track when one fits; result {"frame", "index", "track_id", "joined"}
+            hint_dismiss         frame, hint        hide the hint in this session (undoable)
 
         Raises UnknownAction for unknown names, ValueError for missing or invalid arguments and
         infra.sessions.RevisionConflict when the session was changed by someone else meanwhile."""
@@ -160,7 +216,10 @@ class ReviewService:
         frame = self._frame(frame)
         if name in BOX_ACTIONS:
             index = self._index(frame, index)
-        result = self._run(name, frame, index, track_id, label)
+        if name in HINT_ACTIONS or name in HINT_LOG_ONLY:
+            result = self._run_hint(name, frame, hint, visible)
+        else:
+            result = self._run(name, frame, index, track_id, label)
         self._store()
         return {**self.state(result.get("frame", frame) if result else frame), "result": result}
 
@@ -207,6 +266,23 @@ class ReviewService:
         else:
             return {"changed": self._at(frame, index).resize(**RESIZES[name])}
         return None
+
+    def _run_hint(self, name, frame, hint, visible) -> dict | None:
+        s = self.session
+        if not self.hints_enabled:
+            raise ValueError("hints are off for this session")
+        if name == "hints_toggle":
+            s.log("hints_toggle", frame=frame, visible=bool(visible))
+            return None
+        box = self._hint(frame, hint)
+        detail = {"hint": str(hint), "label_name": box.label, "score": box.score}
+        if name == "hint_goto":
+            s.log("hint_goto", frame=frame, **detail)
+            return None
+        if name == "hint_dismiss":
+            s.dismiss_hint(frame, str(hint), label_name=box.label, score=box.score)
+            return None
+        return {"frame": frame, **s.accept_hint(frame, str(hint), box, box.score)}
 
     @staticmethod
     def _label(label) -> str:

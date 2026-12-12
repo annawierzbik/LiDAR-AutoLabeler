@@ -3,42 +3,15 @@ import io
 import json
 import time
 import zipfile
-from argparse import Namespace
 
-import numpy as np
 import pytest
 
-import pipeline.session_builder
 import tests.fakes
-import verification.paths
 from infra import worker_detector
 from infra.jobs import FINAL, ThreadTaskQueue
-from infra.settings import get_settings
 from infra.tasks import detect_track_payload
-from tests.model_registry import use_registry
-from verification import cache
 
 FRAMES = 12
-
-
-@pytest.fixture
-def env(tmp_path, monkeypatch):
-    folder = tmp_path / "drive"
-    folder.mkdir()
-    rng = np.random.default_rng(0)
-    for i in range(FRAMES):
-        rng.uniform(-20, 20, (300, 4)).astype("<f4").tofile(folder / f"{i:06d}.bin")
-    results = tmp_path / "results"
-    monkeypatch.setattr(verification.paths, "RESULTS_DIR", results)
-    monkeypatch.setattr(pipeline.session_builder, "RESULTS_DIR", results)
-    monkeypatch.setenv("LAL_WORKER_DETECTOR_FACTORY", "tests.fakes:FakeDetector")
-    monkeypatch.setattr(cache, "_warned", set())
-    use_registry(monkeypatch)                     # fake_a (default), fake_b, fake_missing (no weights)
-    worker_detector.reset()
-    tests.fakes.LOADS = 0
-    yield Namespace(folder=folder, results=results)
-    worker_detector.reset()
-    get_settings.cache_clear()
 
 
 def payload(folder, **kw):
@@ -56,7 +29,12 @@ def wait(q, job_id, timeout=10.0):
 
 
 def cache_files(results):
-    return sorted(p.name for p in results.glob("*.json")) if results.exists() else []
+    """The proposal entries of the detection cache (the hints entries apart: hint_files)."""
+    return sorted(p.name for p in results.glob("*.json") if "_hints" not in p.name) if results.exists() else []
+
+
+def hint_files(results):
+    return sorted(p.name for p in results.glob("*_hints*.json")) if results.exists() else []
 
 
 def test_detect_track_writes_the_cache_with_progress(env):

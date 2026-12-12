@@ -460,3 +460,61 @@ def test_two_models_give_two_sessions_of_the_same_sequence(page, stack, console_
     with stack.pg_engine.connect() as c:
         keys = c.execute(text("SELECT key, model FROM sessions ORDER BY key")).all()
     assert [(k.rsplit("_assisted_", 1)[1], m) for k, m in keys] == [("fake_a", "fake_a"), ("fake_b", "fake_b")]
+
+
+# ------------------------------------------------------------------ hints (ADR 0041)
+# fake hints (tests/e2e/fake_tracks.py): a Cyclist, score 0.5, at (15, -5) in frames 3 and 5 (0-based 2 and 4)
+def hint_items(page):
+    return page.locator("#list .item", has_text="hint ·")
+
+
+def test_hints_are_shown_and_g_goes_to_the_next_one(page, stack, console_errors):
+    sid = open_sequence(page, stack)
+    expect(page.locator("#hintCount")).to_have_text("hints: 0 in frame, 2 in sequence")
+    expect(hint_items(page)).to_have_count(0)
+    press(page, "g")                                               # to frame 3 and its hint, selected
+    expect_frame(page, 3)
+    expect(selected(page)).to_contain_text("hint · Cyclist · 0.50")
+    expect(page.locator("#hintCount")).to_have_text("hints: 1 in frame, 2 in sequence")
+    press(page, "g")
+    expect_frame(page, 5)
+    expect(selected(page)).to_contain_text("hint · Cyclist")
+    press(page, "g")                                               # wraps around
+    expect_frame(page, 3)
+    s = state(page, stack, sid, 2)
+    assert [(h["id"], h["label"], h["score"]) for h in s["hints"]] == [("2:0", "Cyclist", 0.5)]
+    assert s["hint_counts"] == {"frame": 1, "sequence": 2}
+    assert s["stats"]["total"] == TOTAL_BOXES                      # hints are not boxes
+
+    press(page, "h")                                               # hide
+    expect(hint_items(page)).to_have_count(0)
+    expect(page.locator("#hintCount")).to_contain_text("(hidden, H shows them)")
+    press(page, "h")                                               # show again
+    expect(hint_items(page)).to_have_count(1)
+    with stack.pg_engine.connect() as c:
+        acts = [r.action for r in c.execute(text("SELECT action FROM session_events ORDER BY id")).all()]
+    assert acts.count("hint_goto") == 3 and acts.count("hints_toggle") == 2
+
+
+def test_accepting_a_hint_adds_a_manual_box_and_dismissing_hides_it(page, stack, console_errors):
+    sid = open_sequence(page, stack)
+    press(page, "g")
+    expect_frame(page, 3)
+    press(page, "a")                                               # accept the selected hint
+    expect(hint_items(page)).to_have_count(0)
+    expect(page.locator("#list .item")).to_have_count(3)
+    expect(selected(page)).to_contain_text("Cyclist")
+    expect(selected(page)).to_contain_text("manual")
+    a = wait_until(lambda: next(a for a in state(page, stack, sid, 2)["annotations"] if a["status"] == "manual"))
+    assert (a["label"], a["source"], a["x"], a["y"]) == ("Cyclist", "hint", 15.0, -5.0)
+    expect(page.locator("#hintCount")).to_have_text("hints: 0 in frame, 1 in sequence")
+
+    press(page, "g")                                               # the other one, dismissed with r
+    expect_frame(page, 5)
+    press(page, "r")
+    expect(hint_items(page)).to_have_count(0)
+    wait_until(lambda: state(page, stack, sid, 4)["hint_counts"] == {"frame": 0, "sequence": 0})
+    expect(page.locator("#hintCount")).to_have_text("hints: 0 in frame, 0 in sequence")
+    press(page, "z")                                               # undo the dismissal: back
+    expect(hint_items(page)).to_have_count(1)
+    assert len(state(page, stack, sid, 4)["annotations"]) == 1     # the record is not a box
