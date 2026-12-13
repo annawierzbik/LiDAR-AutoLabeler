@@ -159,10 +159,10 @@ def main(argv: list[str] | None = None) -> int:
     files = ["-f", str(ROOT / "docker-compose.yml"), "--profile", "monitoring"]
     if args.gpu:
         files = [*files, "--profile", "gpu"]
-    if args.study:
-        files = [*files, "-f", str(ROOT / "docker-compose.study.yml")]
     else:
         files = [*files, "-f", str(ROOT / "tests" / "smoke" / "docker-compose.smoke.yml")]
+    if args.study:
+        files = [*files, "-f", str(ROOT / "docker-compose.study.yml")]
     if args.ops:
         files = [*files, "-f", str(ROOT / "docker-compose.ops.yml"), "--profile", "ops"]
     compose = ["docker", "compose", "-p", args.project, "--project-directory", str(ROOT), "--env-file", str(env_file),
