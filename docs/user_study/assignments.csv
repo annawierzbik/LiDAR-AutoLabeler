@@ -1,0 +1,11 @@
+participant,task,mode,fragment,model
+U1,1,manual,F1,
+U1,2,assisted,F2,pointpillars_clean
+U2,1,assisted,F1,pointpillars_clean
+U2,2,manual,F2,
+U3,1,manual,F2,
+U3,2,assisted,F1,pointpillars_clean
+U4,1,assisted,F2,pointpillars_clean
+U4,2,manual,F1,
+U5,1,manual,F1,
+U5,2,assisted,F2,pointpillars_clean

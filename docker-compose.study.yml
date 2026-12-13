@@ -1,0 +1,30 @@
+# The user study (docs/adr/0042, section 9): docker-compose.yml with the study model.
+#
+#   python -m scripts.setup_user_study fragments --data-dir <study data dir>
+#   export LAL_DATA_DIR=<study data dir> LAL_HTTPS_PORT=<free port> LAL_HTTP_PORT=<free port>
+#   docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml --profile gpu up -d --build
+#   docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm api \
+#       python -m scripts.setup_user_study setup
+#
+# The upstream OpenPCDet of the GPU image has no tools/cfgs/kitti_models_clean/ and only checkpoints/
+# is mounted by default, so the config and the weights of pointpillars_clean are mounted read-only at
+# the paths of detection/registry.yaml; its recorded hashes decide whether they are the right files
+# (ADR 0040). Nothing in OpenPCDet changes. A separate project (-p lal-study) keeps the study's
+# database and buckets apart from production.
+
+x-study-env: &study-env
+  LAL_DEFAULT_DETECTOR: pointpillars_clean     # the home page preselects the study model (ADR 0042, section 2)
+  LAL_ASSISTED_MODE: "true"                    # the study needs the GPU worker (--profile gpu)
+
+services:
+  api:
+    environment: *study-env
+  worker-cpu:
+    environment: *study-env
+  scheduler:
+    environment: *study-env
+  worker-gpu:
+    environment: *study-env
+    volumes:
+      - ./OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml:/app/OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml:ro
+      - ./OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth:/app/OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth:ro

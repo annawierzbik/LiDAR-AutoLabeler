@@ -6,6 +6,10 @@
     python scripts/smoke_stack.py --gpu           # the real GPU worker (--profile gpu) instead of the
                                                   # fake one, on 6 frames of KITTI tracking 0000
                                                   # (data/raw): only when no experiment uses the GPU
+    python scripts/smoke_stack.py --study         # the user-study stack (docker-compose.study.yml, real
+                                                  # GPU worker with pointpillars_clean, ADR 0042): fragments
+                                                  # from KITTI, setup_user_study setup and dump in the API
+                                                  # container, instead of tests/smoke
 
 Steps: random secrets in a temporary .env (nothing is written into the repository), a self-signed
 certificate for localhost, `docker compose up -d --build` of docker-compose.yml (+ the test-only
@@ -78,6 +82,45 @@ def wait_healthy(compose: list[str], services: list[str], timeout: float) -> Non
         time.sleep(3)
 
 
+def study_check(compose: list[str]) -> int:
+    """The user-study setup in the API container of the study stack (ADR 0042): accounts, registrations,
+    the detections and hints of pointpillars_clean precomputed by the real GPU worker; then the dump."""
+    from scripts.setup_user_study import FRAGMENT_IDS, PARTICIPANTS, STUDY_MODEL
+
+    log("setup_user_study setup in the API container (precomputing on the GPU worker)")
+    out = subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "scripts.setup_user_study", "setup"],
+                         check=False, capture_output=True, text=True)
+    print("\n".join(line if "password:" not in line else line.split("password:")[0] + "password: <hidden>"
+                    for line in out.stdout.splitlines()), flush=True)
+    if out.returncode != 0:
+        log(f"setup failed ({out.returncode}): {out.stderr[-2000:]}")
+        return 1
+    problems = [f"fragment {f} not ready" for f in FRAGMENT_IDS
+                if not any(line.strip().startswith(f"{f}: ") and "proposals cached, hints " in line
+                           and "hints off" not in line for line in out.stdout.splitlines())]
+    problems += [f"no password for {p}" for p in PARTICIPANTS if f"  {p}  password: " not in out.stdout]
+    dump = subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "scripts.analyze_user_study", "dump",
+                           "--out", "-"], check=False, capture_output=True, text=True)
+    if dump.returncode != 0:
+        problems.append(f"dump failed ({dump.returncode}): {dump.stderr[-2000:]}")
+    else:
+        data = json.loads(dump.stdout)
+        if data["model"] != STUDY_MODEL or sorted(data["participants"]) != list(PARTICIPANTS):
+            problems.append(f"dump: model {data['model']}, participants {sorted(data['participants'])}")
+        for f in FRAGMENT_IDS:
+            fr = data["fragments"][f]
+            if not fr["hints"] or len(fr["hints"]["frames"]) != fr["num_frames"]:
+                problems.append(f"dump: no hints for {f}")
+            else:
+                log(f"{f}: {fr['num_frames']} frames, {sum(map(len, fr['hints']['frames']))} hints of {STUDY_MODEL}")
+        if len(data["sequences"]) != len(PARTICIPANTS) * len(FRAGMENT_IDS) or data["sessions"]:
+            problems.append(f"dump: {len(data['sequences'])} registrations, {len(data['sessions'])} sessions")
+    for msg in problems:
+        log(f"FAILED: {msg}")
+    log("study stack check " + ("passed" if not problems else "failed"))
+    return 1 if problems else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--keep", action="store_true", help="do not tear the stack down")
@@ -86,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--env", action="append", default=[], metavar="KEY=VALUE",
                    help="override a setting of the generated .env (e.g. LAL_LOGIN_RATE=600r/m)")
     p.add_argument("--gpu", action="store_true", help="real GPU worker instead of the fake detector")
+    p.add_argument("--study", action="store_true",
+                   help="the user-study stack (docker-compose.study.yml, implies --gpu): setup and dump, no tests/smoke")
     p.add_argument("--ops", action="store_true",
                    help="also the ops layer (docker-compose.ops.yml: pgAdmin, Grafana, ops hosts of the gateway)")
     p.add_argument("--https-port", type=int, default=8443)
@@ -93,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--project", default="lal-smoke")
     p.add_argument("--timeout", type=float, default=900, help="seconds for the stack to become healthy")
     args = p.parse_args(argv)
+    args.gpu = args.gpu or args.study
 
     from scripts.make_dev_cert import make
 
@@ -102,12 +148,19 @@ def main(argv: list[str] | None = None) -> int:
         extra = {"LAL_OPS_USER": "ops", "LAL_OPS_PASSWORD": secrets.token_urlsafe(18),
                  "LAL_PGADMIN_EMAIL": "ops@example.com", "LAL_PGADMIN_PASSWORD": secrets.token_urlsafe(18),
                  "LAL_GRAFANA_USER": "admin", "LAL_GRAFANA_PASSWORD": secrets.token_urlsafe(18), **extra}
+    if args.study:                                     # the fragment folders, written from KITTI on this machine
+        extra = {"LAL_DATA_DIR": str(work / "data"), **extra}
+        log("writing the user-study fragments from KITTI")
+        subprocess.run([sys.executable, "-m", "scripts.setup_user_study", "fragments", "--data-dir",
+                        str(work / "data")], check=True, cwd=ROOT)
     env_file = write_env(work, args.https_port, args.http_port, args.gpu, extra)
     args.keep = args.keep or args.up_only
     make(work / "certs", days=2)
     files = ["-f", str(ROOT / "docker-compose.yml"), "--profile", "monitoring"]
     if args.gpu:
         files = [*files, "--profile", "gpu"]
+    if args.study:
+        files = [*files, "-f", str(ROOT / "docker-compose.study.yml")]
     else:
         files = [*files, "-f", str(ROOT / "tests" / "smoke" / "docker-compose.smoke.yml")]
     if args.ops:
@@ -142,6 +195,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.gpu:                                             # the real model needs real point clouds
             test_env["LAL_SMOKE_FRAMES_DIR"] = str(ROOT / "data" / "raw" / "training" / "velodyne" / "0000")
             test_env["LAL_SMOKE_GPU"] = "1"                       # the real worker-gpu is a scrape target too
+        if args.study:
+            code = study_check(compose)
+            return code
         if args.up_only:
             log(f"up at https://localhost:{args.https_port}; user admin, password {admin_password}")
             if args.ops:

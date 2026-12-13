@@ -184,8 +184,10 @@ PostgreSQL, browser; fake detection and synthetic fragments with a synthetic KIT
 has no KITTI data): `setup` on the stack, login as U1, S in both modes, F1 manual and F2 assisted
 with a hint accepted and one dismissed, export of each; then `dump` and `analyze` with an example
 SUS CSV compute every measure (no empty cell in U1's rows) and `reset U1` leaves U1 without
-sessions. Unit tests: SUS scoring, the recall / precision matcher, frames reached, the hint
-classification, the deviation check, the assignment table, the fragment criterion, reset scope.
+sessions (`tests/e2e/test_user_study_rehearsal.py`). Unit tests (`tests/test_user_study/`): SUS
+scoring, the recall / precision matcher, frames reached, the hint classification, the boxes of the
+export, the fragment criterion, the assignment table, the fragment folders, and against PostgreSQL
+`setup` (idempotent), reset scope, `dump` and `analyze` with the deviation check.
 
 ### 8. Freeze: tag `study-v1`
 After the full test suite is green: commit and push, **no tag** yet. The tag `study-v1` is set only
@@ -220,6 +222,12 @@ python -m scripts.analyze_user_study analyze --dump <outside the repository>/use
 
 The production stack on this machine uses ports 8080 / 8443, so the study needs other ports; its
 GPU worker should be stopped while the study runs (one GPU job at a time).
+
+`python scripts/smoke_stack.py --study` checks this deployment end to end: a throw-away stack with the
+override (real GPU worker, fragments written from KITTI), `setup_user_study setup` and `dump` in the
+API container. On 2026-12-13 (images rebuilt from this branch) it passed: the GPU worker had
+`pointpillars_clean` from the mounted files, precomputed S, F1 and F2, and gave 7, 43 and 44 hints,
+exactly the expected hints of section 3 (0.35 x 20, 2.15 x 20, 2.00 x 22).
 
 ## Review decisions (2026-12-13)
 1. Sequence ownership: the administrator registers the three folders once per participant; the cache
