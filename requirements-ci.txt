@@ -5,3 +5,4 @@ httpx==0.28.1            # fastapi.testclient
 numba==0.68.0            # tests/test_experiments (KITTI evaluation)
 llvmlite==0.50.0
 PyYAML==6.0.3            # experiments configs
+matplotlib==3.11.2       # tests/test_user_study (scripts/analyze_user_study.py draws the time-ratio figure)
