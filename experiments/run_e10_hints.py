@@ -170,10 +170,11 @@ def collect_sequence(job: dict) -> dict:
         loader = SequenceLoader(KITTI_TRACKING_ROOT, "training", seq)
         n = len(loader)
         eval_frames = list(range(n))
-        gts, ignores = zip(*[load_frame_gt(labels.get(i, []), calib) for i in range(n)])
+        ids = loader.frame_ids                        # labels by frame number, not position (ADR 0043)
+        gts, ignores = zip(*[load_frame_gt(labels.get(ids[i], []), calib) for i in range(n)])
         view_tracks = [filter_to_camera_fov(t, calib) for t in tracks]
         view_mask = calib.in_image_fov
-        dontcare = [[lab["bbox"] for lab in labels.get(i, []) if lab["type"] == "DontCare"] for i in range(n)]
+        dontcare = [[lab["bbox"] for lab in labels.get(ids[i], []) if lab["type"] == "DontCare"] for i in range(n)]
         load_points = lambda i: loader[i].points
     else:
         from detection.fov import AZIMUTH_THETA_DEG, azimuth_mask

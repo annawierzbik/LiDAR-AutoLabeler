@@ -28,7 +28,6 @@ from pathlib import Path
 import numpy as np
 
 from common.boxes import BoundingBox3D
-from evaluation.detection_metrics import DetectionEvaluator
 from evaluation.ground_truth import (
     EVAL_CLASSES,
     filter_to_camera_fov,
@@ -38,7 +37,6 @@ from evaluation.ground_truth import (
 from evaluation.tracking_metrics import TrackingEvaluator
 from experiments.lib.hints import points_in_box
 from experiments.lib.paths import KITTI_TRACKING_ROOT, PROJECT_ROOT, SPLITS_DIR
-from experiments.lib.tracking_eval import evaluate_sequence
 from experiments.run_notes_ap_openpcdet import git_commit
 from ingestion.calibration import Calibration
 from ingestion.loader import load_point_cloud, parse_tracking_labels
@@ -124,24 +122,28 @@ CACHE = PROJECT_ROOT.parent / "LiDAR-AutoLabeler-exp" / "results" / "E1" / "cach
 
 
 def alignment_check(seq: str, tracker_params: dict, threshold: float = 0.5, match_iou: float = 0.3) -> dict:
-    """E1 pairs the i-th scan with the labels of frame i (experiments/lib/tracking_eval.evaluate_sequence:
-    `labels.get(i)` over SequenceLoader indices). Where scans are missing (0001: 177-180) every later
+    """E1 paired the i-th scan with the labels of frame i (experiments/lib/tracking_eval.evaluate_sequence
+    before ADR 0043: `labels.get(i)` over SequenceLoader indices). Where scans are missing (0001: 177-180) every later
     scan meets the labels of a frame 4 steps earlier. Re-scores the cached E1 detections twice with the
     same tracker (E1's recorded parameters; the default max_age changed in ADR 0037) and evaluator: by
     index (must reproduce E1) and by the scan's frame number."""
     data = json.loads((CACHE / f"{seq}.json").read_text())
     dets = [[BoundingBox3D(**b) for b in frame] for frame in data["frames"]]
-    by_index = evaluate_sequence(seq, dets, threshold, tracker_params, match_iou, DetectionEvaluator())["tracking"]
-
     root = KITTI_TRACKING_ROOT / "training"
     calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
     labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
     ids = [int(p.stem) for p in sorted((root / "velodyne" / seq).glob("*.bin"))]
-    ev, tracker = TrackingEvaluator(match_iou=match_iou), Tracker(**tracker_params)
-    for fid, frame in zip(ids, dets):
-        gt, ignore = load_frame_gt(labels.get(fid, []), calib)
-        ev.update(gt, ignore, filter_to_camera_fov(tracker.update([d for d in frame if d.score >= threshold]), calib))
-    by_frame = ev.summary()
+
+    def score(label_frames) -> dict:
+        # the pairing is spelled out here: evaluate_sequence pairs by frame number since ADR 0043
+        ev, tracker = TrackingEvaluator(match_iou=match_iou), Tracker(**tracker_params)
+        for fid, frame in zip(label_frames, dets):
+            gt, ignore = load_frame_gt(labels.get(fid, []), calib)
+            ev.update(gt, ignore, filter_to_camera_fov(tracker.update([d for d in frame if d.score >= threshold]),
+                                                       calib))
+        return ev.summary()
+
+    by_index, by_frame = score(range(len(dets))), score(ids)
     missing = sorted(set(range(ids[-1] + 1)) - set(ids))
     keys = ("MOTA", "recall", "precision", "false_negatives", "false_positives", "id_switches", "gt_objects")
     return {"sequence": seq, "missing_scans": missing, "scans": len(ids),

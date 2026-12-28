@@ -26,7 +26,7 @@ from evaluation.tracking_metrics import TrackingEvaluator, pool_tracking_summari
 from experiments.lib.paths import KITTI_TRACKING_ROOT, cache_dir
 from ingestion.calibration import Calibration
 from ingestion.loader import parse_tracking_labels
-from ingestion.sequence import SequenceLoader
+from ingestion.sequence import SequenceLoader, frame_numbers
 from tracking.tracker import Tracker
 from verification import cache as cache_meta_lib
 
@@ -123,10 +123,11 @@ def evaluate_sequence(seq: str, detections: list, threshold: float, tracker_kwar
     root = KITTI_TRACKING_ROOT / split
     calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
     labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
+    frame_ids = frame_numbers(root / "velodyne" / seq)   # detections[i] = i-th scan = labels of frame_ids[i] (ADR 0043)
     seq_det = DetectionEvaluator()
     trk_eval, tracker = evaluator_cls(match_iou=match_iou), Tracker(**tracker_kwargs)
     for i, dets in enumerate(detections):
-        gt, ignore = load_frame_gt(labels.get(i, []), calib)
+        gt, ignore = load_frame_gt(labels.get(frame_ids[i], []), calib)
         gt = only_classes(gt, classes)
         in_fov = only_classes(filter_to_camera_fov(dets, calib), classes)
         det_eval.update(gt, ignore, in_fov)

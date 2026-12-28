@@ -29,7 +29,7 @@ from experiments.lib.tracking_eval import (
 )
 from ingestion.calibration import Calibration
 from ingestion.loader import parse_tracking_labels
-from ingestion.sequence import SequenceLoader
+from ingestion.sequence import SequenceLoader, frame_numbers
 from tracking.tracker import Tracker
 
 _GT: dict[str, tuple[list, Calibration]] = {}
@@ -58,7 +58,8 @@ def gt_frames(seq: str, n_frames: int) -> tuple[list[list], Calibration]:
         root = KITTI_TRACKING_ROOT / "training"
         calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
         labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
-        _GT[seq] = ([load_frame_gt(labels.get(i, []), calib)[0] for i in range(n_frames)], calib)
+        ids = frame_numbers(root / "velodyne" / seq)      # by frame number, not position (ADR 0043)
+        _GT[seq] = ([load_frame_gt(labels.get(ids[i], []), calib)[0] for i in range(n_frames)], calib)
     return _GT[seq]
 
 

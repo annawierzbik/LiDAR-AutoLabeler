@@ -164,9 +164,10 @@ def tracking_dev_section(cfg: dict) -> dict:
         indices = range(len(loader))
         dets = load_or_detect(loader, indices, cache_dir("E0") / f"tracking_{seq}_detections.json", True,
                               split="training", fov=cfg["detector_fov"])
+        ids = loader.frame_ids                         # by frame number, not position (ADR 0043)
         for i, boxes in zip(indices, dets):
-            lab = labels.get(i, [])
-            frames.append(re_.EvalFrame(f"{seq}/{i:06d}", re_.gt_objects(lab, calib),
+            lab = labels.get(ids[i], [])
+            frames.append(re_.EvalFrame(f"{seq}/{ids[i]:06d}", re_.gt_objects(lab, calib),
                                         [re_.Prediction(b) for b in boxes], calib, {"labels": lab}))
     counts: dict[str, int] = {}
     for fr in frames:

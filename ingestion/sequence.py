@@ -5,6 +5,15 @@ from .frame import Frame
 from .loader import load_point_cloud, parse_calib_file, parse_tracking_labels
 
 
+def frame_numbers(velodyne_dir) -> list[int]:
+    """KITTI frame number of every scan in `velodyne_dir`, in the order SequenceLoader indexes them.
+
+    The number is the file name, not the position: a sequence can lack scans (KITTI tracking 0001
+    has no 000177-000180.bin), and its labels (label_02) are numbered by frame, so the i-th scan
+    belongs to the labels of frame_numbers(...)[i] (docs/adr/0043)."""
+    return [int(p.stem) for p in sorted(Path(velodyne_dir).glob("*.bin"))]
+
+
 class SequenceLoader:
     def __init__(self, data_root, split, sequence):
         self.data_root = Path(data_root)
@@ -29,6 +38,11 @@ class SequenceLoader:
 
     def __len__(self):
         return len(self._frame_files)
+
+    @property
+    def frame_ids(self) -> list[int]:
+        """KITTI frame number (file name) of every index; labels are looked up by these numbers."""
+        return [int(p.stem) for p in self._frame_files]
 
     def _load_frame(self, index):
         bin_path = self._frame_files[index]

@@ -86,6 +86,7 @@ def window_rows(det_dir: Path, sequences: list[str], data_root: Path, lengths,
     from experiments.lib.effort_v21 import effort_v21
     from ingestion.calibration import Calibration
     from ingestion.loader import parse_tracking_labels
+    from ingestion.sequence import frame_numbers
     from tracking.tracker import Tracker
     from verification.hints import hint_candidates, view_mask
 
@@ -98,7 +99,8 @@ def window_rows(det_dir: Path, sequences: list[str], data_root: Path, lengths,
         stored = json.loads((det_dir / f"{s}.json").read_text())
         mask = view_mask(describe(stored["fov"]))
         dets = [[BoundingBox3D(**b) for b in f] for f in stored["frames"]]
-        gts = [load_frame_gt(labels.get(i, []), calib)[0] for i in range(len(dets))]
+        ids = frame_numbers(data_root / "training" / "velodyne" / s)   # by frame number (ADR 0043)
+        gts = [load_frame_gt(labels.get(ids[i], []), calib)[0] for i in range(len(dets))]
         seen = {m["tracking_frame"] for m in overlap[s]["matched"] if m["object_split"] == "train"}
         med = statistics.median(len(g) for g in gts)
         info[s] = {"frames": len(dets), "median_objects_per_frame": med, "zoo_train_frames": len(seen),

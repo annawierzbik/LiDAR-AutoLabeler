@@ -80,11 +80,15 @@ def load_fragments(path: Path = FRAGMENTS_JSON) -> dict:
     return {f["id"]: f for f in data["fragments"]}
 
 
-def fragment_points(seq, calib, index: int):
-    """The points of KITTI frame `index` inside the camera FOV, as float32 x y z intensity."""
+def fragment_points(seq, calib, frame: int):
+    """The points of KITTI frame `frame` (frame number = file name, ADR 0043) inside the camera FOV,
+    as float32 x y z intensity."""
     import numpy as np
 
-    p = seq[index].points
+    ids = seq.frame_ids
+    if frame not in ids:
+        raise StudyError(f"KITTI {seq.sequence} has no scan of frame {frame}")
+    p = seq[ids.index(frame)].points
     return np.ascontiguousarray(p[calib.in_image_fov(p[:, :3])][:, :4], dtype="<f4")
 
 

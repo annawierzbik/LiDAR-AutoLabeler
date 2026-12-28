@@ -47,6 +47,7 @@ from experiments.run_e7_nuscenes_tracking import (
 )
 from ingestion.calibration import Calibration
 from ingestion.loader import parse_tracking_labels
+from ingestion.sequence import frame_numbers
 
 V21_PARTS = ("n_fix_boxes", "n_key_boxes", "n_delete", "n_reject_tracks", "n_id_switches", "effort_cost",
              "n_manual_keys", "effort_ratio")
@@ -60,9 +61,10 @@ def kitti_mot(seq: str, tracks: list[list], match_iou: float) -> dict:
     root = KITTI_TRACKING_ROOT / "training"
     calib = Calibration.from_file(root / "calib" / f"{seq}.txt")
     labels = parse_tracking_labels(root / "label_02" / f"{seq}.txt")
+    ids = frame_numbers(root / "velodyne" / seq)          # by frame number, not position (ADR 0043)
     ev = TrackingEvaluator(match_iou=match_iou)
     for i, trk in enumerate(tracks):
-        gt, ignore = load_frame_gt(labels.get(i, []), calib)
+        gt, ignore = load_frame_gt(labels.get(ids[i], []), calib)
         ev.update(gt, ignore, filter_to_camera_fov(trk, calib))
     return ev.summary()
 
