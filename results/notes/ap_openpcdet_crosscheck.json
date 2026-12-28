@@ -1,0 +1,196 @@
+{
+ "note": "repo AP40 vs OpenPCDet eval.py R40, clean_666, KITTI object val, no difficulty filtering",
+ "created": "2026-12-28T17:27:37+01:00",
+ "git_commit": "a9f499e83070e99dab358831249f9b8432798668",
+ "predictions": {
+  "cache": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\results\\E1\\cache\\clean_666\\val_camera.pkl",
+  "meta": {
+   "format_version": 2,
+   "detector_config": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\OpenPCDet\\tools\\cfgs\\kitti_models_clean\\pointpillar_train_clean.yaml",
+   "detector_config_files": [
+    "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\OpenPCDet\\tools\\cfgs\\kitti_models_clean\\pointpillar_train_clean.yaml",
+    "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\OpenPCDet\\tools\\cfgs\\dataset_configs\\kitti_dataset.yaml"
+   ],
+   "detector_config_hash": "1325212f227d204d",
+   "checkpoint": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\OpenPCDet\\output\\kitti_models_clean\\pointpillar_train_clean\\seed666\\pointpillar_train_clean_seed666.pth",
+   "checkpoint_hash": "8a36afd446665503",
+   "hash_method": "sha256 of the first 1 MiB + file size",
+   "score_threshold": 0.1,
+   "fov": "camera",
+   "tracker": null,
+   "split": "val",
+   "git_commit": "d28d8ae274abbce43c1415ec88f0362a7f4923d3"
+  },
+  "frames": 3769,
+  "same_predictions_as": "results/E1/20261205-160657_detection_val_clean_666_d23a49.json"
+ },
+ "method": {
+  "openpcdet": "eval.py unchanged (rotate_iou CPU stand-in, experiments/lib/kitti_eval.py); input: GT occluded=0, truncated=0, GT and detection 2D box height set to 1000 px",
+  "openpcdet_difficulties_equal": true,
+  "repo_variants": {
+   "repo_default": {
+    "ignore": "repo",
+    "ignore_iou": 0.3,
+    "fov_filter": true,
+    "dontcare_2d": null,
+    "difficulty": null,
+    "iou": "3d"
+   },
+   "aligned": {
+    "ignore": "kitti",
+    "ignore_iou": "class",
+    "fov_filter": false,
+    "dontcare_2d": null,
+    "difficulty": null
+   },
+   "aligned_kitti_sampling": "aligned, AP with eval.py get_thresholds (41 points)"
+  }
+ },
+ "num_gt": {
+  "repo_aligned": {
+   "Car": 14385,
+   "Pedestrian": 2280,
+   "Cyclist": 893
+  },
+  "labels_in_val": {
+   "Car": 14385,
+   "Pedestrian": 2280,
+   "Cyclist": 893
+  }
+ },
+ "openpcdet_no_difficulty_R40": {
+  "Car": {
+   "3d": 67.39534390887026,
+   "bev": 80.92733587171466
+  },
+  "Pedestrian": {
+   "3d": 38.73574577393052,
+   "bev": 44.243744733792106
+  },
+  "Cyclist": {
+   "3d": 48.7180601105339,
+   "bev": 53.2699852485051
+  }
+ },
+ "openpcdet_with_difficulty_R40": {
+  "Car": {
+   "3d": {
+    "easy": 88.43146886319323,
+    "moderate": 78.26426199057991,
+    "hard": 74.73250868917815
+   },
+   "bev": {
+    "easy": 94.75834814583177,
+    "moderate": 88.3687049733747,
+    "hard": 86.85031297402676
+   }
+  },
+  "Pedestrian": {
+   "3d": {
+    "easy": 50.88839898348718,
+    "moderate": 43.57028016736952,
+    "hard": 40.14043545089289
+   },
+   "bev": {
+    "easy": 56.07782060284416,
+    "moderate": 48.98517389377838,
+    "hard": 45.748063653759004
+   }
+  },
+  "Cyclist": {
+   "3d": {
+    "easy": 74.64335687043854,
+    "moderate": 55.85348324687405,
+    "hard": 51.87526952369672
+   },
+   "bev": {
+    "easy": 80.30943559345667,
+    "moderate": 61.5756024371896,
+    "hard": 57.359970124556625
+   }
+  }
+ },
+ "repo_AP40": {
+  "repo_default": {
+   "Car": {
+    "3d": 65.01055047714401,
+    "bev": 78.53611842452575
+   },
+   "Pedestrian": {
+    "3d": 38.65125821067279,
+    "bev": 44.17268222807979
+   },
+   "Cyclist": {
+    "3d": 48.550199194478886,
+    "bev": 52.53773494154207
+   }
+  },
+  "aligned": {
+   "Car": {
+    "3d": 66.3506257532968,
+    "bev": 78.7376457443379
+   },
+   "Pedestrian": {
+    "3d": 38.61095682567029,
+    "bev": 44.16193832089582
+   },
+   "Cyclist": {
+    "3d": 48.49513043775563,
+    "bev": 52.368377573039716
+   }
+  },
+  "aligned_kitti_sampling": {
+   "Car": {
+    "3d": 67.14944870785556,
+    "bev": 79.6326030934064
+   },
+   "Pedestrian": {
+    "3d": 38.675714376629365,
+    "bev": 44.2377985436635
+   },
+   "Cyclist": {
+    "3d": 48.57938053534446,
+    "bev": 52.55805993746595
+   }
+  }
+ },
+ "repo_minus_openpcdet": {
+  "repo_default": {
+   "per_class_pp": {
+    "Car/3d": -2.3847934317262514,
+    "Car/bev": -2.3912174471889074,
+    "Pedestrian/3d": -0.08448756325772422,
+    "Pedestrian/bev": -0.07106250571231243,
+    "Cyclist/3d": -0.1678609160550124,
+    "Cyclist/bev": -0.7322503069630315
+   },
+   "max_abs_pp": 2.3912174471889074,
+   "max_at": "Car/bev"
+  },
+  "aligned": {
+   "per_class_pp": {
+    "Car/3d": -1.044718155573463,
+    "Car/bev": -2.189690127376764,
+    "Pedestrian/3d": -0.12478894826022469,
+    "Pedestrian/bev": -0.08180641289628454,
+    "Cyclist/3d": -0.22292967277827103,
+    "Cyclist/bev": -0.9016076754653852
+   },
+   "max_abs_pp": 2.189690127376764,
+   "max_at": "Car/bev"
+  },
+  "aligned_kitti_sampling": {
+   "per_class_pp": {
+    "Car/3d": -0.2458952010147044,
+    "Car/bev": -1.2947327783082585,
+    "Pedestrian/3d": -0.06003139730115237,
+    "Pedestrian/bev": -0.005946190128604201,
+    "Cyclist/3d": -0.1386795751894354,
+    "Cyclist/bev": -0.7119253110391526
+   },
+   "max_abs_pp": 1.2947327783082585,
+   "max_at": "Car/bev"
+  }
+ },
+ "seconds": 288.14883419999387
+}

@@ -1,0 +1,684 @@
+{
+ "note": "KITTI tracking dev sequences: GT composition and E1 error breakdown",
+ "created": "2026-12-28T17:27:33+01:00",
+ "git_commit": "a9f499e83070e99dab358831249f9b8432798668",
+ "split": "splits\\kitti_tracking_dev_test_v2.json",
+ "e1_result": "results\\E1\\20261205-160436_tracking_clean_666_3115f2.json",
+ "low_mota": [
+  "0001",
+  "0013"
+ ],
+ "per_sequence": {
+  "0001": {
+   "gt_objects": 2793,
+   "frames": 443,
+   "class_share": {
+    "Car": 0.9598997493734336,
+    "Pedestrian": 0.040100250626566414,
+    "Cyclist": 0.0
+   },
+   "class_count": {
+    "Car": 2681,
+    "Pedestrian": 112,
+    "Cyclist": 0
+   },
+   "tracks": {
+    "Car": 89,
+    "Pedestrian": 3,
+    "Cyclist": 0
+   },
+   "distance_share": {
+    "0-20": 0.39491586108127463,
+    "20-40": 0.47261009667024706,
+    ">40": 0.13247404224847834
+   },
+   "distance_median_m": 23.61302274231921,
+   "points_median": 144.0,
+   "points_without_scan": 8,
+   "points_median_by_class": {
+    "Car": 147.0,
+    "Pedestrian": 93.5
+   },
+   "share_points_le_10": 0.03123877917414722,
+   "occluded_share": {
+    "0": 0.3283208020050125,
+    "1": 0.3494450411743645,
+    "2": 0.2857142857142857,
+    "3": 0.036519871106337275
+   },
+   "occluded_ge1_share": 0.6716791979949874,
+   "e1": {
+    "MOTA": 0.13068385248836378,
+    "FN": 1422,
+    "FP": 1003,
+    "IDS": 3,
+    "FN_per_gt": 0.5091299677765844,
+    "FP_per_gt": 0.3591120658789832,
+    "IDS_per_gt": 0.0010741138560687433,
+    "recall": 0.4908700322234157,
+    "precision": 0.5775063184498737,
+    "gt_objects_e1": 2793,
+    "frames": 443
+   }
+  },
+  "0004": {
+   "gt_objects": 943,
+   "frames": 314,
+   "class_share": {
+    "Car": 0.8674443266171792,
+    "Pedestrian": 0.0689289501590668,
+    "Cyclist": 0.06362672322375397
+   },
+   "class_count": {
+    "Car": 818,
+    "Pedestrian": 65,
+    "Cyclist": 60
+   },
+   "tracks": {
+    "Car": 26,
+    "Pedestrian": 5,
+    "Cyclist": 4
+   },
+   "distance_share": {
+    "0-20": 0.21951219512195122,
+    "20-40": 0.34782608695652173,
+    ">40": 0.432661717921527
+   },
+   "distance_median_m": 35.20960240529583,
+   "points_median": 34.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 28.0,
+    "Pedestrian": 65.0,
+    "Cyclist": 99.5
+   },
+   "share_points_le_10": 0.13361611876988336,
+   "occluded_share": {
+    "0": 0.45493107104984093,
+    "1": 0.4623541887592789,
+    "2": 0.07317073170731707,
+    "3": 0.009544008483563097
+   },
+   "occluded_ge1_share": 0.545068928950159,
+   "e1": {
+    "MOTA": 0.6468716861081654,
+    "FN": 308,
+    "FP": 25,
+    "IDS": 0,
+    "FN_per_gt": 0.3266171792152704,
+    "FP_per_gt": 0.026511134676564158,
+    "IDS_per_gt": 0.0,
+    "recall": 0.6733828207847296,
+    "precision": 0.9621212121212122,
+    "gt_objects_e1": 943,
+    "frames": 314
+   }
+  },
+  "0005": {
+   "gt_objects": 1414,
+   "frames": 297,
+   "class_share": {
+    "Car": 0.9016973125884017,
+    "Pedestrian": 0.0,
+    "Cyclist": 0.0983026874115983
+   },
+   "class_count": {
+    "Car": 1275,
+    "Pedestrian": 0,
+    "Cyclist": 139
+   },
+   "tracks": {
+    "Car": 33,
+    "Pedestrian": 0,
+    "Cyclist": 1
+   },
+   "distance_share": {
+    "0-20": 0.04950495049504951,
+    "20-40": 0.40806223479490805,
+    ">40": 0.5424328147100425
+   },
+   "distance_median_m": 42.07951674386432,
+   "points_median": 37.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 42.0,
+    "Cyclist": 13.0
+   },
+   "share_points_le_10": 0.21994342291371993,
+   "occluded_share": {
+    "0": 0.6768033946251768,
+    "1": 0.2637906647807638,
+    "2": 0.05091937765205092,
+    "3": 0.008486562942008486
+   },
+   "occluded_ge1_share": 0.3231966053748232,
+   "e1": {
+    "MOTA": 0.5063649222065063,
+    "FN": 658,
+    "FP": 37,
+    "IDS": 3,
+    "FN_per_gt": 0.46534653465346537,
+    "FP_per_gt": 0.02616690240452617,
+    "IDS_per_gt": 0.0021216407355021216,
+    "recall": 0.5346534653465347,
+    "precision": 0.9533417402269861,
+    "gt_objects_e1": 1414,
+    "frames": 297
+   }
+  },
+  "0006": {
+   "gt_objects": 550,
+   "frames": 270,
+   "class_share": {
+    "Car": 1.0,
+    "Pedestrian": 0.0,
+    "Cyclist": 0.0
+   },
+   "class_count": {
+    "Car": 550,
+    "Pedestrian": 0,
+    "Cyclist": 0
+   },
+   "tracks": {
+    "Car": 11,
+    "Pedestrian": 0,
+    "Cyclist": 0
+   },
+   "distance_share": {
+    "0-20": 0.27454545454545454,
+    "20-40": 0.2872727272727273,
+    ">40": 0.4381818181818182
+   },
+   "distance_median_m": 37.28291553867457,
+   "points_median": 72.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 72.0
+   },
+   "share_points_le_10": 0.0890909090909091,
+   "occluded_share": {
+    "0": 0.7,
+    "1": 0.2109090909090909,
+    "2": 0.08727272727272728,
+    "3": 0.0018181818181818182
+   },
+   "occluded_ge1_share": 0.3,
+   "e1": {
+    "MOTA": 0.4672727272727273,
+    "FN": 148,
+    "FP": 142,
+    "IDS": 3,
+    "FN_per_gt": 0.2690909090909091,
+    "FP_per_gt": 0.2581818181818182,
+    "IDS_per_gt": 0.005454545454545455,
+    "recall": 0.730909090909091,
+    "precision": 0.7389705882352942,
+    "gt_objects_e1": 550,
+    "frames": 270
+   }
+  },
+  "0007": {
+   "gt_objects": 2325,
+   "frames": 800,
+   "class_share": {
+    "Car": 0.9711827956989247,
+    "Pedestrian": 0.028817204301075268,
+    "Cyclist": 0.0
+   },
+   "class_count": {
+    "Car": 2258,
+    "Pedestrian": 67,
+    "Cyclist": 0
+   },
+   "tracks": {
+    "Car": 53,
+    "Pedestrian": 2,
+    "Cyclist": 0
+   },
+   "distance_share": {
+    "0-20": 0.4916129032258065,
+    "20-40": 0.3879569892473118,
+    ">40": 0.12043010752688173
+   },
+   "distance_median_m": 20.327521487854902,
+   "points_median": 199.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 212.0,
+    "Pedestrian": 43.0
+   },
+   "share_points_le_10": 0.021505376344086023,
+   "occluded_share": {
+    "0": 0.6193548387096774,
+    "1": 0.1870967741935484,
+    "2": 0.19096774193548388,
+    "3": 0.0025806451612903226
+   },
+   "occluded_ge1_share": 0.38064516129032255,
+   "e1": {
+    "MOTA": 0.7896774193548387,
+    "FN": 340,
+    "FP": 146,
+    "IDS": 3,
+    "FN_per_gt": 0.14623655913978495,
+    "FP_per_gt": 0.06279569892473118,
+    "IDS_per_gt": 0.0012903225806451613,
+    "recall": 0.853763440860215,
+    "precision": 0.9314875645236977,
+    "gt_objects_e1": 2325,
+    "frames": 800
+   }
+  },
+  "0008": {
+   "gt_objects": 1046,
+   "frames": 390,
+   "class_share": {
+    "Car": 1.0,
+    "Pedestrian": 0.0,
+    "Cyclist": 0.0
+   },
+   "class_count": {
+    "Car": 1046,
+    "Pedestrian": 0,
+    "Cyclist": 0
+   },
+   "tracks": {
+    "Car": 21,
+    "Pedestrian": 0,
+    "Cyclist": 0
+   },
+   "distance_share": {
+    "0-20": 0.0841300191204589,
+    "20-40": 0.38718929254302104,
+    ">40": 0.52868068833652
+   },
+   "distance_median_m": 41.241695658165,
+   "points_median": 47.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 47.0
+   },
+   "share_points_le_10": 0.12810707456978968,
+   "occluded_share": {
+    "0": 0.8604206500956023,
+    "1": 0.07934990439770555,
+    "2": 0.045889101338432124,
+    "3": 0.014340344168260038
+   },
+   "occluded_ge1_share": 0.13957934990439771,
+   "e1": {
+    "MOTA": 0.5917782026768643,
+    "FN": 408,
+    "FP": 18,
+    "IDS": 1,
+    "FN_per_gt": 0.390057361376673,
+    "FP_per_gt": 0.017208413001912046,
+    "IDS_per_gt": 0.0009560229445506692,
+    "recall": 0.609942638623327,
+    "precision": 0.9725609756097561,
+    "gt_objects_e1": 1046,
+    "frames": 390
+   }
+  },
+  "0012": {
+   "gt_objects": 249,
+   "frames": 78,
+   "class_share": {
+    "Car": 0.5783132530120482,
+    "Pedestrian": 0.2570281124497992,
+    "Cyclist": 0.1646586345381526
+   },
+   "class_count": {
+    "Car": 144,
+    "Pedestrian": 64,
+    "Cyclist": 41
+   },
+   "tracks": {
+    "Car": 2,
+    "Pedestrian": 1,
+    "Cyclist": 1
+   },
+   "distance_share": {
+    "0-20": 0.1606425702811245,
+    "20-40": 0.357429718875502,
+    ">40": 0.4819277108433735
+   },
+   "distance_median_m": 39.432916412192824,
+   "points_median": 30.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 31.0,
+    "Pedestrian": 19.5,
+    "Cyclist": 260.0
+   },
+   "share_points_le_10": 0.08032128514056225,
+   "occluded_share": {
+    "0": 0.8674698795180723,
+    "1": 0.10040160642570281,
+    "2": 0.0321285140562249,
+    "3": 0.0
+   },
+   "occluded_ge1_share": 0.13253012048192772,
+   "e1": {
+    "MOTA": 0.5622489959839357,
+    "FN": 84,
+    "FP": 23,
+    "IDS": 2,
+    "FN_per_gt": 0.3373493975903614,
+    "FP_per_gt": 0.09236947791164658,
+    "IDS_per_gt": 0.008032128514056224,
+    "recall": 0.6626506024096386,
+    "precision": 0.8776595744680851,
+    "gt_objects_e1": 249,
+    "frames": 78
+   }
+  },
+  "0013": {
+   "gt_objects": 1221,
+   "frames": 340,
+   "class_share": {
+    "Car": 0.04504504504504504,
+    "Pedestrian": 0.7608517608517609,
+    "Cyclist": 0.1941031941031941
+   },
+   "class_count": {
+    "Car": 55,
+    "Pedestrian": 929,
+    "Cyclist": 237
+   },
+   "tracks": {
+    "Car": 2,
+    "Pedestrian": 42,
+    "Cyclist": 8
+   },
+   "distance_share": {
+    "0-20": 0.6904176904176904,
+    "20-40": 0.3013923013923014,
+    ">40": 0.00819000819000819
+   },
+   "distance_median_m": 16.047209064582148,
+   "points_median": 121.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 51.0,
+    "Pedestrian": 125.0,
+    "Cyclist": 124.0
+   },
+   "share_points_le_10": 0.022113022113022112,
+   "occluded_share": {
+    "0": 0.846027846027846,
+    "1": 0.12121212121212122,
+    "2": 0.02620802620802621,
+    "3": 0.006552006552006552
+   },
+   "occluded_ge1_share": 0.15397215397215397,
+   "e1": {
+    "MOTA": 0.06961506961506958,
+    "FN": 804,
+    "FP": 332,
+    "IDS": 0,
+    "FN_per_gt": 0.6584766584766585,
+    "FP_per_gt": 0.2719082719082719,
+    "IDS_per_gt": 0.0,
+    "recall": 0.3415233415233415,
+    "precision": 0.5567423230974633,
+    "gt_objects_e1": 1221,
+    "frames": 340
+   }
+  },
+  "0015": {
+   "gt_objects": 2188,
+   "frames": 376,
+   "class_share": {
+    "Car": 0.4108775137111517,
+    "Pedestrian": 0.3436928702010969,
+    "Cyclist": 0.24542961608775138
+   },
+   "class_count": {
+    "Car": 899,
+    "Pedestrian": 752,
+    "Cyclist": 537
+   },
+   "tracks": {
+    "Car": 9,
+    "Pedestrian": 11,
+    "Cyclist": 5
+   },
+   "distance_share": {
+    "0-20": 0.4460694698354662,
+    "20-40": 0.3912248628884826,
+    ">40": 0.16270566727605118
+   },
+   "distance_median_m": 21.4616302335862,
+   "points_median": 80.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 159.0,
+    "Pedestrian": 128.0,
+    "Cyclist": 35.0
+   },
+   "share_points_le_10": 0.062157221206581355,
+   "occluded_share": {
+    "0": 0.5585009140767825,
+    "1": 0.3468921389396709,
+    "2": 0.08455210237659963,
+    "3": 0.010054844606946984
+   },
+   "occluded_ge1_share": 0.44149908592321757,
+   "e1": {
+    "MOTA": 0.4140767824497258,
+    "FN": 1111,
+    "FP": 153,
+    "IDS": 18,
+    "FN_per_gt": 0.5077696526508226,
+    "FP_per_gt": 0.06992687385740402,
+    "IDS_per_gt": 0.008226691042047532,
+    "recall": 0.4922303473491773,
+    "precision": 0.875609756097561,
+    "gt_objects_e1": 2188,
+    "frames": 376
+   }
+  },
+  "0016": {
+   "gt_objects": 3135,
+   "frames": 209,
+   "class_share": {
+    "Car": 0.26666666666666666,
+    "Pedestrian": 0.6465709728867624,
+    "Cyclist": 0.08676236044657097
+   },
+   "class_count": {
+    "Car": 836,
+    "Pedestrian": 2027,
+    "Cyclist": 272
+   },
+   "tracks": {
+    "Car": 4,
+    "Pedestrian": 19,
+    "Cyclist": 5
+   },
+   "distance_share": {
+    "0-20": 0.49218500797448167,
+    "20-40": 0.49920255183413076,
+    ">40": 0.00861244019138756
+   },
+   "distance_median_m": 20.258360713342686,
+   "points_median": 100.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 79.0,
+    "Pedestrian": 130.0,
+    "Cyclist": 140.0
+   },
+   "share_points_le_10": 0.013716108452950558,
+   "occluded_share": {
+    "0": 0.512280701754386,
+    "1": 0.42392344497607654,
+    "2": 0.05869218500797448,
+    "3": 0.005103668261562998
+   },
+   "occluded_ge1_share": 0.48771929824561405,
+   "e1": {
+    "MOTA": 0.6373205741626794,
+    "FN": 1000,
+    "FP": 111,
+    "IDS": 26,
+    "FN_per_gt": 0.3189792663476874,
+    "FP_per_gt": 0.0354066985645933,
+    "IDS_per_gt": 0.008293460925039872,
+    "recall": 0.6810207336523126,
+    "precision": 0.9505788067675868,
+    "gt_objects_e1": 3135,
+    "frames": 209
+   }
+  },
+  "0020": {
+   "gt_objects": 5497,
+   "frames": 837,
+   "class_share": {
+    "Car": 1.0,
+    "Pedestrian": 0.0,
+    "Cyclist": 0.0
+   },
+   "class_count": {
+    "Car": 5497,
+    "Pedestrian": 0,
+    "Cyclist": 0
+   },
+   "tracks": {
+    "Car": 113,
+    "Pedestrian": 0,
+    "Cyclist": 0
+   },
+   "distance_share": {
+    "0-20": 0.3081680916863744,
+    "20-40": 0.4618883027105694,
+    ">40": 0.2299436056030562
+   },
+   "distance_median_m": 26.88238915807221,
+   "points_median": 95.0,
+   "points_without_scan": 0,
+   "points_median_by_class": {
+    "Car": 95.0
+   },
+   "share_points_le_10": 0.10423867564125887,
+   "occluded_share": {
+    "0": 0.47753319992723303,
+    "1": 0.3034382390394761,
+    "2": 0.18755684919046753,
+    "3": 0.03147171184282336
+   },
+   "occluded_ge1_share": 0.5224668000727669,
+   "e1": {
+    "MOTA": 0.6319810805894124,
+    "FN": 1498,
+    "FP": 506,
+    "IDS": 19,
+    "FN_per_gt": 0.272512279425141,
+    "FP_per_gt": 0.09205020920502092,
+    "IDS_per_gt": 0.0034564307804256867,
+    "recall": 0.727487720574859,
+    "precision": 0.8876803551609322,
+    "gt_objects_e1": 5497,
+    "frames": 837
+   }
+  }
+ },
+ "other_dev_pooled": {
+  "gt_objects": 17347,
+  "frames": 3571,
+  "class_share": {
+   "Car": 0.7680290540151035,
+   "Pedestrian": 0.17149939470801867,
+   "Cyclist": 0.060471551276877845
+  },
+  "class_count": {
+   "Car": 13323,
+   "Pedestrian": 2975,
+   "Cyclist": 1049
+  },
+  "tracks": {
+   "Car": 272,
+   "Pedestrian": 38,
+   "Cyclist": 16
+  },
+  "distance_share": {
+   "0-20": 0.3408082089122038,
+   "20-40": 0.42768201994581195,
+   ">40": 0.2315097711419842
+  },
+  "distance_median_m": 26.668662226223127,
+  "points_median": 84.0,
+  "points_without_scan": 0,
+  "points_median_by_class": {
+   "Car": 81.0,
+   "Pedestrian": 118.0,
+   "Cyclist": 44.0
+  },
+  "share_points_le_10": 0.08312676543494553,
+  "occluded_share": {
+   "0": 0.5637862454603101,
+   "1": 0.3011471724217444,
+   "2": 0.12042428085547933,
+   "3": 0.014642301262466132
+  },
+  "occluded_ge1_share": 0.43621375453968986,
+  "e1": {
+   "MOTA": 0.6085202052228051,
+   "FN": 5555,
+   "FP": 1161,
+   "IDS": 75,
+   "FN_per_gt": 0.3202282815472416,
+   "FP_per_gt": 0.06692799907765032,
+   "IDS_per_gt": 0.004323514152302992,
+   "recall": 0.6797717184527584,
+   "precision": 0.9103682544584266,
+   "gt_objects_e1": 17347,
+   "frames": 3571
+  },
+  "sequences": [
+   "0004",
+   "0005",
+   "0006",
+   "0007",
+   "0008",
+   "0012",
+   "0015",
+   "0016",
+   "0020"
+  ],
+  "pooled": "counts summed, medians over all objects"
+ },
+ "alignment_check_0001": {
+  "sequence": "0001",
+  "missing_scans": [
+   177,
+   178,
+   179,
+   180
+  ],
+  "scans": 443,
+  "first_shifted_index": 177,
+  "by_index_as_e1": {
+   "MOTA": 0.13068385248836378,
+   "recall": 0.4908700322234157,
+   "precision": 0.5775063184498737,
+   "false_negatives": 1422,
+   "false_positives": 1003,
+   "id_switches": 3,
+   "gt_objects": 2793
+  },
+  "by_frame_number": {
+   "MOTA": 0.6434470377019749,
+   "recall": 0.7464991023339318,
+   "precision": 0.8805590851334181,
+   "false_negatives": 706,
+   "false_positives": 282,
+   "id_switches": 5,
+   "gt_objects": 2785
+  },
+  "gt_objects_without_scan": 8,
+  "note": "by_frame_number: the tracker sees the gap as one step; GT of frames without a scan is not scored"
+ },
+ "seconds": 13.539452999946661
+}

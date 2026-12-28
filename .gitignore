@@ -72,6 +72,12 @@ results/
 !/results/TEST/*.json
 !/results/TEST/*.csv
 !/results/TEST/README.md
+# short analyses on saved results (results/notes/): JSON, CSV and README only
+!/results/notes/
+/results/notes/**
+!/results/notes/*.json
+!/results/notes/*.csv
+!/results/notes/README.md
 
 # --- Deployment (docker-compose.yml): secrets and TLS keys stay local ---
 .env
