@@ -119,7 +119,7 @@ def test_two_users_upload_review_export_and_finish(page, browser, url, console_e
     page.set_input_files("#upFile", str(archive))
     page.click("#upload")
     expect(page.locator("#upMsg")).to_have_text(f"Uploaded street: {FRAMES} frames.", timeout=30000)
-    page.select_option("#mode", "assisted")
+    page.check("input[name=mode][value=assisted]")
     page.get_by_role("button", name="Open street").click()            # detection runs on the gpu queue
     page.wait_for_url(re.compile(r"/annotate\?sid="), timeout=60000)
     expect(page.locator("#sub")).to_have_text(re.compile(rf"^Frame 1 of {FRAMES},"), timeout=30000)

@@ -427,21 +427,21 @@ def test_two_api_processes_behind_a_round_robin_gateway(page, make_stack, consol
 # ------------------------------------------------------------------ detector models (ADR 0040)
 def test_the_detector_is_chosen_on_the_home_page_and_shown_in_the_header(page, stack, console_errors):
     login(page, stack)
-    model = page.locator("#model")
-    expect(model.locator("option[value=fake_missing]")).to_have_js_property("disabled", True)
-    expect(model.locator("option[value=fake_missing]")).to_contain_text("unavailable")
-    expect(model).to_have_value("fake_a")                                       # the default
-    page.select_option("#mode", "manual")
-    expect(page.locator("#modelLabel")).to_be_hidden()                          # only in assisted mode
-    page.select_option("#mode", "assisted")
-    page.select_option("#model", "fake_b")
+    missing = page.locator("input[name=model][value=fake_missing]")
+    expect(missing).to_be_disabled()
+    expect(page.locator("label.card", has=missing)).to_contain_text("Unavailable")
+    expect(page.locator("input[name=model][value=fake_a]")).to_be_checked()      # the default
+    page.check("input[name=mode][value=manual]")
+    expect(page.locator("#modelGroup")).to_be_hidden()                          # only in assisted mode
+    page.check("input[name=mode][value=assisted]")
+    page.check("input[name=model][value=fake_b]")
     page.get_by_role("button", name="Open drive").click()
     page.wait_for_url(re.compile(r"/annotate\?sid="), timeout=20000)
     expect(page.locator("#sub")).to_have_text(f"Frame 1 of {NUM_FRAMES}, assisted mode, Fake model B - cars only")
     sid = page.url.split("sid=")[1]
     assert state(page, stack, sid)["model"] == "fake_b"
     page.goto(stack.url + "/")
-    expect(page.locator("#model")).to_have_value("fake_b")                     # remembered
+    expect(page.locator("input[name=model][value=fake_b]")).to_be_checked()     # remembered
 
 
 def test_two_models_give_two_sessions_of_the_same_sequence(page, stack, console_errors):
@@ -449,8 +449,8 @@ def test_two_models_give_two_sessions_of_the_same_sequence(page, stack, console_
     sids = []
     for m in ("fake_a", "fake_b"):
         page.goto(stack.url + "/")
-        page.select_option("#mode", "assisted")
-        page.select_option("#model", m)
+        page.check("input[name=mode][value=assisted]")
+        page.check(f"input[name=model][value={m}]")
         page.get_by_role("button", name="Open drive").click()
         page.wait_for_url(re.compile(r"/annotate\?sid="), timeout=20000)
         expect_frame(page, 1)

@@ -8,7 +8,7 @@
 <style>
   html, body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-size:18px; line-height:1.5; }
 
-  main { max-width:1200px; margin:0 auto; padding:40px 32px 56px; }
+  main { max-width:1280px; margin:0 auto; padding:28px 32px 56px; }
   h1 { font-size:44px; line-height:1.1; font-weight:700; margin:0 0 8px; letter-spacing:-.015em; }
   .lead { color:var(--muted); font-size:19px; margin:0 0 8px; }
   h2 { font-size:21px; font-weight:600; margin:0 0 6px; }
@@ -29,8 +29,6 @@
   .msg { margin-top:10px; min-height:1.5em; white-space:pre-wrap; color:var(--muted); font-size:16px; }
   .msg.err { color:var(--bad-text); }
 
-  #who { display:flex; gap:14px; align-items:center; justify-content:flex-end; color:var(--muted); font-size:16px; margin-bottom:24px; }
-  #who button { padding:6px 14px; }
   section { margin-top:34px; border-top:1px solid var(--line); padding-top:20px; }
 
   table { width:100%; border-collapse:collapse; font-size:16px; margin-top:8px; }
@@ -46,8 +44,14 @@
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="/">LiDAR AutoLabeler</a>
+    <p class="lead">Administration</p>
+    <div id="who"><a href="/">Sequences</a><span id="me"></span><button id="logout">Log out</button></div>
+  </div>
+</header>
 <main>
-  <div id="who"><a href="/">Sequences</a><span id="me"></span><button id="logout">Log out</button></div>
   <h1>Admin</h1>
   <p class="lead">Users, sequences, jobs, sessions and detector models.</p>
   <div class="msg err" id="denied" role="alert" hidden></div>

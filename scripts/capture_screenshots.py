@@ -85,7 +85,7 @@ def main() -> None:
         page.screenshot(path=str(out / "admin.png"))
 
         page.goto(args.base + "/")
-        page.select_option("#mode", "assisted")
+        page.check("input[name=mode][value=assisted]")
         for attempt in range(40):                                    # the previous run's tab lock expires after ~2 min
             page.click(f"button[aria-label='Open {SEQ}']")
             try:

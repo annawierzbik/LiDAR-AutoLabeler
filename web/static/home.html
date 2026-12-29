@@ -8,16 +8,19 @@
 <style>
   html, body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-size:18px; line-height:1.5; }
 
-  main { max-width:1200px; min-height:100vh; margin:0 auto; padding:40px 32px 56px; display:grid; grid-template-columns:minmax(0, 620px) 1fr; gap:56px; align-items:start; }
-  h1 { font-size:52px; line-height:1.1; font-weight:700; margin:0 0 16px; letter-spacing:-.015em; }
-  .lead { color:var(--muted); font-size:21px; line-height:1.45; margin:0 0 40px; max-width:34ch; }
-  h2 { font-size:21px; font-weight:600; margin:0 0 6px; }
+  main { max-width:1280px; margin:0 auto; padding:28px 32px 56px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 400px); gap:28px; align-items:start; }
+  .col { display:grid; gap:28px; min-width:0; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px 22px; }
+  .panel > h2:first-child { margin-top:0; }
+  h2 { font-size:20px; font-weight:600; margin:0 0 6px; }
   .hint { color:var(--muted); font-size:17px; margin:0 0 14px; max-width:52ch; }
 
   .row { display:flex; gap:10px; align-items:center; }
   input[type=text] { flex:1; min-width:0; background:var(--field); border:1px solid var(--line-strong); border-radius:8px; padding:12px 14px; font-size:18px; }
   input[type=text]::placeholder { color:var(--muted); }
   input[type=file] { flex:1; min-width:0; font-size:16px; color:var(--muted); }
+  input[type=file]::file-selector-button { font:inherit; color:var(--text); background:var(--raised); border:1px solid var(--line-strong); border-radius:8px; padding:8px 16px; margin-right:12px; cursor:pointer; }
+  input[type=file]::file-selector-button:hover { background:var(--raised-hover); }
   select { background:var(--field); border:1px solid var(--line-strong); border-radius:8px; padding:10px; font-size:17px; }
   button { border:1px solid var(--line-strong); background:var(--raised); border-radius:8px; padding:12px 24px; cursor:pointer; font-size:18px; }
   button:hover { background:var(--raised-hover); }
@@ -26,44 +29,82 @@
   button:disabled { opacity:.5; cursor:default; }
   input:focus-visible, button:focus-visible, select:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
 
+  /* choice cards: native radios (arrow keys work), the whole card is the target */
+  fieldset.cards { border:0; padding:0; margin:0 0 20px; min-width:0; }
+  fieldset.cards[hidden] { display:none; }
+  .sublabel, fieldset.cards legend { padding:0; margin:0 0 8px; color:var(--muted); font-size:15px; font-weight:600; letter-spacing:.02em; }
+  fieldset.cards legend { padding:0; margin:0 0 8px; color:var(--muted); font-size:15px; font-weight:600; letter-spacing:.02em; }
+  .cards.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stack { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
+  .card { display:grid; grid-template-columns:auto 1fr auto; column-gap:12px; row-gap:2px; align-items:start; padding:10px 12px;
+          background:var(--panel); border:1px solid var(--line-strong); border-radius:10px; cursor:pointer; }
+  .card:hover { background:var(--raised); }
+  .card:has(input:checked) { border-color:var(--text); background:var(--raised); box-shadow:inset 0 0 0 1px var(--text); }
+  .card:has(input:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; }
+  .card:has(input:disabled) { opacity:.55; cursor:not-allowed; }
+  .card input { grid-row:1 / span 2; margin:2px 0 0; width:18px; height:18px; accent-color:var(--text); }
+  .card input:focus-visible { outline:none; }
+  .card .t { font-weight:600; font-size:16px; line-height:1.35; }
+  .card .d { grid-column:2 / -1; color:var(--muted); font-size:14px; line-height:1.4; }
+  .card .badge { font-size:12px; color:var(--muted); border:1px solid var(--line-strong); border-radius:999px; padding:0 8px; align-self:center; white-space:nowrap; }
+  .card .warn { grid-column:2 / -1; color:var(--bad-text); font-size:14px; }
+  .card .note { grid-column:2 / -1; color:var(--muted); font-size:13px; font-style:italic; }
+
   .msg { margin-top:14px; min-height:1.5em; white-space:pre-wrap; color:var(--muted); font-size:17px; }
   .msg.err { color:var(--bad-text); }
   .spin { display:inline-block; width:12px; height:12px; border:2px solid var(--line-strong); border-top-color:var(--text); border-radius:50%; animation:s 1s linear infinite; vertical-align:-1px; margin-right:8px; }
   @keyframes s { to { transform:rotate(360deg); } }
 
-  #who { display:flex; gap:14px; align-items:center; justify-content:flex-end; color:var(--muted); font-size:16px; margin-bottom:24px; }
-  #who button { padding:6px 14px; font-size:16px; }
-  #who a { color:var(--text); }
-  section { margin-top:34px; border-top:1px solid var(--line); padding-top:20px; }
+
   #seqs { list-style:none; margin:10px 0 0; padding:0; }
   #seqs li { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
   #seqs .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #seqs .meta { color:var(--muted); font-size:15px; white-space:nowrap; }
   #seqs button { padding:7px 16px; font-size:16px; }
 
-  #scan { width:100%; height:auto; max-height:440px; position:sticky; top:80px; }
-  @media (max-width:980px) { main { grid-template-columns:1fr; padding-top:28px; } #scan { display:none; } h1 { font-size:42px; } }
+  .panel .row { flex-wrap:wrap; }
+  .panel .hint { font-size:15px; }
+  #regPath { flex:1 1 100%; }
+  #regOwner { flex:1; }
+  .panel .card { background:var(--bg); }
+  .panel .card:hover, .panel .card:has(input:checked) { background:var(--raised); }
+  @media (max-width:980px) { main { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion:reduce) { .spin { animation:none; } }
 </style>
 </head>
 <body>
-<main>
-  <div>
+<header class="topbar">
+  <div class="in">
+    <h1 class="brand">LiDAR AutoLabeler</h1>
+    <p class="lead">The system proposes 3D boxes for a LiDAR sequence; you check each one, fix what is wrong and accept the rest.</p>
     <div id="who"><a id="adminLink" href="/admin" hidden>Admin</a><span id="me"></span><button id="logout">Log out</button></div>
-    <h1>LiDAR AutoLabeler</h1>
-    <p class="lead">The system proposes 3D boxes for a LiDAR sequence. You check each one, fix what is wrong and accept the rest.</p>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <section class="panel" aria-labelledby="openTitle">
+      <h2 id="openTitle">Open a sequence</h2>
+      <fieldset class="cards two" id="modeGroup">
+        <legend>Open in mode</legend>
+        <label class="card"><input type="radio" name="mode" value="assisted">
+          <span class="t">Assisted</span><span class="d">A detector proposes the boxes; you check and fix them.</span></label>
+        <label class="card"><input type="radio" name="mode" value="manual">
+          <span class="t">Manual</span><span class="d">No detector; you draw every box yourself.</span></label>
+      </fieldset>
+      <fieldset class="cards" id="modelGroup">
+        <legend>Detector</legend>
+        <div id="models" class="stack"></div>
+      </fieldset>
+      <div class="sublabel">Sequence</div>
+      <ul id="seqs"></ul>
+      <p class="hint" id="noSeqs" hidden>No sequences yet: upload one on the right.</p>
+      <div class="msg" id="openMsg" role="status"></div>
+      <button id="cancelOpen" hidden>Cancel</button>
 
-    <h2>Your sequences</h2>
-    <p class="hint"><label>Open in mode <select id="mode" aria-label="Mode">
-      <option value="assisted">assisted (proposed boxes)</option><option value="manual">manual (no detector)</option></select></label>
-      <label id="modelLabel">&nbsp;with detector <select id="model" aria-label="Detector"></select></label></p>
-    <p class="hint" id="modelInfo" role="note"></p>
-    <ul id="seqs"></ul>
-    <p class="hint" id="noSeqs" hidden>No sequences yet: upload one below.</p>
-    <div class="msg" id="openMsg" role="status"></div>
-    <button id="cancelOpen" hidden>Cancel</button>
-
-    <section>
+    </section>
+  </div>
+  <div class="col">
+    <section class="panel">
       <h2>Upload a sequence</h2>
       <p class="hint">A <code>.zip</code> of <code>.bin</code> frames (x, y, z and intensity per point), all in one folder of the archive.</p>
       <div class="row">
@@ -76,7 +117,7 @@
       <div class="msg" id="upMsg" role="status"></div>
     </section>
 
-    <section id="admin" hidden>
+    <section class="panel" id="admin" hidden>
       <h2>Register a server folder</h2>
       <p class="hint">A folder of <code>.bin</code> frames below the server's data root (LAL_DATA_ROOT), for one user.</p>
       <div class="row">
@@ -87,8 +128,6 @@
       <div class="msg" id="regMsg" role="status"></div>
     </section>
   </div>
-
-  <svg id="scan" viewBox="-200 -200 400 400" role="img" aria-label="Rings of LiDAR points around a vehicle with one proposed box"></svg>
 </main>
 
 <script type="module">
@@ -131,8 +170,8 @@ async function openSequence(seq) {
   const buttons = document.querySelectorAll('#seqs button');
   for (const b of buttons) b.disabled = true;
   try {
-    const body = { sequence_id: seq.id, mode: $('mode').value };
-    if (body.mode === 'assisted' && $('model').value) body.model = $('model').value;
+    const body = { sequence_id: seq.id, mode: chosenMode() };
+    if (body.mode === 'assisted' && chosenModel()) body.model = chosenModel();
     const { sid } = await postJson('/api/v1/tabs', body);
     await openWhenReady(sid, $('openMsg'));
   } catch (e) { say($('openMsg'), e.message, 'err'); }
@@ -185,36 +224,44 @@ $('register').onclick = async () => {
 // published its models the status is unknown: the choice is allowed (a cached result opens at once,
 // otherwise the detection job waits in the queue for a GPU worker).
 let models = [];
-function modelText(m) {
-  if (m.available === false) return `${m.name} (unavailable: ${m.reason})`;
-  if (m.available === null) return `${m.name} (status unknown, GPU worker unavailable)`;
-  return m.name + (m.default ? ' (default)' : '');
+const checked = name => (document.querySelector(`input[name=${name}]:checked`) || {}).value || '';
+const chosenMode = () => checked('mode') || 'assisted';
+const chosenModel = () => checked('model');
+function check(name, value) {
+  const r = document.querySelector(`input[name=${name}][value="${CSS.escape(value)}"]`);
+  if (r && !r.disabled) r.checked = true;
+  return !!(r && !r.disabled);
 }
-function showModelInfo() {
-  const m = models.find(x => x.id === $('model').value);
-  $('modelInfo').textContent = m && $('mode').value === 'assisted'
-    ? m.description + (m.available === null ? ' Status unknown, GPU worker unavailable: a sequence detected before opens at once, otherwise detection waits for a GPU worker.' : '')
-    : '';
+function modelCard(m) {
+  const label = document.createElement('label'); label.className = 'card';
+  const input = document.createElement('input');
+  input.type = 'radio'; input.name = 'model'; input.value = m.id; input.disabled = m.available === false;
+  const t = document.createElement('span'); t.className = 't'; t.textContent = m.name;
+  label.append(input, t);
+  if (m.default) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = 'default'; label.append(b); }
+  const d = document.createElement('span'); d.className = 'd'; d.textContent = m.description || ''; label.append(d);
+  if (m.available === false) {
+    const w = document.createElement('span'); w.className = 'warn'; w.textContent = 'Unavailable: ' + m.reason; label.append(w);
+  } else if (m.available === null) {
+    const n = document.createElement('span'); n.className = 'note';
+    n.textContent = 'Status unknown, GPU worker unavailable: a sequence detected before opens at once, otherwise detection waits for a GPU worker.';
+    label.append(n);
+  }
+  return label;
 }
 async function loadModels() {
   models = (await getJson('/api/v1/models')).items;
-  const sel = $('model'); sel.replaceChildren();
-  for (const m of models) {
-    const o = document.createElement('option');
-    o.value = m.id; o.textContent = modelText(m); o.disabled = m.available === false;
-    sel.appendChild(o);
-  }
+  $('models').replaceChildren(...models.map(modelCard));
   const usable = models.filter(m => m.available !== false);
   const remembered = store.get('model', '');
   const pick = usable.find(m => m.id === remembered) || usable.find(m => m.default) || usable[0];
-  if (pick) sel.value = pick.id;
-  showModelInfo();
+  if (pick) check('model', pick.id);
 }
-function showModelChoice() { $('modelLabel').hidden = $('mode').value !== 'assisted'; showModelInfo(); }
+function showModelChoice() { $('modelGroup').hidden = chosenMode() !== 'assisted'; }
 
-$('mode').value = store.get('mode', 'assisted');
-$('mode').onchange = () => { store.set('mode', $('mode').value); showModelChoice(); };
-$('model').onchange = () => { store.set('model', $('model').value); showModelInfo(); };
+if (!check('mode', store.get('mode', 'assisted'))) check('mode', 'assisted');
+$('modeGroup').onchange = () => { store.set('mode', chosenMode()); showModelChoice(); };
+$('models').onchange = () => store.set('model', chosenModel());
 showModelChoice();
 $('logout').onclick = logout;
 
@@ -236,27 +283,6 @@ $('logout').onclick = logout;
   } catch (e) { if (e.status !== 401) say($('openMsg'), e.message, 'err'); }
 })();
 
-// ------------------------------------------------------------------- scan rings
-// Static picture: LiDAR returns in rings around the sensor, one proposed box waiting for a decision.
-(function drawScan() {
-  const svg = $('scan'), NS = 'http://www.w3.org/2000/svg';
-  const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let r = 26; r <= 190; r += 11) {
-    const n = Math.round(r * 1.7);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + rnd() * 0.02;
-      const blocked = Math.abs(Math.atan2(Math.sin(a - 0.5), Math.cos(a - 0.5))) < 0.16 && r > 64;     // shadow behind the box
-      if (blocked || rnd() < 0.08 + r / 900) continue;
-      add('circle', { cx: (r * Math.cos(a)).toFixed(1), cy: (r * Math.sin(a)).toFixed(1), r: 1.15, fill: r < 70 ? '#64748B' : '#334155' });
-    }
-  }
-  const g = add('g', { transform: 'translate(' + (64 * Math.cos(0.5)) + ' ' + (64 * Math.sin(0.5)) + ') rotate(' + (0.5 * 180 / Math.PI + 12) + ')', fill: 'none', stroke: '#67E8F9', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' });
-  const box = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -21, y: -9, width: 42, height: 18, rx: 1.5 })) box.setAttribute(k, v); g.appendChild(box);
-  const fill = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -21, y: -9, width: 42, height: 18, fill: '#67E8F9', 'fill-opacity': .08, stroke: 'none' })) fill.setAttribute(k, v); g.appendChild(fill);
-  const cross = document.createElementNS(NS, 'path'); cross.setAttribute('d', 'M21 -9 L21 9 M21 -9 L14 0 L21 9'); g.appendChild(cross);
-  add('circle', { cx: 0, cy: 0, r: 3.2, fill: '#E2E8F0' });
-})();
 </script>
 </body>
 </html>

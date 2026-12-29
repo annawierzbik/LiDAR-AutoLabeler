@@ -77,11 +77,21 @@ no CDN, no external fonts (system font only), no framework.
   amber.
 * "Reviewed" is solid green; "no boxes" is the panel colour with an outlined swatch in the key.
 
-### 4. Other pages
-* Home, login and admin use the same tokens. Their layout and sizes are unchanged.
+### 4. Home and admin pages
+* A top bar on its own strip in the panel colour (`.topbar` in `theme.css`), with the app name,
+  the user and Log out. The page content sits below it. The admin page has the same bar.
+* Home is split in two columns:
+  * left, "Open a sequence": the mode, the detector and the sequence list with the Open buttons;
+  * right: "Upload a sequence" and "Register a server folder" (admins only).
+* Mode and detector are chosen on cards with native radio buttons, so the arrow keys work. They
+  replace the two selects, which overlapped at laptop widths.
+  * Each detector card shows the name, the description and a "default" badge.
+  * An unavailable model is a disabled card with its reason; an unknown status gets a note.
+  * The e2e and smoke tests and the screenshot script select by `input[name=mode]` and
+    `input[name=model]`.
+* The decorative LiDAR-rings picture on home is removed; the two-column layout has no room for it.
+* Login uses the same tokens; its layout is unchanged.
 * On admin, the "confirm" text was amber and is now the error red.
-* On home, the illustration's proposed box is the Car colour, dashed, as a proposal is drawn in the
-  annotation view.
 
 ### 5. Print size
 * `scripts/capture_screenshots.py` uses a 1280 × 800 viewport at device scale 2.5, which gives
@@ -98,8 +108,9 @@ They are served from `/static/vendor/`; there is no CDN.
 
 ## Consequences
 * Nothing changed in detection, tracking, interpolation, export, evaluation, the API or the
-  session format. Only `web/static`, `tests/test_web/test_static.py` (which checks the vendored
-  assets) and the screenshot script changed.
+  session format. Only `web/static`, the tests that drive or check the pages
+  (`tests/test_web/test_static.py`, the home-page selectors in `tests/e2e` and `tests/smoke`) and
+  the screenshot script changed.
 * Annotators used to the old colours have to relearn the encoding. The legend is on by default for
   that reason.
 * Screenshots taken before this ADR (e.g. in the thesis drafts) show the old encoding.
