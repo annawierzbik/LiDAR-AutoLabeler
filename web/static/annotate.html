@@ -264,17 +264,19 @@ const tok = name => getComputedStyle(document.documentElement).getPropertyValue(
 const CLASS_COLORS = { Car: tok('--cls-car'), Pedestrian: tok('--cls-ped'), Cyclist: tok('--cls-cyc') };
 const OTHER_COLOR = tok('--cls-other'), HINT_COLOR = tok('--hint'), HALO = '#F8FAFC', TEXT = tok('--text');
 const classColor = label => CLASS_COLORS[label] || OTHER_COLOR;
-// line width in CSS px, dashes in metres (world units, so a dash keeps its length on screen as the box does)
-const LINE = { width: 2.5, selWidth: 3.5, haloWidth: 5.5 };
+// line width in CSS px, dashes in metres (world units, so a dash keeps its length on screen as the box does);
+// a box narrower than DASH_REF metres gets proportionally shorter dashes, so a pedestrian's edge still shows them
+const LINE = { width: 3, selWidth: 4, haloWidth: 6.5 };
+const DASH_REF = 1.6, DASH_MIN_SCALE = 0.4;
 const STATUS_STYLE = {
-  pending:      { dash: [0.45, 0.3], opacity: 1 },      // proposal: long dashes
-  interpolated: { dash: [0.12, 0.18], opacity: 1 },     // interpolated: short dashes
+  pending:      { dash: [0.7, 0.4], opacity: 1 },       // proposal: long dashes
+  interpolated: { dash: [0.16, 0.24], opacity: 1 },     // interpolated: dots
   accepted:     { opacity: 1 }, edited: { opacity: 1 }, manual: { opacity: 1 },   // decided: solid
   rejected:     { opacity: 0.35, width: 1.5 },          // rejected: thin and faint
 };
 const HINT_STYLE = { dash: [0.2, 0.15], opacity: 1 };
 // the same styles as SVG samples (px) for the legend, the counts and the box list
-const SAMPLE = { pending: '7 4', interpolated: '2 3', hint: '5 3.5' };
+const SAMPLE = { pending: '9 5', interpolated: '2.5 4', hint: '5 3.5' };
 const HINT_RADIUS = 0.4;
 const KEYS = {
   ArrowRight:'next', ArrowLeft:'prev', n:'next_pending', Tab:'select_next', ']':'select_next', '[':'select_prev',
@@ -504,15 +506,16 @@ const ACTIONS = {
 const run = name => (ACTIONS[name] || (() => boxAction(name)))();   // the rest: move / rotate / resize the selected box
 
 // ------------------------------------------------------------------ point cloud
+// low saturation, darker than every class colour: slate blue (ground) -> grey teal -> grey sand (high)
+const POINT_RAMP = ['#3E4E66', '#3F5D5A', '#6E664F'].map(h => new THREE.Color(h));
 async function loadPoints(frame) {
   const token = ++pointsToken;
   const buf = await (await api(API + '/points/' + frame)).arrayBuffer();
   if (token !== pointsToken) return;                   // a newer frame was requested meanwhile
   const pos = new Float32Array(buf), n = pos.length / 3, col = new Float32Array(n * 3), c = new THREE.Color();
-  const lo = new THREE.Color('#7A8BA3'), hi = new THREE.Color('#C3CDDB');
-  for (let i = 0; i < n; i++) {                        // neutral slate by height: darker low, lighter high (docs/adr/0044)
+  for (let i = 0; i < n; i++) {                        // muted colour by height, darker than the boxes (docs/adr/0044)
     const t = Math.min(1, Math.max(0, (pos[3 * i + 2] + 2) / 3));
-    c.copy(lo).lerp(hi, t);
+    if (t < 0.5) c.copy(POINT_RAMP[0]).lerp(POINT_RAMP[1], 2 * t); else c.copy(POINT_RAMP[1]).lerp(POINT_RAMP[2], 2 * t - 1);
     col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b;
   }
   const g = new THREE.BufferGeometry();
@@ -556,8 +559,10 @@ function wideLines(seg, size, { color, width, dash, opacity = 1, order = 2 }) {
 }
 // a style's outline: selected = light outline under a thicker line in the same colour and dash
 function outline(group, seg, size, color, style, sel) {
+  const k = style === HINT_STYLE ? 1 : Math.min(1, Math.max(DASH_MIN_SCALE, Math.min(size[0], size[1]) / DASH_REF));
+  const dash = style.dash && style.dash.map(v => v * k);
   if (sel) group.add(wideLines(seg, size, { color: HALO, width: LINE.haloWidth, order: 1 }));
-  group.add(wideLines(seg, size, { color, width: sel ? LINE.selWidth : (style.width ?? LINE.width), dash: style.dash, opacity: style.opacity }));
+  group.add(wideLines(seg, size, { color, width: sel ? LINE.selWidth : (style.width ?? LINE.width), dash, opacity: style.opacity }));
 }
 
 function drawHints() {
@@ -644,7 +649,7 @@ function buildLegend(classes) {
   col2.append(el('h3', null, 'Line: status'));
   for (const [[st], text] of LEGEND_STATUS) { const it = el('div', 'it'); it.append(statusSample(st), el('span', null, text)); col2.append(it); }
   const sel = el('div', 'it');
-  sel.append(lineSample([{ color: HALO, width: 5.5 }, { color: '#64748B', width: 3.5 }]), el('span', null, 'selected'));
+  sel.append(lineSample([{ color: HALO, width: LINE.haloWidth }, { color: '#64748B', width: LINE.selWidth }]), el('span', null, 'selected'));
   col2.append(sel);
   lg.append(col1, col2);
 }

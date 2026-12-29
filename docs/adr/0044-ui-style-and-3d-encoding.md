@@ -37,33 +37,49 @@ no CDN, no external fonts (system font only), no framework.
 * The Schibsted Grotesk files are removed from `web/static/vendor/`.
 
 ### 2. 3D view: colour = class, line style = status
-* **Class colours** form a fixed palette with no green, red or amber:
-  * Car `#67E8F9`, Pedestrian `#D946EF`, Cyclist `#A5B4FC`, any other class `#CBD5E1`.
-  * Check (OKLab ΔE×100, simulated with the Machado 2009 matrices, severity 1): the smallest pairwise
-    distance, normal / protan / deutan / tritan, is 9.3 between classes, 11.6 to the hint amber and
-    11.4 to the point colours.
-  * Every colour has at least 5:1 contrast on the background.
+* **Class colours** form a fixed palette with no green, red, amber or yellow:
+  * Car `#67E8F9` (cyan), Pedestrian `#EC4899` (pink), Cyclist `#9F67FF` (violet), any other
+    class `#B0B0B0` (grey).
+  * Revision before the merge (user remarks of 2026-12-29): the first palette had Cyclist
+    `#A5B4FC`, a light blue next to the cyan Car (ΔE 9.3 in deuteranopia). A violet Cyclist cannot
+    sit next to a magenta Pedestrian (protanopia removes the red and both turn violet-blue), so
+    Pedestrian moved from magenta `#D946EF` to pink. Yellow was the best separated free hue but
+    reads like the amber hint, so it was ruled out. The other-class grey went from `#CBD5E1` to
+    `#B0B0B0`: the old one was 3.9 from Car in protanopia.
+  * Check (OKLab ΔE×100, simulated with the Machado 2009 matrices, severity 1), smallest pairwise
+    distance over normal / deutan / protan / tritan: 9.2 between classes (Pedestrian - other class,
+    deutan; Car - Cyclist is at least 26.9), 13.3 from any class to the hint amber, 11.5 from any
+    box colour to the point colours. Every pair is at least 15.7 in all three of normal, deutan and
+    protan, except Pedestrian - other class (9.2 deutan) and Car - other class (11.8 deutan).
+    `docs/screenshots/after/palette_cvd.png` shows the palette normal, in deuteranopia and in
+    protanopia.
+  * Every class colour has at least 4.9:1 contrast on the background.
   * The class name is also in every label, so class is never shown by colour alone.
 * **Status** is shown by the line, in the class colour:
 
   | status | line |
   |---|---|
-  | pending (proposal) | dashed, 0.45 m dash / 0.30 m gap |
-  | interpolated | short dashes, 0.12 / 0.18 m |
+  | pending (proposal) | dashed, 0.70 m dash / 0.40 m gap |
+  | interpolated | dots, 0.16 / 0.24 m |
   | accepted, edited, manual | solid |
   | rejected (shown only with "show rejected") | thin (1.5 px), 35 % opacity, label struck through |
 
-* Normal line width is 2.5 CSS px. The lines are drawn with three.js `LineSegments2` /
+* Normal line width is 3 CSS px. The lines are drawn with three.js `LineSegments2` /
   `LineMaterial`:
   * widths are in pixels;
-  * dashes are in metres, built on the box's real dimensions, so a dash does not stretch with the box.
-* **Selection:** a thicker line (3.5 px) in the same colour and dash pattern, on a light outline
-  (`#F8FAFC`, 5.5 px). The label of the selected box is inverted.
+  * dashes are in metres, built on the box's real dimensions, so a dash does not stretch with the box;
+  * a box narrower than 1.6 m (the smaller of length and width) gets proportionally shorter dashes,
+    down to 0.4 times, so a pedestrian's 0.6 m edge still shows the pattern. The first lengths
+    (0.45 / 0.30 m and 0.12 / 0.18 m at 2.5 px) were not recognisable at the default zoom.
+* **Selection:** a thicker line (4 px) in the same colour and dash pattern, on a light outline
+  (`#F8FAFC`, 6.5 px). The label of the selected box is inverted.
 * **Hints** (ADR 0041) are amber `#F59E0B` dashed columns for every class; amber appears in no class
   palette. The suggested class is in the label, and the label's colour bar is dashed. The selected
   hint gets the light outline and the ground ring.
-* **Points** are neutral slate by height (`#7A8BA3` low to `#C3CDDB` high) instead of the blue to
-  yellow ramp, so class colours and amber stand out.
+* **Points** are coloured by height on a muted, dark ramp: `#3E4E66` (slate blue, ground) to
+  `#3F5D5A` (grey teal) to `#6E664F` (grey sand, above 1 m), 2.1-3.1:1 on the background. The
+  first version used neutral slate (no height colour); the blue to yellow ramp before it competed
+  with the boxes. Low saturation and lightness below every box colour keep the boxes on top.
 * **Legend:** in the bottom-left corner of the view, with two columns ("Colour: class",
   "Line: status").
   * It also shows the hint and the selection.
@@ -86,6 +102,10 @@ no CDN, no external fonts (system font only), no framework.
 * Mode and detector are chosen on cards with native radio buttons, so the arrow keys work. They
   replace the two selects, which overlapped at laptop widths.
   * Each detector card shows the name, the description and a "default" badge.
+  * Name and description on the card are short plain-language texts kept in `home.html` per registry
+    id (e.g. "PointPillars - OpenPCDet weights, trained on all of KITTI"), without internal
+    references (experiment ids, ADR numbers, training-split names). The registry and the API are
+    unchanged; an id without a text shows the registry's name and description.
   * An unavailable model is a disabled card with its reason; an unknown status gets a note.
   * The e2e and smoke tests and the screenshot script select by `input[name=mode]` and
     `input[name=model]`.
@@ -97,7 +117,7 @@ no CDN, no external fonts (system font only), no framework.
 * `scripts/capture_screenshots.py` uses a 1280 × 800 viewport at device scale 2.5, which gives
   3200 px. At 16 cm width:
   * the 14 px legend text is about 6.5 pt;
-  * a 2.5 px line is about 0.3 mm.
+  * a 3 px line is about 0.4 mm.
 * The before and after sets in `docs/screenshots/` were both taken this way, on the same session
   state: frame 2 and frame 3 of KITTI 0012 in assisted mode.
 

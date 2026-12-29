@@ -232,14 +232,25 @@ function check(name, value) {
   if (r && !r.disabled) r.checked = true;
   return !!(r && !r.disabled);
 }
+// short plain-language card text per registry id; the registry (detection/registry.yaml) is unchanged,
+// an id not listed here shows the registry's own name and description
+const MODEL_TEXT = {
+  pointpillars:          ['PointPillars', 'OpenPCDet weights, trained on all of KITTI.'],
+  pointpillars_clean:    ['PointPillars, without tracking drives', 'Trained without the drives of the KITTI tracking sequences.'],
+  second:                ['SECOND', 'More accurate, slower; confidence threshold not tuned for it.'],
+  pv_rcnn:               ['PV-RCNN', 'More accurate, slower; confidence threshold not tuned for it.'],
+  voxel_rcnn_car:        ['Voxel R-CNN', 'Cars only.'],
+  pointpillars_nuscenes: ['PointPillars, nuScenes', 'Fine-tuned on nuScenes (32-beam lidar).'],
+};
 function modelCard(m) {
+  const [name, description] = MODEL_TEXT[m.id] || [m.name, m.description || ''];
   const label = document.createElement('label'); label.className = 'card';
   const input = document.createElement('input');
   input.type = 'radio'; input.name = 'model'; input.value = m.id; input.disabled = m.available === false;
-  const t = document.createElement('span'); t.className = 't'; t.textContent = m.name;
+  const t = document.createElement('span'); t.className = 't'; t.textContent = name;
   label.append(input, t);
   if (m.default) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = 'default'; label.append(b); }
-  const d = document.createElement('span'); d.className = 'd'; d.textContent = m.description || ''; label.append(d);
+  const d = document.createElement('span'); d.className = 'd'; d.textContent = description; label.append(d);
   if (m.available === false) {
     const w = document.createElement('span'); w.className = 'warn'; w.textContent = 'Unavailable: ' + m.reason; label.append(w);
   } else if (m.available === null) {

@@ -11,7 +11,7 @@
   --bad:#EF4444; --bad-hover:#F87171; --bad-text:#F87171;
   --on-solid:#0F172A;
   /* 3D view: colour = class (no green, red or amber; checked for protan / deutan / tritan), amber = hint */
-  --cls-car:#67E8F9; --cls-ped:#D946EF; --cls-cyc:#A5B4FC; --cls-other:#CBD5E1;
+  --cls-car:#67E8F9; --cls-ped:#EC4899; --cls-cyc:#9F67FF; --cls-other:#B0B0B0;
   --hint:#F59E0B;
   --font:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono:ui-monospace, "Cascadia Mono", Consolas, monospace;
