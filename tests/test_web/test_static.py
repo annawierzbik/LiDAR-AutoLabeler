@@ -19,7 +19,9 @@ def test_pages_need_no_cdn():
 def test_vendored_assets_exist():
     assert "const REVISION = '160';" in (STATIC / "vendor/three-0.160.0/build/three.module.js").read_text(encoding="utf-8")
     assert (STATIC / "vendor/three-0.160.0/examples/jsm/controls/OrbitControls.js").is_file()
-    assert (STATIC / "vendor/schibsted-grotesk/font.css").is_file()
+    for f in ("LineSegments2.js", "LineSegmentsGeometry.js", "LineMaterial.js"):
+        assert (STATIC / "vendor/three-0.160.0/examples/jsm/lines" / f).is_file(), f
+    assert (STATIC / "theme.css").is_file()
 
 
 def test_no_token_in_web_storage():
@@ -37,10 +39,10 @@ def test_vendored_assets_are_in_git():
         pytest.skip("not a git checkout")
     tracked = set(subprocess.run(["git", "ls-files", "web/static"], cwd=root, capture_output=True, text=True,
                                  check=True).stdout.split())
-    used = {"web/static/vendor/three-0.160.0/examples/jsm/controls/OrbitControls.js"}
+    addons = "web/static/vendor/three-0.160.0/examples/jsm/"
+    used = {addons + "controls/OrbitControls.js",
+            *(addons + "lines/" + f for f in ("LineSegments2.js", "LineSegmentsGeometry.js", "LineMaterial.js"))}
     for page in PAGES:
         text = (STATIC / page).read_text(encoding="utf-8")
         used |= {"web" + u for u in re.findall(r"['\"](/static/[^'\"]+\.(?:js|css))['\"]", text)}
-    css = (STATIC / "vendor" / "schibsted-grotesk" / "font.css").read_text(encoding="utf-8")
-    used |= {f"web/static/vendor/schibsted-grotesk/{f}" for f in re.findall(r"url\(([^)]+\.woff2)\)", css)}
     assert "web/static/client.js" in used and used <= tracked, sorted(used - tracked)

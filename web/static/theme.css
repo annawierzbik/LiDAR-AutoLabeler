@@ -1,0 +1,36 @@
+/* Shared design tokens of all pages (docs/adr/0044). System fonts only, no CDN, no framework.
+   Contrast on --bg #0F172A: text 14.5:1, muted 7.0:1 (5.7:1 on --panel); control borders >= 3:1. */
+:root {
+  color-scheme: dark;
+  --bg:#0F172A; --panel:#1E293B; --raised:#283548; --raised-hover:#334155; --field:#0F172A;
+  --line:#334155;          /* dividers */
+  --line-strong:#64748B;   /* borders of controls: 3.1:1 on --panel, 3.8:1 on --bg */
+  --text:#E2E8F0; --muted:#94A3B8; --focus:#E2E8F0;
+  /* green and red only for accept / reviewed and reject / errors; solid buttons carry dark text */
+  --good:#22C55E; --good-hover:#4ADE80; --good-text:#4ADE80;
+  --bad:#EF4444; --bad-hover:#F87171; --bad-text:#F87171;
+  --on-solid:#0F172A;
+  /* 3D view: colour = class (no green, red or amber; checked for protan / deutan / tritan), amber = hint */
+  --cls-car:#67E8F9; --cls-ped:#EC4899; --cls-cyc:#9F67FF; --cls-other:#B0B0B0;
+  --hint:#F59E0B;
+  --font:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --t:150ms;
+  font-family:var(--font);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums; }
+button, input, select { font:inherit; color:inherit; }
+button, select, a, summary, input { transition:background-color var(--t), border-color var(--t), color var(--t); }
+:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+code, kbd { font-family:var(--mono); }
+/* top bar of the home and admin pages: its own strip in the panel colour, the page below it */
+.topbar { position:sticky; top:0; z-index:5; background:var(--panel); border-bottom:1px solid var(--line); }
+.topbar .in { max-width:1280px; margin:0 auto; padding:10px 32px; display:flex; align-items:center; gap:16px; }
+.topbar .brand { font-size:20px; line-height:1.3; font-weight:700; letter-spacing:-.01em; margin:0; color:var(--text); text-decoration:none; }
+.topbar .lead { color:var(--muted); font-size:15px; margin:0; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#who { display:flex; gap:14px; align-items:center; justify-content:flex-end; color:var(--muted); font-size:15px; white-space:nowrap; margin:0; }
+#who button { padding:5px 14px; font-size:15px; }
+#who a { color:var(--text); }
+@media (max-width:980px) { .topbar .lead { display:none; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }

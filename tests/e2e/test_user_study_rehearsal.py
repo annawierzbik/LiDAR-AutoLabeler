@@ -64,9 +64,9 @@ def wait_until(check, timeout=10.0):
 
 def open_fragment(page, stack, name: str, mode: str) -> str:
     page.goto(stack.url + "/")
-    page.select_option("#mode", mode)
+    page.check(f"input[name=mode][value={mode}]")
     if mode == "assisted":
-        expect(page.locator("#model")).to_have_value(MODEL)                 # preselected: the default model
+        expect(page.locator(f"input[name=model][value={MODEL}]")).to_be_checked()   # preselected: the default model
     page.get_by_role("button", name=f"Open {name}", exact=True).click()
     page.wait_for_url(re.compile(r"/annotate\?sid="), timeout=20000)
     expect(page.locator("#sub")).to_have_text(re.compile(rf"^Frame 1 of {FRAMES}, {mode} mode"))
