@@ -13,8 +13,15 @@ po numerze klatki z nazwy pliku. Tu: porównanie starych i przeliczonych przebie
   zmienione komórki tabel `tables/*.tex`.
 * Zmieniło się 14 077 z 79 727 wartości liczbowych i 462 komórki w 12 tabelach. **Żadna wartość
   per sekwencja poza 0001 się nie zmieniła** (sprawdzone na wszystkich 74 parach).
-* Niezmienione tabele: `e1_val_ap40`, `e1_val_distance`, `e4_val`, `e5_warm_per_frame`, `posthoc_test_*`,
-  `test_vs_dev` (dev w niej pochodzi z przebiegu testowego `d6bcdd`, sprzed poprawki; patrz ADR 0043).
+* Niezmienione tabele: `e1_val_ap40`, `e1_val_distance`, `e4_val`, `e5_warm_per_frame`, `posthoc_test_*`.
+* `test_vs_dev` (`experiments-v2.16`, decyzja z 2026-12-29): wiersze dev z przebiegów przeliczonych po poprawce
+  (a `ecbfb4`, b `5ea79a` — siatka E3 z `model=clean_1` zawężona do 0,6/3/5, c `4d733c`), wiersze testu bez zmian:
+
+| przebieg | dev MOTA [%] | IDS | FRAG | v1 | v2 | v2.1 |
+|---|---|---|---|---|---|---|
+| a 0,6/3/5 clean_666 | 50,77 → 57,07 | 43 → 46 | 633 → 646 | 0,41 → 0,41 | 0,81 → 0,76 | 0,70 → 0,66 |
+| b 0,6/3/5 clean_1 | 51,06 → 57,43 | 45 → 45 | 684 → 716 | 0,41 → 0,41 | 0,84 → 0,80 | 0,72 → 0,68 |
+| c 0,5/3/3 clean_666 | 51,52 → 58,23 | 78 → 80 | 567 → 579 | 0,40 → 0,40 | 0,86 → 0,81 | 0,73 → 0,69 |
 
 ## Wybory i reguły
 

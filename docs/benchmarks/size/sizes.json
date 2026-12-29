@@ -1,0 +1,100 @@
+{
+ "python_packages": {
+  "common": {
+   "files": 3,
+   "lines": 220,
+   "code": 150
+  },
+  "ingestion": {
+   "files": 5,
+   "lines": 389,
+   "code": 231
+  },
+  "detection": {
+   "files": 5,
+   "lines": 475,
+   "code": 311
+  },
+  "tracking": {
+   "files": 3,
+   "lines": 298,
+   "code": 206
+  },
+  "verification": {
+   "files": 8,
+   "lines": 1200,
+   "code": 819
+  },
+  "export": {
+   "files": 3,
+   "lines": 291,
+   "code": 209
+  },
+  "pipeline": {
+   "files": 4,
+   "lines": 622,
+   "code": 397
+  },
+  "infra": {
+   "files": 22,
+   "lines": 3383,
+   "code": 2295
+  },
+  "api": {
+   "files": 8,
+   "lines": 1211,
+   "code": 845
+  },
+  "evaluation": {
+   "files": 6,
+   "lines": 491,
+   "code": 370
+  }
+ },
+ "tests": {
+  "files": 116,
+  "lines": 12112,
+  "code": 8916
+ },
+ "web_js": {
+  "web/static/admin.html": {
+   "lines": 194,
+   "code": 171
+  },
+  "web/static/annotate.html": {
+   "lines": 587,
+   "code": 527
+  },
+  "web/static/client.js": {
+   "lines": 75,
+   "code": 60
+  },
+  "web/static/home.html": {
+   "lines": 165,
+   "code": 147
+  },
+  "web/static/login.html": {
+   "lines": 19,
+   "code": 18
+  },
+  "web/static/swagger.html": {
+   "lines": 20,
+   "code": 17
+  }
+ },
+ "totals": {
+  "python_packages": {
+   "lines": 8580,
+   "code": 5833
+  },
+  "web_js": {
+   "lines": 1060,
+   "code": 940
+  },
+  "tests": {
+   "lines": 12112,
+   "code": 8916
+  }
+ },
+ "commit": "fe99def"
+}

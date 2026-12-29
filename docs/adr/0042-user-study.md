@@ -1,7 +1,9 @@
 # 0042 User study: protocol, fragments, accounts, analysis
 
-Status: **accepted** (user request of 2026-12-12; review decisions of the user of 2026-12-13, section
-"Review decisions"). Branch `feature/user-study`.
+Status: **przygotowane, nieprzeprowadzone (badanie odwołane 2026-12-21)** (decision of the user of
+2026-12-29). Originally accepted on 2026-12-12 (user request; review decisions of 2026-12-13, section
+"Review decisions"), branch `feature/user-study`. The setup, analysis, rehearsal and study stack stay in
+the repository as prepared; no session with participants took place and the tag `study-v1` is not created.
 Builds on ADR 0040 (model registry), ADR 0041 (hints), ADR 0013 (event log, active time) and the
 effort model v2.1 (ADR 0034).
 

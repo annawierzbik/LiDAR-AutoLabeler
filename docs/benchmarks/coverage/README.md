@@ -1,39 +1,46 @@
 # Code coverage: unit tests and all test levels (without gpu and smoke)
 
-Measured on 2026-12-09 at commit `c99fe7a` (application and tests unchanged), Windows 11, Python 3.11,
-coverage.py 7.10.7 with branch measurement, services of `docker-compose.db.yml` (PostgreSQL, Redis,
-MinIO) plus the SeaweedFS of `tests/s3compat/docker-compose.s3compat.yml` for the S3 compatibility tests.
-Measured packages: common, ingestion, detection, tracking, verification, export, pipeline, infra, api,
-evaluation (64 files, every file of these packages is in the report, also files no test imports).
+Measured on 2026-12-29 at commit `fe99def` (state after ADR 0040-0043; application and tests unchanged
+since then), Windows 11, Python 3.11, coverage.py 7.10.7 with branch measurement, services of
+`docker-compose.db.yml` (PostgreSQL, Redis, MinIO) plus the SeaweedFS of
+`tests/s3compat/docker-compose.s3compat.yml` for the S3 compatibility tests. Measured packages: common,
+ingestion, detection, tracking, verification, export, pipeline, infra, api, evaluation (67 files, every
+file of these packages is in the report, also files no test imports). The previous measurement
+(2026-12-09, `c99fe7a`, 64 files, 4418 statements): git history of this folder.
 
 | run | command | result |
 |---|---|---|
-| unit | `pytest` (default markers: not gpu, e2e, postgres, worker, s3, smoke) | 538 passed |
-| all levels | `pytest -m "not gpu and not smoke"` (unit, postgres, worker, s3, e2e) | 699 passed, 1 skipped |
+| unit | `pytest` (default markers: not gpu, e2e, postgres, worker, s3, smoke) | 630 passed |
+| all levels | `pytest -m "not gpu and not smoke"` (unit, postgres, worker, s3, e2e) | 808 passed, 1 skipped, 1 failed (+ 1 teardown error of the same test) |
+
+The failed test is `tests/e2e/test_user_study_rehearsal.py::test_rehearsal_of_one_participant`: the
+export shows 9 instead of 10 boxes and the browser logs a 409. It is flaky, not caused by this state:
+run alone it failed 2 of 3 times both here and at `371e796` (before ADR 0043). Its coverage up to the
+failing step is included. The skipped test needs the privilege to create symbolic links (runs in CI).
 
 ## Per package
 
-Statements and branches covered, in percent. "branches" = number of branch destinations (coverage.py).
+Statements and branches covered, in percent. "branches" = number of branch destinations (coverage.py);
+"combined" = statements and branches together, coverage.py's own figure.
 
-| package | statements | unit: stmt % | unit: branch % | all levels: stmt % | all levels: branch % | branches |
-|---|---|---|---|---|---|---|
-| common | 119 | 97.5 | 93.8 | 99.2 | 96.9 | 32 |
-| ingestion | 188 | 97.9 | 90.5 | 97.9 | 90.5 | 42 |
-| detection | 139 | 63.3 | 53.3 | 63.3 | 53.3 | 30 |
-| tracking | 171 | 98.8 | 95.8 | 98.8 | 95.8 | 48 |
-| verification | 608 | 96.2 | 94.2 | 97.4 | 95.5 | 154 |
-| export | 176 | 97.2 | 87.5 | 98.3 | 91.7 | 48 |
-| pipeline | 217 | 87.6 | 75.9 | 88.9 | 79.3 | 58 |
-| infra | 1844 | 52.3 | 25.7 | 91.4 | 79.8 | 366 |
-| api | 667 | 13.3 | 0.0 | 96.6 | 90.2 | 82 |
-| evaluation | 289 | 81.7 | 77.3 | 81.7 | 77.3 | 88 |
-| **TOTAL** | 4418 | 63.2 | 55.2 | 92.4 | 84.6 | 948 |
+| package | statements | branches | unit: stmt % | unit: branch % | all levels: stmt % | all levels: branch % | combined: unit % | combined: all levels % |
+|---|---|---|---|---|---|---|---|---|
+| common | 119 | 32 | 99.2 | 96.9 | 99.2 | 96.9 | 98.7 | 98.7 |
+| ingestion | 193 | 42 | 97.9 | 90.5 | 97.9 | 90.5 | 96.6 | 96.6 |
+| detection | 263 | 60 | 75.3 | 68.3 | 76.0 | 70.0 | 74.0 | 74.9 |
+| tracking | 171 | 48 | 98.8 | 95.8 | 98.8 | 95.8 | 98.2 | 98.2 |
+| verification | 729 | 188 | 96.4 | 93.1 | 97.0 | 94.1 | 95.7 | 96.4 |
+| export | 176 | 48 | 98.3 | 91.7 | 98.3 | 91.7 | 96.9 | 96.9 |
+| pipeline | 364 | 96 | 86.8 | 76.0 | 90.4 | 81.2 | 84.6 | 88.5 |
+| infra | 2061 | 404 | 55.4 | 28.7 | 91.9 | 81.7 | 51.0 | 90.3 |
+| api | 735 | 98 | 12.1 | 0.0 | 95.1 | 89.8 | 10.7 | 94.5 |
+| evaluation | 290 | 88 | 86.9 | 80.7 | 86.9 | 80.7 | 85.4 | 85.4 |
+| **TOTAL** | 5101 | 1104 | 65.7 | 57.5 | 92.7 | 85.6 | 64.2 | 91.5 |
 
-coverage.py's own combined figure (statements and branches together, as in the text reports): unit
-61.78 %, all levels 91.04 %.
+coverage.py's own combined figure for the whole report: unit 64.21 %, all levels 91.47 %.
 
-* **detection** stays at 63 %: `detection/detector.py` (31.9 %) is exercised by the gpu tests, which are
-  excluded here (they need CUDA, OpenPCDet and the weights).
+* **detection** is at 76 %: `detection/detector.py` (32.1 %) is exercised by the gpu tests, which are
+  excluded here (they need CUDA, OpenPCDet and the weights); the model registry of ADR 0040 is covered.
 * **api** and **infra** are covered mostly by the postgres, worker, s3 and e2e levels: the API runs in
   uvicorn processes of the e2e tests, Celery workers and beat run as separate processes. Those processes
   are measured too (see below); without them these two packages would be underestimated.
@@ -53,7 +60,7 @@ Every Python process of the test run measures itself: pytest, `tests/e2e/app_ser
 venv's site-packages (not in the repository) runs `subprocess_hook.py` at interpreter start when
 `COVERAGE_PROCESS_START` is set; the hook calls `coverage.process_startup()` with `coveragerc`
 (`branch = True`, `parallel = True`), so each process writes its own data file, joined afterwards with
-`coverage combine` (all levels: 59 data files; unit: 1, the unit tests start no measured Python child).
+`coverage combine` (all levels: 72 data files; unit: 2).
 
 The tests stop their child processes with `Popen.terminate()`, which on Windows ends a process without
 running `atexit`, where coverage normally saves. The hook therefore also saves the data every 2 s from a

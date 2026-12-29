@@ -73,5 +73,11 @@ Result `20261229-003501_e8_smoothing_stage1_0b3c24.json`, config `experiments/co
 * `median_size`: (1) yes, 0.6451; (2) yes; (3) yes.
 * `rts`: (1) **no**, 0.6477 > 0.6467; (2) **no**, 0.4945 > 0.4921; (3) yes.
 
-E8 was closed after stage 1 on 2026-12-10 on the result before the fix (no variant qualified). Nothing is
-proposed or run on the test here; that needs a decision of the user (ADR 0036: separate frozen plan).
+E8 was closed after stage 1 on 2026-12-10 on the result before the fix (no variant qualified).
+
+**Decision of the user (2026-12-29): E8 stays closed.** After the fix the rule would choose `rts_median_size`
+with a margin of 0.0005 (criterion 2, tau_fix -0.1: 0.4916 against 0.4921). The decision of 2026-12-10 is
+not changed: no test run, no change in the system (feature freeze). Direction for further work: offline
+smoothing (`rts_median_size`, `median_size`) is a candidate for a later version, under a new frozen plan
+with a margin larger than the dev noise (both seeds, leave-one-sequence-out), on the test split as its
+second use or on fresh data, and with the effort measured with users, not only with the v2.1 model.

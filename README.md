@@ -169,6 +169,8 @@ do podjęcia (ramka z samymi rozstrzygniętymi pudełkami jest przejrzana).
 
 ### Badanie z użytkownikami (`docs/adr/0042-user-study.md`)
 
+**Status: przygotowane, nieprzeprowadzone (badanie odwołane 2026-12-21).** Poniżej opis przygotowanego badania.
+
 Pięciu uczestników (U1-U5), tryb ręczny i wspomagany (`pointpillars_clean`, próg 0,6, podpowiedzi) na
 fragmentach KITTI z GT: S (szkolenie, 0010:165-184), F1 (0002:65-84), F2 (0014:55-76); rotacja w
 `docs/user_study/assignments.csv`, scenariusz i dziennik w `docs/user_study/protocol.md`.

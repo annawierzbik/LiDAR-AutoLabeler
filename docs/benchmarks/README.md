@@ -26,4 +26,7 @@
   workers), `annotators_<n>.csv` (one row per HTTP request of n simulated annotators through
   nginx, one API replica) and `annotators_10_api2.csv` (10 annotators, two API replicas).
 - `coverage/`: statement and branch coverage per package, unit tests and all test levels without gpu and
-  smoke (child processes included), 2026-12-09; method and table in `coverage/README.md`.
+  smoke (child processes included), 2026-12-29 (state after ADR 0040-0043); method and table in
+  `coverage/README.md`.
+- `size/`: lines of the application code, of the tests and of the own JavaScript, and the number of test
+  cases per level, 2026-12-29; method in `size/README.md`.

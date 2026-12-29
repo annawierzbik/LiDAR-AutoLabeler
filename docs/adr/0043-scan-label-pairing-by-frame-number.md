@@ -129,10 +129,23 @@ the tables).
 * **E8: the outcome of the selection rule (ADR 0036) changes.** Before the fix no variant qualified;
   now `median_size` (0.6451 <= 0.98 x 0.6599 = 0.6467) and `rts_median_size` (0.6359; at tau_fix -0.1
   0.4916 <= 0.4921) qualify and the rule would choose `rts_median_size`. E8 was closed after stage 1
-  on 2026-12-10 on the result before the fix. This ADR does not reopen it: no test run, nothing in
-  the application; that is a decision of the user.
+  on 2026-12-10 on the result before the fix.
+  **Decision of the user (2026-12-29): E8 stays closed.** After the fix the rule would choose
+  `rts_median_size` with a margin of 0.0005 (criterion 2, tau_fix -0.1: 0.4916 against 0.4921). The
+  decision of 2026-12-10 is not changed: no test run, no change in the system (feature freeze).
+  Direction for further work: offline smoothing of the tracks (`rts_median_size`, `median_size`) is a
+  candidate for a later version; it would need a new frozen plan with a margin larger than the
+  dev noise (e.g. checked across both seeds and leave-one-sequence-out), the second use of the test
+  split or fresh data, and the effort measured with users rather than only with the v2.1 model.
 * E10 dev: the selection is unchanged (A, s_min 0.4 at budget 1); missed objects 8835 -> 8156,
   coverage of A s0.4 30.04 -> 33.41 %. The E10 test run has no 0001.
+* `tables/test_vs_dev.tex` (decision of the user, 2026-12-29): the dev rows come from runs recomputed
+  after the fix, the test rows are unchanged: a `20261228-183746_e3_grid_thr0.6_mh3_ma5_ecbfb4`, c
+  `20261228-183045_e3_grid_thr0.5_mh3_ma3_4d733c` and b `20261229-160140_e3_grid_thr0.6_mh3_ma5_5ea79a`
+  (`run_e3_joint_grid` with `model=clean_1` and the grid reduced to 0.6 / 3 / 5, CPU, E1 cache of
+  clean_1; code `941673e`, which differs from `fe99def` only in `run_adr0043_compare.py` and
+  `scripts/make_thesis_figures.py`, neither used by the grid). Tag `experiments-v2.16`.
+* E0 `daa199` / `c62091`: not recomputed, the description below suffices (decision of the user, 2026-12-29).
 * `tables/` and `figures/thesis/` regenerated (notebooks 10, 20, 30, 99 executed and saved; run ids in
   the notebooks and in `scripts/make_thesis_figures.py` point at the new runs; the E8 figure reads a
   pinned run id instead of the only file in `results/E8`). 12 tables changed, 462 cells.
@@ -147,7 +160,7 @@ Scores 0001, not recomputed:
 | E1 `d7fa3e`, `de05c5`, `0d01cc` | 0001-only sanity runs, superseded by the dev runs |
 | E2/E3 of 2026-12-05 (`35db7a0`) | already superseded in `experiments-v2.8` |
 | E4 nondeterminism `50f109` | measures detection on the GPU |
-| TEST `d6bcdd`, its dev part | the only test run; the test numbers are unaffected (no test sequence has a gap), its dev numbers (also in `tables/test_vs_dev.tex`) are from before the fix. Notebooks 30 and 99 say so |
+| TEST `d6bcdd`, its dev part | the only test run; the test numbers are unaffected (no test sequence has a gap), its own dev numbers are from before the fix; `tables/test_vs_dev.tex` takes dev from the recomputed runs. Notebooks 30 and 99 say so |
 
 ## Consequences
 * Every evaluation of KITTI tracking pairs by frame number; a new evaluation has to use
