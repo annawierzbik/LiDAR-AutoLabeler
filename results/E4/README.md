@@ -38,3 +38,16 @@ other and to the cache from an earlier process; deterministic cuDNN changed ever
 (largest score difference 0.006), the raw box count in 24 of 443 frames and, after tracking,
 one false positive. A later process differed from the caches in the 6th-7th digit of every
 frame without changing any count on 0001; see `results/E1/README.md`.
+
+## ADR 0043: recomputed 2026-12-28/29 (`experiments-v2.15`)
+
+Scans and labels are now paired by the frame number from the file name; KITTI 0001 has no scans
+177-180, so its labels were shifted by 4 frames from frame 177 on. Recomputed on CPU from the cache, code
+`a73f8e9`, new run ids, the files above stay as they were. Only 0001 changes. Old -> new for every value:
+`results/ADR0043/` (README, compare.json).
+
+Tracking `9e2516` (second), `34529a` (pv_rcnn), `adda6d` (voxel_rcnn_car), `64699f` (clean_666), `d3bf38` (zoo);
+threshold sweeps `ec925a` (clean_666), `6d0793` (zoo), `cc8f0e` (second), `cee517` (pv_rcnn), `2bd351`
+(voxel_rcnn_car). Oracle thresholds unchanged except SECOND, Car: MOTA 0.5 -> 0.4, effort v2.1 0.8 -> 0.7.
+The sweep script runs all models in one call; the queue called it five times, the four identical extra
+sets stay out of the repo. Not recomputed: nondeterminism `50f109` (needs the GPU).

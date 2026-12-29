@@ -82,7 +82,8 @@ In the experiments worktree at the fix commit, with the committed configs and th
 the original runs. Every run gets a new id and the old files stay. Every result that scores 0001 is
 recomputed:
 
-* **E0**: the 7 clean sequences (clean_666, full_666, clean_1) and all 21 v2 sequences (clean_666).
+* **E0**: the 7 clean sequences (clean_666, full_666, clean_1). (The run on all 21 sequences was planned
+  here too; it cannot be recomputed from the cache, see below.)
 * **E1**: dev (clean_666, clean_1), the 7 clean sequences (clean_666, zoo, full_666) and the matching check on dev.
 * **E2**: the 13 tracker settings of `experiments-v2.8`.
 * **E3**: the threshold sweep, the effort sensitivity (v1, v2, v2.1), the joint grid with its selection, stability and tau_fix curve.
@@ -105,7 +106,48 @@ reported below. The application defaults (ADR 0037: 0.6 / 3 / 5), the frozen tes
 are not changed by this ADR, whatever the outcome.
 
 ## Recomputation results
-(filled in after the runs)
+All runs: CPU, detections from the cache (cache metadata checked before the start, no detector was
+loaded), `dirty: false`. E0-E4 at `a73f8e9`. E8 and E10 at `941673e`, which adds only
+`experiments/configs/E8_smoothing_adr0043.yaml`: E8 stage 1 refuses `--set` overrides by design, so the
+new config is `E8_smoothing.yaml` with `e3_dev_run` pointing at the recomputed grid runs (the check
+"variant none reproduces the E3 grid run" needs that). E10 dev: `--set reference_e3_run=` the new
+0.6 / 3 / 5 grid run. 139 result files (`.json`, `.start.json`), dated 2026-12-28/29, new ids, nothing
+overwritten. Old -> new for every value: `results/ADR0043/` (`compare.json`, 74 pairs; README with
+the tables).
+
+* **Only 0001 changes.** 14 077 of 79 727 numeric values changed; no per-sequence value outside 0001
+  changed in any of the 74 pairs. For example E0 clean_666 on the 7 clean sequences: MOTA of 0001
+  13.07 -> 64.34 %, pooled 49.94 -> 56.42 %; E1 dev clean_666 51.52 -> 58.23 %.
+* **E3 rule: the same configuration.** The rule chooses **0.6 / 3 / 5** on the recomputed grid
+  (`20261228-183746_e3_grid_thr0.6_mh3_ma5_ecbfb4`: MOTA 50.77 -> 57.07 %, effort v2.1 0.7028 ->
+  0.6599; the minimum is still 0.7 / 3 / 5, 0.6984 -> 0.6554, tolerance 1.02 x 0.6554 = 0.6685).
+  Leave-one-sequence-out: 0.6 / 3 / 5 in all 11 cases, as before. Stability by tolerance: only 0.03
+  changes (0.5 / 5 / 5 -> 0.5 / 5 / 3). Configuration, frozen test plan and tests are not changed.
+* E3 threshold sweep: minima unchanged (v1 0.9; v2 and v2.1 0.7; highest MOTA 0.5). E2: order by
+  effort v2.1 changes only in the middle. E4 oracle thresholds (descriptive): SECOND, Car, MOTA 0.5 ->
+  0.4 and effort v2.1 0.8 -> 0.7; the rest unchanged.
+* **E8: the outcome of the selection rule (ADR 0036) changes.** Before the fix no variant qualified;
+  now `median_size` (0.6451 <= 0.98 x 0.6599 = 0.6467) and `rts_median_size` (0.6359; at tau_fix -0.1
+  0.4916 <= 0.4921) qualify and the rule would choose `rts_median_size`. E8 was closed after stage 1
+  on 2026-12-10 on the result before the fix. This ADR does not reopen it: no test run, nothing in
+  the application; that is a decision of the user.
+* E10 dev: the selection is unchanged (A, s_min 0.4 at budget 1); missed objects 8835 -> 8156,
+  coverage of A s0.4 30.04 -> 33.41 %. The E10 test run has no 0001.
+* `tables/` and `figures/thesis/` regenerated (notebooks 10, 20, 30, 99 executed and saved; run ids in
+  the notebooks and in `scripts/make_thesis_figures.py` point at the new runs; the E8 figure reads a
+  pinned run id instead of the only file in `results/E8`). 12 tables changed, 462 cells.
+* E4: `run_e4_threshold_sweep` sweeps all models in one call, so the recomputation queue (one call per
+  model) produced five identical sets; one set (2026-12-28 19:30-20:22) is in the repo.
+
+Scores 0001, not recomputed:
+
+| result | reason |
+|---|---|
+| E0 `daa199` (clean_666) and `c62091` (zoo), all 21 sequences; `44bea1` (before the rebuild) | the 14 overlapping sequences have only caches without metadata (v2.1 era), which ADR 0028 forbids to reuse: needs the GPU. The 0001 part equals the new 7-clean run |
+| E1 `d7fa3e`, `de05c5`, `0d01cc` | 0001-only sanity runs, superseded by the dev runs |
+| E2/E3 of 2026-12-05 (`35db7a0`) | already superseded in `experiments-v2.8` |
+| E4 nondeterminism `50f109` | measures detection on the GPU |
+| TEST `d6bcdd`, its dev part | the only test run; the test numbers are unaffected (no test sequence has a gap), its dev numbers (also in `tables/test_vs_dev.tex`) are from before the fix. Notebooks 30 and 99 say so |
 
 ## Consequences
 * Every evaluation of KITTI tracking pairs by frame number; a new evaluation has to use

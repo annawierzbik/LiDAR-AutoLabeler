@@ -29,3 +29,16 @@ model is in separate files.
 * Chosen: threshold 0.6, min_hits 3, max_age 5: effort v2.1 0.7028 (minimum 0.6984 at 0.7 / 3 / 5;
   12 of 24 configurations within 2%), MOTA 50.77, IDS 43. Proposed in
   `experiments/configs/frozen_test_config.yaml` (status proposed).
+
+## ADR 0043: recomputed 2026-12-28/29 (`experiments-v2.15`)
+
+Scans and labels are now paired by the frame number from the file name; KITTI 0001 has no scans
+177-180, so its labels were shifted by 4 frames from frame 177 on. Recomputed on CPU from the cache, code
+`a73f8e9`, new run ids, the files above stay as they were. Only 0001 changes. Old -> new for every value:
+`results/ADR0043/` (README, compare.json).
+
+* Threshold sweep `20261228-181231_e3_sweep_5e5d4c` (replaces `5c7be0`); minima unchanged (v1 0.9, v2 and v2.1 0.7, MOTA 0.5).
+* Sensitivity `4a8877` (v1), `653604` (v2), `413c94` (v2.1), replace `06fa56`, `b34977`, `07fe90`.
+* Joint grid `20261228-192725_e3_joint_grid_selection_4debfa` (replaces `f47803`): the rule chooses the same
+  **0.6 / 3 / 5** (`20261228-183746_e3_grid_thr0.6_mh3_ma5_ecbfb4`; MOTA 50.77 -> 57.07 %, v2.1 0.7028 -> 0.6599);
+  leave-one-sequence-out unchanged; tolerance 0.03: 0.5/5/5 -> 0.5/5/3. Configuration and test unchanged.

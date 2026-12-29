@@ -41,3 +41,21 @@ false positive (1003 vs 1004; MOTA 13.07 vs 13.03 %, matches unchanged at 1371).
 `experiments-v2.10` on, every result file records the cuDNN flags set at the start
 (`seeds.cudnn_benchmark`, `seeds.cudnn_deterministic`) and those in force at the end
 (`environment.cudnn_at_finish`).
+
+## ADR 0043: recomputed 2026-12-28/29 (`experiments-v2.15`)
+
+Scans and labels are now paired by the frame number from the file name; KITTI 0001 has no scans
+177-180, so its labels were shifted by 4 frames from frame 177 on. Recomputed on CPU from the cache, code
+`a73f8e9`, new run ids, the files above stay as they were. Only 0001 changes. Old -> new for every value:
+`results/ADR0043/` (README, compare.json).
+
+| new run | replaces |
+|---|---|
+| `20261228-175133_tracking_clean_666_a38636.json` | `3115f2` (dev; MOTA 51.52 -> 58.23 %) |
+| `20261228-175202_tracking_clean_1_1356fb.json` | `0cd3de` (dev; MOTA 51.99 -> 58.74 %) |
+| `20261228-175327_tracking_clean_666_ddcc02.json` | `9f0223` (7 clean) |
+| `20261228-175258_tracking_full_666_97b5e9.json` | `026284` (7 clean) |
+| `20261228-175230_tracking_zoo_7d0495.json` | `2e2f4d` (7 clean) |
+| `20261228-175357_matching_check_eb358b.json` | `b0a783` (greedy = Hungarian again, 58.23 %) |
+
+Not recomputed: the 0001-only sanity runs `d7fa3e`, `de05c5`, `0d01cc`.

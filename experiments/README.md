@@ -185,7 +185,8 @@ python -m experiments.run_final_test --config experiments/configs/frozen_test_co
 | nuScenes mini conversion (E6, E7) | `run_convert_nuscenes.py` | – | `results/E6/*_nuscenes_conversion_*.json` | – | – |
 | E6 nuScenes detection | `run_e6_nuscenes_detection.py` (one model per process) | `E6_nuscenes_detection.yaml` | `results/E6/*_e6_nuscenes_detection_*.json`, `results/E6/README.md` | – | – |
 | E7 nuScenes tracking and effort | `run_e7_nuscenes_tracking.py` | `E7_nuscenes_tracking.yaml` | `results/E7/*_e7_nuscenes_tracking_*.json`, `results/E7/README.md` | – | – |
-| E8 stage 1, track smoothing (dev) | `run_e8_smoothing.py` (ADR 0036) | `E8_smoothing.yaml` | `results/E8/*_e8_smoothing_stage1_*.json`, `results/E8/README.md` (closed after stage 1) | – | – |
+| E8 stage 1, track smoothing (dev) | `run_e8_smoothing.py` (ADR 0036) | `E8_smoothing.yaml`, `E8_smoothing_adr0043.yaml` (recomputation, ADR 0043) | `results/E8/*_e8_smoothing_stage1_*.json`, `results/E8/README.md` (closed after stage 1) | – | – |
+| ADR 0043 old -> new | `run_adr0043_compare.py` | – | `results/ADR0043/compare.json`, `results/ADR0043/README.md` | – | – |
 
 ## Layout
 
@@ -238,3 +239,11 @@ future work.
   LiDAR points are ignore regions (ADR 0035).
 * **Data**: v1.0-mini extracted under `data/raw/nuscenes` (`maps/`, `samples/`, `sweeps/`, tables in `v1.0-mini/`).
   Requires `pip install -r experiments/requirements.txt "numpy==1.26.4"` (nuscenes-devkit 1.2.0).
+
+## ADR 0043: scans and labels paired by frame number (`experiments-v2.15`)
+
+KITTI tracking 0001 has no scans 177-180; before `a73f8e9` the evaluation paired scans and labels by
+file position, so the labels of 0001 were shifted by 4 frames from frame 177 on. Every result that scores
+0001 (E0 7 clean, E1, E2, E3, E4, E8 stage 1, E10 dev) was recomputed on CPU from the cache with new run
+ids; the notebooks and `scripts/make_thesis_figures.py` read the new runs. Old -> new and what was not
+recomputed: `results/ADR0043/README.md` and `docs/adr/0043-scan-label-pairing-by-frame-number.md`.

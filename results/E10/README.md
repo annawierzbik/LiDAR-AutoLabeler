@@ -110,3 +110,15 @@ come from its own low-score detections.
   Pedestrian and beyond 40 m). After fine-tuning (E9) A covers 23.1 % (45.3 % at 0-20 m) at
   1.58 false hints per keyframe; the parameters were not tuned on nuScenes.
 * Nothing goes into the application; a hint feature would be its own ADR (ADR 0039).
+
+## ADR 0043: recomputed 2026-12-28/29 (`experiments-v2.15`)
+
+Scans and labels are now paired by the frame number from the file name; KITTI 0001 has no scans
+177-180, so its labels were shifted by 4 frames from frame 177 on. Recomputed on CPU from the cache, code
+`a73f8e9`, new run ids, the files above stay as they were. Only 0001 changes. Old -> new for every value:
+`results/ADR0043/` (README, compare.json).
+
+Dev `20261229-005252_e10_hints_dev_b8b710` (replaces `fabc4f` as the dev reference; reference E3 run `ecbfb4`):
+the selection is unchanged (A, s_min 0.4 at budget 1; same Pareto fronts; B and A+B nothing within budget).
+Missed objects 8835 -> 8156 (in view 8629 -> 7944), coverage of A s0.4 30.04 -> 33.41 %. The test run
+`49065e` (frozen from `fabc4f`) has no 0001 and stays as it is.

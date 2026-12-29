@@ -46,3 +46,32 @@ Effort v2.1 ratio at the default tau_fix, all classes (MOTA [%]):
 | SECOND | c | 1.0005 (12.71) | 1.0049 (12.53) | 1.0011 (12.71) | 1.0032 (12.46) |
 
 Car only, tau_fix +-0.1 and the parts per variant: in the result file.
+
+## ADR 0043: recomputed 2026-12-28/29 (`experiments-v2.15`)
+
+Scans and labels are now paired by the frame number from the file name; KITTI 0001 has no scans
+177-180, so its labels were shifted by 4 frames from frame 177 on. Recomputed on CPU from the cache, code
+`a73f8e9`, new run ids, the files above stay as they were. Only 0001 changes. Old -> new for every value:
+`results/ADR0043/` (README, compare.json).
+
+Result `20261229-003501_e8_smoothing_stage1_0b3c24.json`, config `experiments/configs/E8_smoothing_adr0043.yaml`
+(= `E8_smoothing.yaml` with `e3_dev_run` pointing at the recomputed grid runs), code `941673e`.
+
+| config | variant | MOTA | IDS | v2.1 -0.1 | v2.1 default | v2.1 +0.1 | fix | keys | del | rej |
+|---|---|---|---|---|---|---|---|---|---|---|
+| a | none | 57.07 | 46 | 0.4921 | 0.6599 | 0.9591 | 816 | 2912 | 103 | 74 |
+| a | rts | 57.48 | 47 | 0.4945 | 0.6477 | 0.9407 | 759 | 2888 | 109 | 77 |
+| a | median_size | 57.10 | 46 | 0.4886 | 0.6451 | 0.9412 | 753 | 2885 | 104 | 71 |
+| a | rts_median_size | 57.51 | 47 | 0.4916 | 0.6359 | 0.9194 | 737 | 2842 | 109 | 72 |
+| c | none | 58.23 | 80 | 0.4940 | 0.6857 | 0.9867 | 937 | 2802 | 210 | 95 |
+| c | rts | 58.84 | 79 | 0.4981 | 0.6779 | 0.9703 | 853 | 2829 | 209 | 105 |
+| c | median_size | 58.30 | 80 | 0.4869 | 0.6655 | 0.9705 | 873 | 2748 | 210 | 93 |
+| c | rts_median_size | 58.83 | 79 | 0.4928 | 0.6594 | 0.9501 | 803 | 2774 | 208 | 101 |
+
+**The selection rule now has qualifying variants.** Threshold for (1): 0.98 x 0.6599 = 0.6467.
+* `rts_median_size`: (1) yes, 0.6359; (2) yes, 0.4916 <= 0.4921 and 0.9194 <= 0.9591; (3) yes. **Chosen by the rule.**
+* `median_size`: (1) yes, 0.6451; (2) yes; (3) yes.
+* `rts`: (1) **no**, 0.6477 > 0.6467; (2) **no**, 0.4945 > 0.4921; (3) yes.
+
+E8 was closed after stage 1 on 2026-12-10 on the result before the fix (no variant qualified). Nothing is
+proposed or run on the test here; that needs a decision of the user (ADR 0036: separate frozen plan).

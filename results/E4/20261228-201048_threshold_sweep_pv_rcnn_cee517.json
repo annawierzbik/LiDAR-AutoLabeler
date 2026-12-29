@@ -1,0 +1,478 @@
+{
+  "experiment_id": "E4",
+  "run_id": "20261228-201048_threshold_sweep_pv_rcnn_cee517",
+  "timestamp": "2026-12-28T20:10:48+01:00",
+  "git": {
+    "commit": "a73f8e90e8a5d028bda62a007a330c1bb359ec2e",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E0/20261228-175015_tracking_clean_666_2c8d2e.json",
+      "results/E0/20261228-175041_tracking_full_666_b0c1a7.json",
+      "results/E0/20261228-175105_tracking_clean_1_d40617.json",
+      "results/E1/20261228-175133_tracking_clean_666_a38636.json",
+      "results/E1/20261228-175133_tracking_clean_666_a38636.start.json",
+      "results/E1/20261228-175202_tracking_clean_1_1356fb.json",
+      "results/E1/20261228-175202_tracking_clean_1_1356fb.start.json",
+      "results/E1/20261228-175230_tracking_zoo_7d0495.json",
+      "results/E1/20261228-175230_tracking_zoo_7d0495.start.json",
+      "results/E1/20261228-175258_tracking_full_666_97b5e9.json",
+      "results/E1/20261228-175258_tracking_full_666_97b5e9.start.json",
+      "results/E1/20261228-175327_tracking_clean_666_ddcc02.json",
+      "results/E1/20261228-175327_tracking_clean_666_ddcc02.start.json",
+      "results/E1/20261228-175357_matching_check_eb358b.json",
+      "results/E1/20261228-175357_matching_check_eb358b.start.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.start.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.start.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.start.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.start.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.start.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.start.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.start.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.start.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.start.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.start.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.start.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.start.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.start.json",
+      "results/E2/20261228-175436_e2_default_c9b360.json",
+      "results/E2/20261228-175436_e2_default_c9b360.start.json",
+      "results/E2/20261228-175557_e2_min_hits=1_037419.json",
+      "results/E2/20261228-175557_e2_min_hits=1_037419.start.json",
+      "results/E2/20261228-175853_e2_min_hits=2_e2f947.json",
+      "results/E2/20261228-175853_e2_min_hits=2_e2f947.start.json",
+      "results/E2/20261228-180041_e2_min_hits=5_ce2a37.json",
+      "results/E2/20261228-180041_e2_min_hits=5_ce2a37.start.json",
+      "results/E2/20261228-180136_e2_max_age=1_2833fa.json"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+pya73f8e9",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": "unknown",
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "2113",
+          "memory.total": "12282",
+          "utilization.gpu": "6",
+          "temperature.gpu": "38"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    },
+    "cudnn_at_finish": {
+      "benchmark": true,
+      "deterministic": false
+    }
+  },
+  "config": {
+    "experiment_id": "E4",
+    "seed": 0,
+    "cache_experiment": "E4",
+    "detector_fov": "auto",
+    "sequences": [
+      "0001",
+      "0004",
+      "0007",
+      "0008",
+      "0015",
+      "0019",
+      "0020"
+    ],
+    "full_train_models": [
+      "zoo",
+      "full_666",
+      "second",
+      "pv_rcnn",
+      "voxel_rcnn_car"
+    ],
+    "clean_sequences": [
+      "0001",
+      "0004",
+      "0007",
+      "0008",
+      "0015",
+      "0019",
+      "0020"
+    ],
+    "run_models": [
+      "clean_666",
+      "zoo",
+      "second",
+      "pv_rcnn",
+      "voxel_rcnn_car"
+    ],
+    "thresholds": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "tracking": {
+      "match_iou": 0.3,
+      "tracker": {
+        "max_age": 3
+      }
+    },
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      },
+      "zoo": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/pointpillar.yaml",
+        "weights": "checkpoints/pointpillar_7728.pth"
+      },
+      "second": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/second.yaml",
+        "weights": "checkpoints/model_zoo/second.pth"
+      },
+      "pv_rcnn": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/pv_rcnn.yaml",
+        "weights": "checkpoints/model_zoo/pv_rcnn.pth"
+      },
+      "voxel_rcnn_car": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models/voxel_rcnn_car.yaml",
+        "weights": "checkpoints/model_zoo/voxel_rcnn_car.pth"
+      }
+    },
+    "model": "pv_rcnn"
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": true
+  },
+  "dataset": "kitti_tracking",
+  "split": "custom",
+  "model": "pv_rcnn",
+  "weights": "C:\\Users\\aniaw\\LiDAR-AutoLabeler-exp\\checkpoints\\model_zoo\\pv_rcnn.pth",
+  "detector_fov": "camera",
+  "metrics": {
+    "split_access": {
+      "split": "custom",
+      "purpose": "descriptive sweep",
+      "tuned": false,
+      "note": "0019 is in the v2 test split; nothing is chosen here"
+    },
+    "sequences": [
+      "0001",
+      "0004",
+      "0007",
+      "0008",
+      "0015",
+      "0019",
+      "0020"
+    ],
+    "points": [
+      {
+        "threshold": 0.3,
+        "MOTA": 0.3906454969014339,
+        "IDS": 62,
+        "FP": 10183,
+        "FN": 3226,
+        "MOTA_car": 0.6300467488312792,
+        "IDS_car": 28,
+        "effort_v21": 0.6675470452294486,
+        "effort_v21_car": 0.6248415716096325,
+        "effort_v21_counts": {
+          "n_delete": 850,
+          "n_reject_tracks": 75,
+          "n_fix_boxes": 1301,
+          "n_id_switches": 29,
+          "n_key_boxes": 1789,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 306,
+          "n_reject_tracks": 51,
+          "n_fix_boxes": 913,
+          "n_id_switches": 12,
+          "n_key_boxes": 1183,
+          "n_manual_keys": 3945
+        }
+      },
+      {
+        "threshold": 0.4,
+        "MOTA": 0.4531143981544308,
+        "IDS": 58,
+        "FP": 8649,
+        "FN": 3383,
+        "MOTA_car": 0.6522170279076356,
+        "IDS_car": 26,
+        "effort_v21": 0.6310663585341697,
+        "effort_v21_car": 0.6005069708491761,
+        "effort_v21_counts": {
+          "n_delete": 664,
+          "n_reject_tracks": 71,
+          "n_fix_boxes": 1266,
+          "n_id_switches": 27,
+          "n_key_boxes": 1795,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 230,
+          "n_reject_tracks": 47,
+          "n_fix_boxes": 898,
+          "n_id_switches": 12,
+          "n_key_boxes": 1182,
+          "n_manual_keys": 3945
+        }
+      },
+      {
+        "threshold": 0.5,
+        "MOTA": 0.5096123399828109,
+        "IDS": 54,
+        "FP": 7163,
+        "FN": 3624,
+        "MOTA_car": 0.6717665391698541,
+        "IDS_car": 23,
+        "effort_v21": 0.6068009243974909,
+        "effort_v21_car": 0.5850443599493029,
+        "effort_v21_counts": {
+          "n_delete": 540,
+          "n_reject_tracks": 67,
+          "n_fix_boxes": 1232,
+          "n_id_switches": 28,
+          "n_key_boxes": 1809,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 185,
+          "n_reject_tracks": 45,
+          "n_fix_boxes": 860,
+          "n_id_switches": 13,
+          "n_key_boxes": 1205,
+          "n_manual_keys": 3945
+        }
+      },
+      {
+        "threshold": 0.6,
+        "MOTA": 0.5667887999276247,
+        "IDS": 62,
+        "FP": 5501,
+        "FN": 4014,
+        "MOTA_car": 0.688836945743023,
+        "IDS_car": 25,
+        "effort_v21": 0.5848464839881149,
+        "effort_v21_car": 0.5738910012674271,
+        "effort_v21_counts": {
+          "n_delete": 425,
+          "n_reject_tracks": 66,
+          "n_fix_boxes": 1179,
+          "n_id_switches": 36,
+          "n_key_boxes": 1837,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 156,
+          "n_reject_tracks": 47,
+          "n_fix_boxes": 845,
+          "n_id_switches": 13,
+          "n_key_boxes": 1203,
+          "n_manual_keys": 3945
+        }
+      },
+      {
+        "threshold": 0.7,
+        "MOTA": 0.6048762835301036,
+        "IDS": 84,
+        "FP": 3672,
+        "FN": 4979,
+        "MOTA_car": 0.6999575010624735,
+        "IDS_car": 26,
+        "effort_v21": 0.5622317596566524,
+        "effort_v21_car": 0.552851711026616,
+        "effort_v21_counts": {
+          "n_delete": 296,
+          "n_reject_tracks": 64,
+          "n_fix_boxes": 1053,
+          "n_id_switches": 54,
+          "n_key_boxes": 1939,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 110,
+          "n_reject_tracks": 45,
+          "n_fix_boxes": 794,
+          "n_id_switches": 13,
+          "n_key_boxes": 1219,
+          "n_manual_keys": 3945
+        }
+      },
+      {
+        "threshold": 0.8,
+        "MOTA": 0.5994029040575384,
+        "IDS": 102,
+        "FP": 2025,
+        "FN": 6729,
+        "MOTA_car": 0.7112197195070123,
+        "IDS_car": 30,
+        "effort_v21": 0.5614064047540442,
+        "effort_v21_car": 0.5409378960709759,
+        "effort_v21_counts": {
+          "n_delete": 197,
+          "n_reject_tracks": 54,
+          "n_fix_boxes": 844,
+          "n_id_switches": 74,
+          "n_key_boxes": 2232,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 94,
+          "n_reject_tracks": 43,
+          "n_fix_boxes": 718,
+          "n_id_switches": 10,
+          "n_key_boxes": 1269,
+          "n_manual_keys": 3945
+        }
+      },
+      {
+        "threshold": 0.9,
+        "MOTA": 0.5237707513457276,
+        "IDS": 88,
+        "FP": 940,
+        "FN": 9500,
+        "MOTA_car": 0.700878311375549,
+        "IDS_car": 27,
+        "effort_v21": 0.5904588973258501,
+        "effort_v21_car": 0.5019011406844106,
+        "effort_v21_counts": {
+          "n_delete": 98,
+          "n_reject_tracks": 36,
+          "n_fix_boxes": 569,
+          "n_id_switches": 70,
+          "n_key_boxes": 2804,
+          "n_manual_keys": 6058
+        },
+        "effort_v21_car_counts": {
+          "n_delete": 71,
+          "n_reject_tracks": 30,
+          "n_fix_boxes": 542,
+          "n_id_switches": 13,
+          "n_key_boxes": 1324,
+          "n_manual_keys": 3945
+        }
+      }
+    ],
+    "oracle_points": {
+      "MOTA": {
+        "threshold": 0.7,
+        "MOTA": 0.6048762835301036,
+        "oracle": true
+      },
+      "MOTA_car": {
+        "threshold": 0.8,
+        "MOTA_car": 0.7112197195070123,
+        "oracle": true
+      },
+      "effort_v21": {
+        "threshold": 0.8,
+        "effort_v21": 0.5614064047540442,
+        "oracle": true
+      },
+      "effort_v21_car": {
+        "threshold": 0.9,
+        "effort_v21_car": 0.5019011406844106,
+        "oracle": true
+      }
+    }
+  },
+  "timing": {},
+  "notes": "descriptive; oracle points are upper bounds chosen on the evaluation data"
+}

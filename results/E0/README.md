@@ -46,3 +46,19 @@ shows 38 min 30 s of training for epochs 1-20 (16:26:03 to 17:04:34). The total 
 seed 1 is therefore about 38.5 min + 114.1 min = ~152.6 min, split over two processes; it is not
 comparable with the single uninterrupted seed-666 training. The training config hash was the same
 before and after the resume (`32a10ac97f0518ce`), and `seed: 1` is recorded in the file.
+
+## ADR 0043: recomputed 2026-12-28/29 (`experiments-v2.15`)
+
+Scans and labels are now paired by the frame number from the file name; KITTI 0001 has no scans
+177-180, so its labels were shifted by 4 frames from frame 177 on. Recomputed on CPU from the cache, code
+`a73f8e9`, new run ids, the files above stay as they were. Only 0001 changes. Old -> new for every value:
+`results/ADR0043/` (README, compare.json).
+
+| new run | replaces |
+|---|---|
+| `20261228-175015_tracking_clean_666_2c8d2e.json` | `4a0b80` (7 clean; MOTA 49.94 -> 56.42 %) |
+| `20261228-175041_tracking_full_666_b0c1a7.json` | `58b787` (7 clean; MOTA 52.53 -> 58.99 %) |
+| `20261228-175105_tracking_clean_1_d40617.json` | `4ef157` (7 clean; MOTA 49.01 -> 55.53 %) |
+
+Not recomputed: `daa199` and `c62091` (all 21 sequences; the 14 overlapping ones have only caches without
+metadata, ADR 0028), `44bea1`. The 14-sequence runs contain no 0001 and are unaffected.

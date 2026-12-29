@@ -147,16 +147,17 @@ E0_RUNS = {
             "clean_1": "20261206-050422_val_clean_1_c3236b"},
     "over14": {"clean_666": "20261205-143423_tracking_clean_666_61dde3", "full_666": "20261205-143257_tracking_full_666_78db33",
                "clean_1": "20261206-050720_tracking_clean_1_28ae45"},
-    "clean7": {"clean_666": "20261205-153837_tracking_clean_666_4a0b80", "full_666": "20261205-153652_tracking_full_666_58b787",
-               "clean_1": "20261206-050922_tracking_clean_1_4ef157"},
+    "clean7": {"clean_666": "20261228-175015_tracking_clean_666_2c8d2e", "full_666": "20261228-175041_tracking_full_666_b0c1a7",
+               "clean_1": "20261228-175105_tracking_clean_1_d40617"},
 }
 E1_VAL = {"clean_666": "20261205-160657_detection_val_clean_666_d23a49", "clean_1": "20261206-051327_detection_val_clean_1_77d6e6"}
-E1_DEV = {"clean_666": "20261205-160436_tracking_clean_666_3115f2", "clean_1": "20261206-051141_tracking_clean_1_0cd3de"}
-E3_SWEEP_ID = "20261206-124641_e3_sweep_5c7be0"
-E3_GRID = "20261206-135205_e3_joint_grid_selection_f47803"
+E1_DEV = {"clean_666": "20261228-175133_tracking_clean_666_a38636", "clean_1": "20261228-175202_tracking_clean_1_1356fb"}
+E3_SWEEP_ID = "20261228-181231_e3_sweep_5e5d4c"
+E3_GRID = "20261228-192725_e3_joint_grid_selection_4debfa"
 E5_RUN = "20261205-162355_timing_clean_666_aea19d"
 FINAL = "20261206-145141_final_test_d6bcdd"
 POSTHOC = "20261206-160807_posthoc_analysis_7067e8"
+E8_RUN = "20261229-003501_e8_smoothing_stage1_0b3c24"   # ADR 0043 recomputation; the first run: 20261209-194121_..._65ff48
 
 
 def e0_leakage_vs_seed_car(R: Results):
@@ -463,7 +464,7 @@ E8_VARIANTS = {"none": ("bez wygładzania", INK, "s"), "rts": ("RTS (pozycja, k�
 
 
 def e8_effort_vs_tau_fix_smoothing(R: Results):
-    (run,) = R.glob("E8", "*_e8_smoothing_stage1_*.json")
+    run = R.run("E8", E8_RUN)
     res = run["metrics"]["kitti_dev"]["results"]
     shifts = [("-0.10", -0.1), ("default", 0.0), ("+0.10", 0.1)]
     confs = {"a_chosen": "konfiguracja a (0,6/3/5)", "c_default": "konfiguracja c (0,5/3/3)"}
@@ -505,7 +506,7 @@ FIGURES = [
         "(notebook `20_tracking`).", e1_dev_mota_per_sequence),
     Fig("e3_threshold_effort_models", "Próg pewności a wysiłek i MOTA (E3)",
         "Stosunek wysiłku według modeli v1, v2, v2.1 i MOTA w funkcji progu pewności detekcji (dev, tracker domyślny "
-        "0,5 / min_hits 3 / max_age 3); kółko = minimum. Próg 0,1 pominięty (MOTA −57,7 %, poza skalą). Odpowiednik "
+        "0,5 / min_hits 3 / max_age 3); kółko = minimum. Próg 0,1 pominięty (MOTA −50,0 %, poza skalą). Odpowiednik "
         "`figures/e3_threshold_effort_models.pdf` (notebook `30_effort`).", e3_threshold_effort_models),
     Fig("e3_effort_vs_tau_fix", "Wysiłek a próg poprawki τ_fix (E3)",
         "Konfiguracja c (próg 0,5, min_hits 3, max_age 3) na dev: liczba operacji ręcznie i z systemem (v2, v2.1) oraz ich "
@@ -547,8 +548,10 @@ FIGURES = [
     Fig("e8_effort_vs_tau_fix_smoothing", "Wysiłek v2.1 a τ_fix dla wariantów wygładzania (E8)",
         "KITTI dev, detekcje clean_666 z cache E1, konfiguracje a i c: stosunek wysiłku v2.1 przy przesunięciu τ_fix "
         "−0,1 / 0 / +0,1 dla czterech wariantów wygładzania śladów (etap 1, ADR 0036); dolny rząd: zmiana względem "
-        "wariantu bez wygładzania; kropkowana linia = próg −2 % reguły wyboru (dotyczy tylko konfiguracji a). Żaden "
-        "wariant nie spełnia reguły; E8 zamknięty po etapie 1. Nowy wykres.", e8_effort_vs_tau_fix_smoothing),
+        "wariantu bez wygładzania; kropkowana linia = próg −2 % reguły wyboru (dotyczy tylko konfiguracji a). Po poprawce "
+        "parowania skanów z etykietami (ADR 0043) regułę spełniają median_size i rts_median_size, wybrany byłby "
+        "rts_median_size; E8 zamknięty po etapie 1 (decyzja z 2026-12-10, podjęta na wyniku sprzed poprawki, gdy "
+        "żaden wariant nie spełniał reguły), test nieuruchamiany. Nowy wykres.", e8_effort_vs_tau_fix_smoothing),
 ]
 
 
