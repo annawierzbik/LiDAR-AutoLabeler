@@ -30,8 +30,8 @@ CLASSES = ("Car", "Pedestrian", "Cyclist")
 CLASS_COLORS = {"Car": "#2a78d6", "Pedestrian": "#eb6834", "Cyclist": "#1baf7a"}
 MODEL_COLORS = {"clean_666": "#2a78d6", "clean_1": "#2a78d6", "full_666": "#eb6834", "zoo": "#1baf7a",
                 "second": "#8a5cd6", "pv_rcnn": "#c2417a", "voxel_rcnn_car": "#6b7280"}
-MODEL_LABELS = {"clean_666": "PointPillars clean (seed 666)", "clean_1": "PointPillars clean (seed 1)",
-                "full_666": "PointPillars full (seed 666)", "zoo": "PointPillars zoo",
+MODEL_LABELS = {"clean_666": "PointPillars czysty (ziarno 666)", "clean_1": "PointPillars czysty (ziarno 1)",
+                "full_666": "PointPillars pełny (ziarno 666)", "zoo": "PointPillars zoo",
                 "second": "SECOND (zoo)", "pv_rcnn": "PV-RCNN (zoo)", "voxel_rcnn_car": "Voxel R-CNN Car (zoo)"}
 INK, MUTED, GRID = "#1f2937", "#6b7280", "#e5e7eb"
 

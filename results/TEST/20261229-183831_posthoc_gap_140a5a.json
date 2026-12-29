@@ -1,0 +1,852 @@
+{
+  "experiment_id": "TEST",
+  "run_id": "20261229-183831_posthoc_gap_140a5a",
+  "timestamp": "2026-12-29T18:38:31+01:00",
+  "git": {
+    "commit": "8ea4dc9b709bb0e04391a8e3cea0c81578412f82",
+    "dirty": false,
+    "dirty_files": [],
+    "untracked_results": [
+      "results/E2/20261206-113653_e2_default_1fcc29.json",
+      "results/E2/20261206-113653_e2_default_1fcc29.start.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.json",
+      "results/E2/20261206-113724_e2_min_hits=1_61e965.start.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.json",
+      "results/E2/20261206-113754_e2_min_hits=2_537050.start.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.json",
+      "results/E2/20261206-113823_e2_min_hits=5_878238.start.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.json",
+      "results/E2/20261206-113852_e2_max_age=1_14d867.start.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.json",
+      "results/E2/20261206-113921_e2_max_age=2_4f59f7.start.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.json",
+      "results/E2/20261206-113954_e2_max_age=5_10a1f9.start.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.json",
+      "results/E2/20261206-114025_e2_iou_threshold=0.01_e8215b.start.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.json",
+      "results/E2/20261206-114106_e2_iou_threshold=0.25_fa3d0f.start.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.json",
+      "results/E2/20261206-114139_e2_association=bev_iou_f33416.start.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.json",
+      "results/E2/20261206-114211_e2_association=center_distance_5d8b07.start.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.json",
+      "results/E2/20261206-114235_e2_size_ema=False_383224.start.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.json",
+      "results/E2/20261206-114305_e2_motion_model=static_cb0212.start.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.json",
+      "results/E3/20261206-114341_e3_thr0.1_754fce.start.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.json",
+      "results/E3/20261206-114515_e3_thr0.2_bee07c.start.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.json",
+      "results/E3/20261206-114603_e3_thr0.3_34eae8.start.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.json",
+      "results/E3/20261206-114641_e3_thr0.4_b18a00.start.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.json",
+      "results/E3/20261206-114713_e3_thr0.5_be43e1.start.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.json",
+      "results/E3/20261206-114742_e3_thr0.6_ccac0d.start.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.json",
+      "results/E3/20261206-114809_e3_thr0.7_e1453e.start.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.json",
+      "results/E3/20261206-114835_e3_thr0.8_e31176.start.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.json",
+      "results/E3/20261206-114859_e3_thr0.9_cb01f5.start.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.json",
+      "results/E3/20261206-114921_e3_effort_sensitivity_v1_b30d82.start.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.json",
+      "results/E3/20261206-114929_e3_effort_sensitivity_v2_4984af.start.json",
+      "results/E4/20261228-203110_threshold_sweep_clean_666_36a84c.json",
+      "results/E4/20261228-203110_threshold_sweep_clean_666_36a84c.start.json"
+    ]
+  },
+  "openpcdet_git": {
+    "commit": "233f849829b6ac19afb8af8837a0246890908755",
+    "dirty": true,
+    "dirty_files": [
+      "pcdet/datasets/__init__.py",
+      "pcdet/datasets/augmentor/database_sampler.py",
+      "pcdet/datasets/waymo/waymo_dataset.py",
+      "pcdet/models/model_utils/mppnet_utils.py",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds.cpp",
+      "pcdet/ops/ingroup_inds/src/ingroup_inds_kernel.cu",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms.cpp",
+      "pcdet/ops/iou3d_nms/src/iou3d_nms_kernel.cu",
+      "pcdet/utils/common_utils.py",
+      "requirements.txt",
+      "setup.py",
+      "pcdet/ops/bev_pool/bev_pool_ext.cp311-win_amd64.pyd",
+      "pcdet/ops/ingroup_inds/ingroup_inds_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/iou3d_nms/iou3d_nms_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_batch/pointnet2_batch_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/pointnet2/pointnet2_stack/pointnet2_stack_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roiaware_pool3d/roiaware_pool3d_cuda.cp311-win_amd64.pyd",
+      "pcdet/ops/roipoint_pool3d/roipoint_pool3d_cuda.cp311-win_amd64.pyd"
+    ],
+    "untracked_results": []
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "torch": "2.6.0+cu124",
+      "spconv": "2.3.6",
+      "cumm": "0.4.11",
+      "numba": "0.68.0",
+      "pcdet": "0.6.0+233f849+py8ea4dc9",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2",
+      "pandas": null,
+      "yaml": "6.0.3",
+      "nuscenes": "unknown",
+      "motmetrics": null
+    },
+    "cuda": {
+      "available": true,
+      "torch_cuda": "12.4",
+      "cudnn": 90100,
+      "device": "NVIDIA GeForce RTX 4070",
+      "total_memory_mib": 12281,
+      "capability": "8.9"
+    },
+    "nvidia_smi": {
+      "gpus": [
+        {
+          "name": "NVIDIA GeForce RTX 4070",
+          "driver_version": "610.88",
+          "memory.used": "2135",
+          "memory.total": "12282",
+          "utilization.gpu": "7",
+          "temperature.gpu": "39"
+        }
+      ]
+    },
+    "shared_resources": {
+      "OpenPCDet": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\OpenPCDet"
+      },
+      "checkpoints": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\checkpoints"
+      },
+      "data/raw/training": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\training"
+      },
+      "data/raw/testing": {
+        "exists": true,
+        "link": true,
+        "target": "C:\\Users\\aniaw\\LiDAR-AutoLabeler\\data\\raw\\testing"
+      }
+    },
+    "openpcdet_patch": {
+      "state": "applied",
+      "patch": "openpcdet_windows_fixes.patch"
+    },
+    "cudnn_at_finish": {
+      "benchmark": true,
+      "deterministic": false
+    }
+  },
+  "config": {
+    "status": "frozen",
+    "written": "2026-12-06",
+    "experiment_id": "TEST",
+    "seed": 0,
+    "cache_experiment": "E1",
+    "detector_fov": "auto",
+    "match_iou": 0.3,
+    "test_sequences": "kitti_tracking_dev_test_v2.json:test",
+    "dev_sequences": "kitti_tracking_dev_test_v2.json:dev",
+    "criterion": {
+      "rule": "Among the configurations whose pooled effort v2.1 ratio on dev is within 2% (relative) of the minimum, i.e. ratio <= 1.02 x minimum, choose the one with the highest pooled MOTA on dev. Ties: lower effort v2.1 ratio, then lower score threshold, lower min_hits, lower max_age.",
+      "rule_source": "experiments/configs/E3_joint_grid.yaml (committed before the grid ran; ADR 0034)",
+      "candidates": "E3 joint grid on the v2 dev split, score threshold {0.5, 0.6, 0.7, 0.8} x min_hits {3, 5} x max_age {2, 3, 5}, default association (3D IoU, iou_threshold 0.1), size EMA, constant velocity."
+    },
+    "frozen_from": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2",
+    "grid_selection": "20261206-135205_e3_joint_grid_selection_f47803",
+    "runs": {
+      "a_chosen": {
+        "model": "clean_666",
+        "score_threshold": 0.6,
+        "tracker": {
+          "min_hits": 3,
+          "max_age": 5
+        },
+        "dev_run": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2"
+      },
+      "b_chosen_seed1": {
+        "model": "clean_1",
+        "score_threshold": 0.6,
+        "tracker": {
+          "min_hits": 3,
+          "max_age": 5
+        },
+        "dev_run": null
+      },
+      "c_default": {
+        "model": "clean_666",
+        "score_threshold": 0.5,
+        "tracker": {
+          "min_hits": 3,
+          "max_age": 3
+        },
+        "dev_run": "20261206-130225_e3_grid_thr0.5_mh3_ma3_5a688b"
+      }
+    },
+    "tau_fix_curve": {
+      "run": "a_chosen",
+      "tau_fix_shift": [
+        -0.15,
+        -0.1,
+        -0.05,
+        0.0,
+        0.05,
+        0.1,
+        0.15,
+        0.2
+      ]
+    },
+    "metrics": [
+      "effort v1",
+      "effort v2",
+      "effort v2.1",
+      "MOTA",
+      "IDS",
+      "FRAG",
+      "AP40 per class",
+      "per-sequence table"
+    ],
+    "effort": {
+      "thresholds": null,
+      "weights": null,
+      "weights_v2": null,
+      "weights_v21": null
+    },
+    "dev_evidence": {
+      "a_chosen": {
+        "effort_v21_ratio": 0.7028,
+        "effort_v2_ratio": 0.8079,
+        "effort_v1_ratio": 0.4066,
+        "MOTA": 50.77,
+        "IDS": 43
+      },
+      "c_default": {
+        "effort_v21_ratio": 0.7285,
+        "effort_v2_ratio": 0.8577,
+        "effort_v1_ratio": 0.4037,
+        "MOTA": 51.52,
+        "IDS": 78
+      },
+      "minimum_effort_v21_ratio": {
+        "configuration": "thr0.7_mh3_ma5",
+        "ratio": 0.6984,
+        "MOTA": 46.7,
+        "IDS": 35
+      },
+      "within_tolerance": 12
+    },
+    "stability": {
+      "by_tolerance": {
+        "0": "thr0.7_mh3_ma5",
+        "0.01": "thr0.6_mh3_ma5",
+        "0.02": "thr0.6_mh3_ma5",
+        "0.03": "thr0.5_mh5_ma5",
+        "0.05": "thr0.5_mh3_ma5"
+      },
+      "leave_one_sequence_out": "thr0.6_mh3_ma5 for all 11 dev sequences",
+      "tau_fix_shift": {
+        "-0.1": "thr0.5_mh3_ma5",
+        "+0.1": "thr0.8_mh3_ma5"
+      }
+    },
+    "note_0019": "Test sequence 0019 is one of the 7 clean sequences; clean_666 (and the E4 detectors) were already evaluated on it as a reference with the default configuration. Nothing was chosen on it.",
+    "full_train_models": [
+      "zoo",
+      "full_666",
+      "second",
+      "pv_rcnn",
+      "voxel_rcnn_car"
+    ],
+    "clean_sequences": [
+      "0001",
+      "0004",
+      "0007",
+      "0008",
+      "0015",
+      "0019",
+      "0020"
+    ],
+    "models": {
+      "clean_666": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed666/pointpillar_train_clean_seed666.pth"
+      },
+      "clean_1": {
+        "cfg": "OpenPCDet/tools/cfgs/kitti_models_clean/pointpillar_train_clean.yaml",
+        "weights": "OpenPCDet/output/kitti_models_clean/pointpillar_train_clean/seed1/pointpillar_train_clean_seed1.pth"
+      }
+    },
+    "final_run": "20261206-145141_final_test_d6bcdd",
+    "gaps": [
+      3,
+      10,
+      20
+    ]
+  },
+  "seeds": {
+    "seed": 0,
+    "python": 0,
+    "numpy": 0,
+    "torch": 0,
+    "cuda": 0,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": true
+  },
+  "dataset": "kitti_tracking",
+  "split": "test",
+  "model": "clean_666",
+  "weights": null,
+  "detector_fov": "auto",
+  "metrics": {
+    "split_access": {
+      "split": "test",
+      "final": true,
+      "frozen_from": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2",
+      "purpose": "post-hoc descriptive variant of the test run",
+      "tuned": false
+    },
+    "label": "post hoc, descriptive: not pre-registered, not used for any choice; maximum interpolation gap changed equally for the manual and the assisted annotation",
+    "final_run": "20261206-145141_final_test_d6bcdd",
+    "gaps": [
+      3,
+      10,
+      20
+    ],
+    "runs": {
+      "a_chosen": {
+        "configuration": {
+          "model": "clean_666",
+          "score_threshold": 0.6,
+          "tracker": {
+            "min_hits": 3,
+            "max_age": 5
+          },
+          "dev_run": "20261206-130834_e3_grid_thr0.6_mh3_ma5_a780e2"
+        },
+        "3": {
+          "pooled": {
+            "n_delete": 158,
+            "n_reject_tracks": 48,
+            "n_fix_boxes": 690,
+            "n_id_switches": 58,
+            "n_key_boxes": 2569,
+            "n_add_tracks": 39,
+            "n_keys_copyable": 1116,
+            "n_gt_tracks_with_reject": 42,
+            "n_greedy_gt_tracks": 0,
+            "n_initial_fill_boxes": 1487,
+            "v2_cost": 3902.0,
+            "n_manual_keys": 5223,
+            "n_manual_boxes": 19347,
+            "n_gt_tracks": 313,
+            "n_pred_tracks": 510,
+            "effort_cost": 3523.0,
+            "effort_ratio": 0.6745165613632013,
+            "effort_ratio_per_box": 0.18209541530986717,
+            "weights": {
+              "n_delete": 1.0,
+              "n_reject_tracks": 1.0,
+              "n_fix_boxes": 1.0,
+              "n_id_switches": 1.0,
+              "n_key_boxes": 1.0
+            },
+            "model": "v2.1"
+          },
+          "per_sequence": {
+            "0000": {
+              "effort_ratio": 0.6333333333333333,
+              "effort_cost": 76.0,
+              "n_manual_keys": 120
+            },
+            "0002": {
+              "effort_ratio": 0.8979591836734694,
+              "effort_cost": 308.0,
+              "n_manual_keys": 343
+            },
+            "0003": {
+              "effort_ratio": 0.594059405940594,
+              "effort_cost": 60.0,
+              "n_manual_keys": 101
+            },
+            "0009": {
+              "effort_ratio": 0.6231884057971014,
+              "effort_cost": 516.0,
+              "n_manual_keys": 828
+            },
+            "0010": {
+              "effort_ratio": 0.47540983606557374,
+              "effort_cost": 87.0,
+              "n_manual_keys": 183
+            },
+            "0011": {
+              "effort_ratio": 0.7192982456140351,
+              "effort_cost": 697.0,
+              "n_manual_keys": 969
+            },
+            "0014": {
+              "effort_ratio": 0.8,
+              "effort_cost": 140.0,
+              "n_manual_keys": 175
+            },
+            "0017": {
+              "effort_ratio": 0.9870689655172413,
+              "effort_cost": 229.0,
+              "n_manual_keys": 232
+            },
+            "0018": {
+              "effort_ratio": 0.6312849162011173,
+              "effort_cost": 226.0,
+              "n_manual_keys": 358
+            },
+            "0019": {
+              "effort_ratio": 0.6185997910135841,
+              "effort_cost": 1184.0,
+              "n_manual_keys": 1914
+            }
+          }
+        },
+        "10": {
+          "pooled": {
+            "n_delete": 158,
+            "n_reject_tracks": 86,
+            "n_fix_boxes": 262,
+            "n_id_switches": 46,
+            "n_key_boxes": 1557,
+            "n_add_tracks": 39,
+            "n_keys_copyable": 573,
+            "n_gt_tracks_with_reject": 74,
+            "n_greedy_gt_tracks": 0,
+            "n_initial_fill_boxes": 1833,
+            "v2_cost": 2890.0,
+            "n_manual_keys": 2443,
+            "n_manual_boxes": 19347,
+            "n_gt_tracks": 313,
+            "n_pred_tracks": 510,
+            "effort_cost": 2109.0,
+            "effort_ratio": 0.8632828489562014,
+            "effort_ratio_per_box": 0.10900914870522561,
+            "weights": {
+              "n_delete": 1.0,
+              "n_reject_tracks": 1.0,
+              "n_fix_boxes": 1.0,
+              "n_id_switches": 1.0,
+              "n_key_boxes": 1.0
+            },
+            "model": "v2.1"
+          },
+          "per_sequence": {
+            "0000": {
+              "effort_ratio": 0.8333333333333334,
+              "effort_cost": 55.0,
+              "n_manual_keys": 66
+            },
+            "0002": {
+              "effort_ratio": 0.9879518072289156,
+              "effort_cost": 164.0,
+              "n_manual_keys": 166
+            },
+            "0003": {
+              "effort_ratio": 0.8627450980392157,
+              "effort_cost": 44.0,
+              "n_manual_keys": 51
+            },
+            "0009": {
+              "effort_ratio": 0.8141025641025641,
+              "effort_cost": 381.0,
+              "n_manual_keys": 468
+            },
+            "0010": {
+              "effort_ratio": 0.6881720430107527,
+              "effort_cost": 64.0,
+              "n_manual_keys": 93
+            },
+            "0011": {
+              "effort_ratio": 0.9218390804597701,
+              "effort_cost": 401.0,
+              "n_manual_keys": 435
+            },
+            "0014": {
+              "effort_ratio": 0.925,
+              "effort_cost": 111.0,
+              "n_manual_keys": 120
+            },
+            "0017": {
+              "effort_ratio": 1.0625,
+              "effort_cost": 102.0,
+              "n_manual_keys": 96
+            },
+            "0018": {
+              "effort_ratio": 0.7697368421052632,
+              "effort_cost": 117.0,
+              "n_manual_keys": 152
+            },
+            "0019": {
+              "effort_ratio": 0.8417085427135679,
+              "effort_cost": 670.0,
+              "n_manual_keys": 796
+            }
+          }
+        },
+        "20": {
+          "pooled": {
+            "n_delete": 158,
+            "n_reject_tracks": 101,
+            "n_fix_boxes": 205,
+            "n_id_switches": 38,
+            "n_key_boxes": 1320,
+            "n_add_tracks": 39,
+            "n_keys_copyable": 397,
+            "n_gt_tracks_with_reject": 86,
+            "n_greedy_gt_tracks": 0,
+            "n_initial_fill_boxes": 1833,
+            "v2_cost": 2735.0,
+            "n_manual_keys": 1938,
+            "n_manual_boxes": 19347,
+            "n_gt_tracks": 313,
+            "n_pred_tracks": 510,
+            "effort_cost": 1822.0,
+            "effort_ratio": 0.9401444788441693,
+            "effort_ratio_per_box": 0.09417480746368946,
+            "weights": {
+              "n_delete": 1.0,
+              "n_reject_tracks": 1.0,
+              "n_fix_boxes": 1.0,
+              "n_id_switches": 1.0,
+              "n_key_boxes": 1.0
+            },
+            "model": "v2.1"
+          },
+          "per_sequence": {
+            "0000": {
+              "effort_ratio": 0.8225806451612904,
+              "effort_cost": 51.0,
+              "n_manual_keys": 62
+            },
+            "0002": {
+              "effort_ratio": 1.0,
+              "effort_cost": 136.0,
+              "n_manual_keys": 136
+            },
+            "0003": {
+              "effort_ratio": 0.9761904761904762,
+              "effort_cost": 41.0,
+              "n_manual_keys": 42
+            },
+            "0009": {
+              "effort_ratio": 0.8660287081339713,
+              "effort_cost": 362.0,
+              "n_manual_keys": 418
+            },
+            "0010": {
+              "effort_ratio": 0.8026315789473685,
+              "effort_cost": 61.0,
+              "n_manual_keys": 76
+            },
+            "0011": {
+              "effort_ratio": 0.9745762711864406,
+              "effort_cost": 345.0,
+              "n_manual_keys": 354
+            },
+            "0014": {
+              "effort_ratio": 0.9224137931034483,
+              "effort_cost": 107.0,
+              "n_manual_keys": 116
+            },
+            "0017": {
+              "effort_ratio": 1.126984126984127,
+              "effort_cost": 71.0,
+              "n_manual_keys": 63
+            },
+            "0018": {
+              "effort_ratio": 0.8504672897196262,
+              "effort_cost": 91.0,
+              "n_manual_keys": 107
+            },
+            "0019": {
+              "effort_ratio": 0.9875886524822695,
+              "effort_cost": 557.0,
+              "n_manual_keys": 564
+            }
+          }
+        },
+        "reproduces_test_run_at_gap_3": true
+      },
+      "c_default": {
+        "configuration": {
+          "model": "clean_666",
+          "score_threshold": 0.5,
+          "tracker": {
+            "min_hits": 3,
+            "max_age": 3
+          },
+          "dev_run": "20261206-130225_e3_grid_thr0.5_mh3_ma3_5a688b"
+        },
+        "3": {
+          "pooled": {
+            "n_delete": 344,
+            "n_reject_tracks": 75,
+            "n_fix_boxes": 757,
+            "n_id_switches": 63,
+            "n_key_boxes": 2365,
+            "n_add_tracks": 31,
+            "n_keys_copyable": 1089,
+            "n_gt_tracks_with_reject": 61,
+            "n_greedy_gt_tracks": 0,
+            "n_initial_fill_boxes": 1658,
+            "v2_cost": 4117.0,
+            "n_manual_keys": 5223,
+            "n_manual_boxes": 19347,
+            "n_gt_tracks": 313,
+            "n_pred_tracks": 726,
+            "effort_cost": 3604.0,
+            "effort_ratio": 0.6900248899100134,
+            "effort_ratio_per_box": 0.18628211092158992,
+            "weights": {
+              "n_delete": 1.0,
+              "n_reject_tracks": 1.0,
+              "n_fix_boxes": 1.0,
+              "n_id_switches": 1.0,
+              "n_key_boxes": 1.0
+            },
+            "model": "v2.1"
+          },
+          "per_sequence": {
+            "0000": {
+              "effort_ratio": 0.6416666666666667,
+              "effort_cost": 77.0,
+              "n_manual_keys": 120
+            },
+            "0002": {
+              "effort_ratio": 0.9329446064139941,
+              "effort_cost": 320.0,
+              "n_manual_keys": 343
+            },
+            "0003": {
+              "effort_ratio": 0.6732673267326733,
+              "effort_cost": 68.0,
+              "n_manual_keys": 101
+            },
+            "0009": {
+              "effort_ratio": 0.6243961352657005,
+              "effort_cost": 517.0,
+              "n_manual_keys": 828
+            },
+            "0010": {
+              "effort_ratio": 0.4972677595628415,
+              "effort_cost": 91.0,
+              "n_manual_keys": 183
+            },
+            "0011": {
+              "effort_ratio": 0.7069143446852425,
+              "effort_cost": 685.0,
+              "n_manual_keys": 969
+            },
+            "0014": {
+              "effort_ratio": 0.8228571428571428,
+              "effort_cost": 144.0,
+              "n_manual_keys": 175
+            },
+            "0017": {
+              "effort_ratio": 1.0474137931034482,
+              "effort_cost": 243.0,
+              "n_manual_keys": 232
+            },
+            "0018": {
+              "effort_ratio": 0.6536312849162011,
+              "effort_cost": 234.0,
+              "n_manual_keys": 358
+            },
+            "0019": {
+              "effort_ratio": 0.6400208986415883,
+              "effort_cost": 1225.0,
+              "n_manual_keys": 1914
+            }
+          }
+        },
+        "10": {
+          "pooled": {
+            "n_delete": 344,
+            "n_reject_tracks": 108,
+            "n_fix_boxes": 355,
+            "n_id_switches": 56,
+            "n_key_boxes": 1453,
+            "n_add_tracks": 31,
+            "n_keys_copyable": 540,
+            "n_gt_tracks_with_reject": 92,
+            "n_greedy_gt_tracks": 0,
+            "n_initial_fill_boxes": 1664,
+            "v2_cost": 3323.0,
+            "n_manual_keys": 2443,
+            "n_manual_boxes": 19347,
+            "n_gt_tracks": 313,
+            "n_pred_tracks": 726,
+            "effort_cost": 2316.0,
+            "effort_ratio": 0.948014735980352,
+            "effort_ratio_per_box": 0.11970848193518376,
+            "weights": {
+              "n_delete": 1.0,
+              "n_reject_tracks": 1.0,
+              "n_fix_boxes": 1.0,
+              "n_id_switches": 1.0,
+              "n_key_boxes": 1.0
+            },
+            "model": "v2.1"
+          },
+          "per_sequence": {
+            "0000": {
+              "effort_ratio": 0.8333333333333334,
+              "effort_cost": 55.0,
+              "n_manual_keys": 66
+            },
+            "0002": {
+              "effort_ratio": 1.072289156626506,
+              "effort_cost": 178.0,
+              "n_manual_keys": 166
+            },
+            "0003": {
+              "effort_ratio": 1.0196078431372548,
+              "effort_cost": 52.0,
+              "n_manual_keys": 51
+            },
+            "0009": {
+              "effort_ratio": 0.8504273504273504,
+              "effort_cost": 398.0,
+              "n_manual_keys": 468
+            },
+            "0010": {
+              "effort_ratio": 0.7311827956989247,
+              "effort_cost": 68.0,
+              "n_manual_keys": 93
+            },
+            "0011": {
+              "effort_ratio": 0.9517241379310345,
+              "effort_cost": 414.0,
+              "n_manual_keys": 435
+            },
+            "0014": {
+              "effort_ratio": 0.9666666666666667,
+              "effort_cost": 116.0,
+              "n_manual_keys": 120
+            },
+            "0017": {
+              "effort_ratio": 1.2604166666666667,
+              "effort_cost": 121.0,
+              "n_manual_keys": 96
+            },
+            "0018": {
+              "effort_ratio": 0.7894736842105263,
+              "effort_cost": 120.0,
+              "n_manual_keys": 152
+            },
+            "0019": {
+              "effort_ratio": 0.9974874371859297,
+              "effort_cost": 794.0,
+              "n_manual_keys": 796
+            }
+          }
+        },
+        "20": {
+          "pooled": {
+            "n_delete": 344,
+            "n_reject_tracks": 132,
+            "n_fix_boxes": 234,
+            "n_id_switches": 46,
+            "n_key_boxes": 1288,
+            "n_add_tracks": 31,
+            "n_keys_copyable": 397,
+            "n_gt_tracks_with_reject": 112,
+            "n_greedy_gt_tracks": 0,
+            "n_initial_fill_boxes": 1664,
+            "v2_cost": 3224.0,
+            "n_manual_keys": 1938,
+            "n_manual_boxes": 19347,
+            "n_gt_tracks": 313,
+            "n_pred_tracks": 726,
+            "effort_cost": 2044.0,
+            "effort_ratio": 1.0546955624355006,
+            "effort_ratio_per_box": 0.10564945469581848,
+            "weights": {
+              "n_delete": 1.0,
+              "n_reject_tracks": 1.0,
+              "n_fix_boxes": 1.0,
+              "n_id_switches": 1.0,
+              "n_key_boxes": 1.0
+            },
+            "model": "v2.1"
+          },
+          "per_sequence": {
+            "0000": {
+              "effort_ratio": 0.8225806451612904,
+              "effort_cost": 51.0,
+              "n_manual_keys": 62
+            },
+            "0002": {
+              "effort_ratio": 1.1102941176470589,
+              "effort_cost": 151.0,
+              "n_manual_keys": 136
+            },
+            "0003": {
+              "effort_ratio": 1.1666666666666667,
+              "effort_cost": 49.0,
+              "n_manual_keys": 42
+            },
+            "0009": {
+              "effort_ratio": 0.8947368421052632,
+              "effort_cost": 374.0,
+              "n_manual_keys": 418
+            },
+            "0010": {
+              "effort_ratio": 0.8421052631578947,
+              "effort_cost": 64.0,
+              "n_manual_keys": 76
+            },
+            "0011": {
+              "effort_ratio": 1.0254237288135593,
+              "effort_cost": 363.0,
+              "n_manual_keys": 354
+            },
+            "0014": {
+              "effort_ratio": 0.9827586206896551,
+              "effort_cost": 114.0,
+              "n_manual_keys": 116
+            },
+            "0017": {
+              "effort_ratio": 1.4444444444444444,
+              "effort_cost": 91.0,
+              "n_manual_keys": 63
+            },
+            "0018": {
+              "effort_ratio": 0.8878504672897196,
+              "effort_cost": 95.0,
+              "n_manual_keys": 107
+            },
+            "0019": {
+              "effort_ratio": 1.2269503546099292,
+              "effort_cost": 692.0,
+              "n_manual_keys": 564
+            }
+          }
+        },
+        "reproduces_test_run_at_gap_3": true
+      }
+    }
+  },
+  "timing": {},
+  "notes": "post hoc, descriptive: not pre-registered, not used for any choice; maximum interpolation gap changed equally for the manual and the assisted annotation"
+}

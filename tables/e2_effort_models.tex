@@ -1,20 +1,20 @@
 \begin{table}[htbp]
 \centering
-\caption{E2 na dev (próg 0.5): MOTA, IDS i stosunek wysiłku według modeli v1, v2, v2.1}
+\caption{E2 na dev (próg 0,5): MOTA, IDS i stosunek wysiłku według modeli v1, v2, v2.1}
 \label{tab:e2_effort_models}
 \begin{tabular}{lrrrrrr}
 \toprule
 Wariant & MOTA [\%] & IDS & v1 & v2 & v2.1 & reject\_track \\
 \midrule
-default & 58{,}23 & 80 & 0{,}40 & 0{,}81 & 0{,}69 & 95 \\
+wyjściowy & 58{,}23 & 80 & 0{,}40 & 0{,}81 & 0{,}69 & 95 \\
 min\_hits=1 & 50{,}85 & 841 & 0{,}52 & 1{,}21 & 1{,}05 & 265 \\
 min\_hits=2 & 58{,}08 & 131 & 0{,}42 & 0{,}84 & 0{,}71 & 119 \\
 min\_hits=5 & 57{,}38 & 56 & 0{,}41 & 0{,}78 & 0{,}67 & 81 \\
 max\_age=1 & 57{,}87 & 138 & 0{,}41 & 0{,}81 & 0{,}70 & 114 \\
 max\_age=2 & 58{,}11 & 99 & 0{,}40 & 0{,}80 & 0{,}69 & 98 \\
 max\_age=5 & 58{,}28 & 55 & 0{,}41 & 0{,}80 & 0{,}68 & 89 \\
-iou\_threshold=0.01 & 58{,}87 & 89 & 0{,}41 & 0{,}82 & 0{,}69 & 100 \\
-iou\_threshold=0.25 & 55{,}81 & 121 & 0{,}38 & 0{,}80 & 0{,}69 & 85 \\
+iou\_threshold=0,01 & 58{,}87 & 89 & 0{,}41 & 0{,}82 & 0{,}69 & 100 \\
+iou\_threshold=0,25 & 55{,}81 & 121 & 0{,}38 & 0{,}80 & 0{,}69 & 85 \\
 association=bev\_iou & 58{,}31 & 79 & 0{,}41 & 0{,}81 & 0{,}69 & 94 \\
 association=center\_distance & 56{,}64 & 99 & 0{,}40 & 0{,}81 & 0{,}69 & 89 \\
 size\_ema=False & 58{,}15 & 79 & 0{,}41 & 0{,}83 & 0{,}70 & 99 \\

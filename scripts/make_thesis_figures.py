@@ -35,8 +35,8 @@ INK, MUTED, GRID = "#1f2937", "#6b7280", "#e5e7eb"
 CLASSES = ("Car", "Pedestrian", "Cyclist")
 MODEL_COLORS = {"clean_666": "#2a78d6", "clean_1": "#8fb8ea", "full_666": "#eb6834", "zoo": "#1baf7a",
                 "second": "#8a5cd6", "pv_rcnn": "#c2417a", "voxel_rcnn_car": "#6b7280"}
-MODEL_LABELS = {"clean_666": "PointPillars clean (seed 666)", "clean_1": "PointPillars clean (seed 1)",
-                "full_666": "PointPillars full (seed 666)", "zoo": "PointPillars (zoo)",
+MODEL_LABELS = {"clean_666": "PointPillars czysty (ziarno 666)", "clean_1": "PointPillars czysty (ziarno 1)",
+                "full_666": "PointPillars pełny (ziarno 666)", "zoo": "PointPillars (zoo)",
                 "second": "SECOND (zoo)", "pv_rcnn": "PV-RCNN (zoo)", "voxel_rcnn_car": "Voxel R-CNN, tylko Car (zoo)"}
 MODEL_MARKERS = {"clean_666": "o", "clean_1": "o", "full_666": "s", "zoo": "s", "second": "^", "pv_rcnn": "D",
                  "voxel_rcnn_car": "v"}
@@ -174,8 +174,8 @@ def e0_leakage_vs_seed_car(R: Results):
     seed = [f(runs[k]["clean_1"]) - f(runs[k]["clean_666"]) for _, k, f in sets]
     fig, ax = figure(6.5)
     x = np.arange(len(sets))
-    for dx, vals, color, label in ((-0.2, gap, MODEL_COLORS["full_666"], "full − clean (seed 666)"),
-                                    (0.2, seed, MODEL_COLORS["clean_666"], "seed 1 − seed 666 (clean)")):
+    for dx, vals, color, label in ((-0.2, gap, MODEL_COLORS["full_666"], "pełny − czysty (ziarno 666)"),
+                                    (0.2, seed, MODEL_COLORS["clean_666"], "ziarno 1 − ziarno 666 (czysty)")):
         ax.bar(x + dx, vals, 0.36, color=color, label=label)
         for xi, v in zip(x + dx, vals):
             ax.text(xi, v + (0.4 if v >= 0 else -0.4), num(v, 2, sign=True), ha="center",
@@ -288,19 +288,28 @@ def e3_joint_grid(R: Results):
     limit = (1 + G["selection_rule"]["tolerance_relative"]) * best
     key = lambda r: (r["score_threshold"], r["min_hits"], r["max_age"])
     chosen = next(r for r in G["rows"] if key(r) == key(G["chosen"]))
+    xs = [r["v21_effort_ratio"] for r in G["rows"]] + [best, limit]
+    ys = [pct(r["MOTA"]) for r in G["rows"]]
+    assert len(G["rows"]) == 24
     fig, ax = figure(7.5)
+    # axis ranges from the data with a margin, so that all 24 configurations (and the chosen one) are inside
+    xpad, ypad = 0.08 * (max(xs) - min(xs)), 0.08 * (max(ys) - min(ys))
+    ax.set_xlim(min(xs) - xpad, max(xs) + xpad)
+    ax.set_ylim(min(ys) - ypad, max(ys) + 2.5 * ypad)
     ax.axvspan(best, limit, color=GRID, alpha=0.8, lw=0, zorder=0)
-    ax.text(limit, 30.5, " tolerancja 2 %", fontsize=7, color=MUTED, ha="left", va="bottom")
+    ax.text(limit, min(ys) - 0.6 * ypad, " tolerancja 2 %", fontsize=7, color=MUTED, ha="left", va="center")
     for t, col, mk in zip((0.5, 0.6, 0.7, 0.8), ("#2a78d6", "#eb6834", "#1baf7a", "#8a5cd6"), ("o", "s", "^", "D")):
         pts = [r for r in G["rows"] if abs(r["score_threshold"] - t) < 1e-9]
         ax.scatter([r["v21_effort_ratio"] for r in pts], [pct(r["MOTA"]) for r in pts], s=26, marker=mk, color=col,
                    edgecolor="white", linewidth=0.8, label=f"próg {thr(t)}", zorder=3)
-    ax.scatter([chosen["v21_effort_ratio"]], [pct(chosen["MOTA"])], s=120, facecolor="none", edgecolor=INK, linewidth=1.3, zorder=4)
-    ax.annotate(f"wybrana: próg {thr(chosen['score_threshold'])}, min_hits {chosen['min_hits']}, max_age {chosen['max_age']}",
-                (chosen["v21_effort_ratio"], pct(chosen["MOTA"])), xytext=(10, 8), textcoords="offset points", fontsize=7)
+    cx, cy = chosen["v21_effort_ratio"], pct(chosen["MOTA"])
+    ax.scatter([cx], [cy], s=170, facecolor="none", edgecolor=INK, linewidth=1.8, zorder=4)
+    ax.annotate(f"wybrana {thr(chosen['score_threshold'])}/{chosen['min_hits']}/{chosen['max_age']}\n"
+                f"MOTA {num(cy, 2)} %, v2.1 {num(cx, 3)}",
+                (cx, cy), xytext=(28, 14), textcoords="offset points", fontsize=7.5, fontweight="bold",
+                arrowprops={"arrowstyle": "-", "color": INK, "lw": 0.9}, zorder=5)
     ax.set_xlabel("stosunek wysiłku v2.1 (mniej = lepiej)")
     ax.set_ylabel("MOTA [%]")
-    ax.set_ylim(30, 54)
     ax.legend(loc="center right", ncol=2)
     return fig
 
@@ -401,7 +410,8 @@ def posthoc_test_a_vs_c(R: Results):
     axes[0].set_yticks(y, seqs)
     axes[0].set_ylabel("sekwencja (test)")
     axes[0].invert_yaxis()
-    fig.supxlabel("niebieski = lepsza konfiguracja a, pomarańczowy = lepsza c (analiza post hoc)", fontsize=7.5, color=MUTED)
+    fig.supxlabel("niebieski = lepsza konfiguracja a, pomarańczowy = lepsza c (analiza po teście, nieużywana do wyboru)",
+                  fontsize=7.5, color=MUTED)
     return fig
 
 
@@ -499,70 +509,75 @@ def e8_effort_vs_tau_fix_smoothing(R: Results):
 
 
 FIGURES = [
-    Fig("e0_leakage_vs_seed_car", "Przeciek danych a rozrzut seedów (samochody)",
-        "Różnica AP40 samochodów między PointPillars trenowanym na pełnym `train` i na `train_clean` (seed 666), "
-        "obok różnicy dwóch seedów modelu clean (1 − 666), na 14 sekwencjach trackingu, których przejazdy są w pełnym "
-        "`train`, na 7 czystych sekwencjach i na KITTI val (AP R40 3D, poziom średni, `tools/test.py`). Na "
-        "sekwencjach trackingu: metryka repozytorium (AP40 bez filtra trudności, crop kamery). Odpowiednik "
+    Fig("e0_leakage_vs_seed_car", "Przeciek danych a rozrzut ziaren losowania (samochody)",
+        "Różnica AP40 samochodów między PointPillars trenowanym na pełnym zbiorze treningowym i na czystym (bez "
+        "przejazdów z sekwencji śledzenia; ziarno 666), obok różnicy dwóch ziaren modelu czystego (1 − 666), na 14 "
+        "sekwencjach śledzenia, których przejazdy są w pełnym zbiorze treningowym, na 7 czystych sekwencjach i na KITTI "
+        "val (AP R40 3D, poziom średni, oficjalny skrypt ewaluacji OpenPCDet). Na sekwencjach śledzenia: metryka "
+        "repozytorium (AP40 bez filtra trudności, przycięcie do pola widzenia kamery). Odpowiednik "
         "`figures/e0_leakage_vs_seed_car.pdf` (notebook `99_results_overview`).", e0_leakage_vs_seed_car),
     Fig("e1_car_ap40_distance", "AP samochodów wg odległości na KITTI val (E1)",
-        "AP40 3D i BEV samochodów w przedziałach odległości od LiDAR-u (0–20, 20–40, > 40 m), PointPillars clean, "
-        "seed 666 i seed 1, wrapper detektora systemu z cropem kamery, metryka repozytorium. Odpowiednik "
-        "`figures/e1_car_ap40_distance.pdf` (notebook `10_detectors`).", e1_car_ap40_distance),
+        "AP40 3D i BEV samochodów w przedziałach odległości od LiDAR-u (0–20, 20–40, > 40 m), PointPillars czysty, "
+        "ziarno 666 i ziarno 1, moduł detekcji systemu z przycięciem do pola widzenia kamery, metryka repozytorium. "
+        "Odpowiednik `figures/e1_car_ap40_distance.pdf` (notebook `10_detectors`).", e1_car_ap40_distance),
     Fig("e1_dev_mota_per_sequence", "MOTA na sekwencjach dev (E1)",
-        "MOTA na każdej z 11 sekwencji dev (podział v2), detektor PointPillars clean (słupki: seed 666, punkty: seed 1), "
-        "próg 0,5, tracker z parametrami sprzed ADR 0037 (max_age 3). Odpowiednik `figures/e1_dev_mota_per_sequence.pdf` "
+        "MOTA na każdej z 11 sekwencji dev, detektor PointPillars czysty (słupki: ziarno 666, punkty: ziarno 1), "
+        "próg 0,5, tracker z pierwotnymi parametrami (max_age 3). Odpowiednik `figures/e1_dev_mota_per_sequence.pdf` "
         "(notebook `20_tracking`).", e1_dev_mota_per_sequence),
     Fig("e3_threshold_effort_models", "Próg pewności a wysiłek i MOTA (E3)",
-        "Stosunek wysiłku według modeli v1, v2, v2.1 i MOTA w funkcji progu pewności detekcji (dev, tracker domyślny "
-        "0,5 / min_hits 3 / max_age 3); kółko = minimum. Próg 0,1 pominięty (MOTA −50,0 %, poza skalą). Odpowiednik "
+        "Stosunek wysiłku według modeli v1, v2, v2.1 i MOTA w funkcji progu pewności detekcji (dev, tracker wyjściowy "
+        "0,5/3/3); kółko = minimum. Próg 0,1 pominięty (MOTA −50,0 %, poza skalą). Odpowiednik "
         "`figures/e3_threshold_effort_models.pdf` (notebook `30_effort`).", e3_threshold_effort_models),
     Fig("e3_effort_vs_tau_fix", "Wysiłek a próg poprawki τ_fix (E3)",
-        "Konfiguracja c (próg 0,5, min_hits 3, max_age 3) na dev: liczba operacji ręcznie i z systemem (v2, v2.1) oraz ich "
-        "stosunek w funkcji przesunięcia τ_fix wszystkich klas naraz (domyślnie Car 0,7, Pedestrian i Cyclist 0,5). "
-        "Odpowiednik `figures/e3_effort_vs_tau_fix.pdf` (notebook `30_effort`).", e3_effort_vs_tau_fix),
+        "Konfiguracja c (0,5/3/3: próg, min_hits, max_age) na dev: liczba operacji ręcznie i z systemem (v2, v2.1) oraz "
+        "ich stosunek w funkcji przesunięcia τ_fix wszystkich klas naraz (wartości wyjściowe: Car 0,7, Pedestrian i "
+        "Cyclist 0,5). Odpowiednik `figures/e3_effort_vs_tau_fix.pdf` (notebook `30_effort`).", e3_effort_vs_tau_fix),
     Fig("e3_joint_grid", "Wspólna siatka próg × min_hits × max_age (E3)",
         "24 konfiguracje na dev: stosunek wysiłku v2.1 a MOTA, kolor i znacznik = próg pewności; szare pole = "
-        "tolerancja 2 % od minimum v2.1 z reguły wyboru (ADR 0034); obwiedziona = konfiguracja wybrana. Odpowiednik "
-        "`figures/e3_joint_grid.pdf` (notebook `30_effort`).", e3_joint_grid),
+        "tolerancja 2 % od minimum v2.1 z reguły wyboru; obwiedziona i podpisana = konfiguracja wybrana 0,6/3/5. "
+        "Zakresy osi z danych, widoczne wszystkie 24 punkty. Odpowiednik `figures/e3_joint_grid.pdf` "
+        "(notebook `30_effort`).", e3_joint_grid),
     Fig("e4_threshold_sweep", "Przegląd progów pewności dla pięciu detektorów (E4)",
         "MOTA i stosunek wysiłku v2.1 (wszystkie klasy i tylko Car) w funkcji progu pewności na 7 czystych "
-        "sekwencjach trackingu, tracker domyślny; kółko = najlepszy punkt krzywej (wyrocznia wybrana na danych "
+        "sekwencjach śledzenia, tracker wyjściowy; kółko = najlepszy punkt krzywej (wyrocznia wybrana na danych "
         "ewaluacyjnych, z sekwencją 0019 z podziału testowego; opisowo, nieużywane do wyboru). Odpowiednik "
         "`figures/e4_threshold_sweep.pdf` (notebook `10_detectors`).", e4_threshold_sweep),
     Fig("e5_warm_steps", "Czas kroków potoku na klatkę (E5)",
-        "Mediana czasu na klatkę w ciepłym procesie (dev, PointPillars clean, RTX 4070) dla kroków odczyt, detekcja, "
+        "Mediana czasu na klatkę w ciepłym procesie (dev, PointPillars czysty, RTX 4070) dla kroków odczyt, detekcja, "
         "śledzenie, eksport; wąsy = kwartyle Q1–Q3. Odpowiednik `figures/e5_warm_steps.pdf` (notebook "
         "`99_results_overview`).", e5_warm_steps),
     Fig("test_effort_vs_tau_fix", "Wysiłek a τ_fix na teście i dev (konfiguracja a)",
-        "Jedyny przebieg na podziale testowym (plan zamrożony, experiments-v2.10), konfiguracja a (0,6/3/5): stosunek "
+        "Jedyny przebieg na podziale testowym (plan zamrożony przed testem), konfiguracja a (0,6/3/5): stosunek "
         "wysiłku v2 i v2.1 oraz koszt względny (ręcznie i z systemem v2.1, względem kosztu ręcznego przy przesunięciu "
-        "0) w funkcji przesunięcia τ_fix; linia ciągła = test, przerywana = dev. Dev: przebieg siatki E3 po poprawce "
-        "parowania skanów z etykietami (ADR 0043; 0,6/3/5, clean_666, punkt przy przesunięciu 0 = `ecbfb4`), "
-        "nie część dev przebiegu testowego. Odpowiednik `figures/test_effort_vs_tau_fix.pdf` (notebook `30_effort`, "
-        "tam dev nadal z przebiegu testowego).", test_effort_vs_tau_fix),
-    Fig("posthoc_test_a_vs_c", "Analiza post hoc: konfiguracje a i c na sekwencjach testu",
-        "Analiza post hoc (niezarejestrowana wcześniej, nieużywana do żadnego wyboru): różnica wysiłku v2.1 (c − a) i "
-        "MOTA (a − c) na każdej z 10 sekwencji testu; niebieski = lepsza a, pomarańczowy = lepsza c. Odpowiednik "
+        "0) w funkcji przesunięcia τ_fix; linia ciągła = test (bez zmian), przerywana = dev. Dev: przeliczony przebieg "
+        "siatki E3 po poprawce parowania skanów z etykietami (0,6/3/5, PointPillars czysty, ziarno 666; punkt przy "
+        "przesunięciu 0 równy przebiegowi siatki tej konfiguracji), nie część dev przebiegu testowego. Odpowiednik "
+        "`figures/test_effort_vs_tau_fix.pdf` (notebook `30_effort`, tam dev nadal z przebiegu testowego).",
+        test_effort_vs_tau_fix),
+    Fig("posthoc_test_a_vs_c", "Analiza po teście (nieużywana do wyboru): konfiguracje a i c na sekwencjach testu",
+        "Analiza po teście (nieużywana do wyboru): różnica wysiłku v2.1 (c − a) i MOTA (a − c) na każdej z 10 "
+        "sekwencji testu; niebieski = lepsza a, pomarańczowy = lepsza c. Odpowiednik "
         "`figures/posthoc_test_a_vs_c.pdf` (notebook `99_results_overview`).", posthoc_test_a_vs_c),
     Fig("e6_car_bev_ap40_distance", "AP BEV samochodów wg odległości na nuScenes mini (E6)",
         "AP40 BEV samochodów w przedziałach odległości od LiDAR-u dla wszystkich sześciu detektorów trenowanych na "
-        "KITTI, bez strojenia, na klatkach kluczowych nuScenes v1.0-mini: punkty `aligned`, klin przedni ±39,75°, metryka "
-        "repozytorium (IoU 0,7). Pod przedziałem liczba obiektów GT (ta sama dla wszystkich modeli). Nowy wykres.",
-        e6_car_bev_ap40_distance),
+        "KITTI, bez strojenia, na klatkach kluczowych nuScenes v1.0-mini: punkty dopasowane do układu KITTI, klin "
+        "przedni ±39,75°, metryka repozytorium (IoU 0,7). Pod przedziałem liczba obiektów GT (ta sama dla wszystkich "
+        "modeli). Nowy wykres.", e6_car_bev_ap40_distance),
     Fig("e7_car_distance_effort_mota", "Wysiłek v2.1 i MOTA samochodów wg odległości na nuScenes mini (E7)",
         "Stosunek wysiłku v2.1 i MOTA dla samochodów w przedziałach odległości (0–20, 20–40, > 40 m) na nuScenes "
-        "v1.0-mini (klin przedni, `aligned`), PointPillars clean (seed 666), SECOND i PV-RCNN, konfiguracje a (0,6/3/5, "
-        "linia ciągła) i c (0,5/3/3, przerywana). Śledzenie na wszystkich klatkach 10 Hz, CLEAR MOT i wysiłek na "
-        "klatkach kluczowych 2 Hz: wysiłek nie jest wprost porównywalny z KITTI (ADR 0035). Opisowo, bez wyboru. "
-        "Nowy wykres.", e7_car_distance_effort_mota),
-    Fig("e8_effort_vs_tau_fix_smoothing", "Wysiłek v2.1 a τ_fix dla wariantów wygładzania (E8)",
-        "KITTI dev, detekcje clean_666 z cache E1, konfiguracje a i c: stosunek wysiłku v2.1 przy przesunięciu τ_fix "
-        "−0,1 / 0 / +0,1 dla czterech wariantów wygładzania śladów (etap 1, ADR 0036); dolny rząd: zmiana względem "
-        "wariantu bez wygładzania; kropkowana linia = próg −2 % reguły wyboru (dotyczy tylko konfiguracji a). Po poprawce "
-        "parowania skanów z etykietami (ADR 0043) regułę spełniają median_size i rts_median_size, wybrany byłby "
-        "rts_median_size; E8 zamknięty po etapie 1 (decyzja z 2026-12-10, podjęta na wyniku sprzed poprawki, gdy "
-        "żaden wariant nie spełniał reguły), test nieuruchamiany. Nowy wykres.", e8_effort_vs_tau_fix_smoothing),
+        "v1.0-mini (klin przedni, punkty dopasowane do układu KITTI), PointPillars czysty (ziarno 666), SECOND i "
+        "PV-RCNN, konfiguracje a (0,6/3/5, linia ciągła) i c (0,5/3/3, przerywana). Śledzenie na wszystkich klatkach "
+        "10 Hz, CLEAR MOT i wysiłek na klatkach kluczowych 2 Hz: wysiłek nie jest wprost porównywalny z KITTI. "
+        "Opisowo, bez wyboru. Nowy wykres.", e7_car_distance_effort_mota),
+    Fig("e8_effort_vs_tau_fix_smoothing",
+        "Analiza po teście (nieużywana do wyboru): wysiłek v2.1 a τ_fix dla wariantów wygładzania (E8)",
+        "Analiza po teście (nieużywana do wyboru). KITTI dev, detekcje PointPillars czysty (ziarno 666), konfiguracje "
+        "a i c: stosunek wysiłku v2.1 przy przesunięciu τ_fix −0,1 / 0 / +0,1 dla czterech wariantów wygładzania "
+        "śladów (etap 1); dolny rząd: zmiana względem wariantu bez wygładzania; kropkowana linia = próg −2 % reguły "
+        "wyboru (dotyczy tylko konfiguracji a). Po poprawce parowania skanów z etykietami regułę spełniają mediana "
+        "rozmiaru i RTS + mediana rozmiaru, wybrany byłby RTS + mediana rozmiaru; E8 zamknięty po etapie 1 (decyzja "
+        "z 2026-12-10, podjęta na wyniku sprzed poprawki, gdy żaden wariant nie spełniał reguły), test "
+        "nieuruchamiany. Nowy wykres.", e8_effort_vs_tau_fix_smoothing),
 ]
 
 
