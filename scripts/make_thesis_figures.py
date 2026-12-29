@@ -157,6 +157,10 @@ E3_GRID = "20261228-192725_e3_joint_grid_selection_4debfa"
 E5_RUN = "20261205-162355_timing_clean_666_aea19d"
 FINAL = "20261206-145141_final_test_d6bcdd"
 POSTHOC = "20261206-160807_posthoc_analysis_7067e8"
+# dev curve of configuration a after the scan-label pairing fix (ADR 0043): E3 grid reduced to 0.6/3/5 with the
+# tau_fix curve of the test plan; its grid run 9955e1 is identical to ecbfb4
+E3_DEV_CURVE_A = "20261229-165003_e3_joint_grid_selection_791efb"
+E3_GRID_A = "20261228-183746_e3_grid_thr0.6_mh3_ma5_ecbfb4"
 E8_RUN = "20261229-003501_e8_smoothing_stage1_0b3c24"   # ADR 0043 recomputation; the first run: 20261209-194121_..._65ff48
 
 
@@ -351,7 +355,12 @@ def e5_warm_steps(R: Results):
 
 
 def test_effort_vs_tau_fix(R: Results):
-    C = R.run("TEST", FINAL)["metrics"]["tau_fix_curve"]
+    C = {"test": R.run("TEST", FINAL)["metrics"]["tau_fix_curve"]["test"],          # test: unchanged
+         "dev": R.run("E3", E3_DEV_CURVE_A)["metrics"]["tau_fix_curve"]}         # dev: recomputed (ADR 0043)
+    g = R.run("E3", E3_GRID_A)["metrics"]
+    c0 = next(c for c in C["dev"] if c["tau_fix_shift"] == 0)
+    assert (c0["ratio_v2"], c0["ratio_v21"], c0["manual_keys"]) == (g["pooled_effort_v2"]["effort_ratio"],
+        g["pooled_effort_v21"]["effort_ratio"], g["pooled_effort_v21"]["n_manual_keys"]), "dev curve != ecbfb4"
     fig, axes = figure(7.5, 1, 2)
     for part, ls, mfc in (("test", "-", None), ("dev", "--", "white")):
         x = [c["tau_fix_shift"] for c in C[part]]
@@ -528,8 +537,10 @@ FIGURES = [
     Fig("test_effort_vs_tau_fix", "Wysiłek a τ_fix na teście i dev (konfiguracja a)",
         "Jedyny przebieg na podziale testowym (plan zamrożony, experiments-v2.10), konfiguracja a (0,6/3/5): stosunek "
         "wysiłku v2 i v2.1 oraz koszt względny (ręcznie i z systemem v2.1, względem kosztu ręcznego przy przesunięciu "
-        "0) w funkcji przesunięcia τ_fix; linia ciągła = test, przerywana = dev. Odpowiednik "
-        "`figures/test_effort_vs_tau_fix.pdf` (notebook `30_effort`).", test_effort_vs_tau_fix),
+        "0) w funkcji przesunięcia τ_fix; linia ciągła = test, przerywana = dev. Dev: przebieg siatki E3 po poprawce "
+        "parowania skanów z etykietami (ADR 0043; 0,6/3/5, clean_666, punkt przy przesunięciu 0 = `ecbfb4`), "
+        "nie część dev przebiegu testowego. Odpowiednik `figures/test_effort_vs_tau_fix.pdf` (notebook `30_effort`, "
+        "tam dev nadal z przebiegu testowego).", test_effort_vs_tau_fix),
     Fig("posthoc_test_a_vs_c", "Analiza post hoc: konfiguracje a i c na sekwencjach testu",
         "Analiza post hoc (niezarejestrowana wcześniej, nieużywana do żadnego wyboru): różnica wysiłku v2.1 (c − a) i "
         "MOTA (a − c) na każdej z 10 sekwencji testu; niebieski = lepsza a, pomarańczowy = lepsza c. Odpowiednik "

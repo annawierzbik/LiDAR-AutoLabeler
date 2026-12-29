@@ -145,6 +145,10 @@ the tables).
   (`run_e3_joint_grid` with `model=clean_1` and the grid reduced to 0.6 / 3 / 5, CPU, E1 cache of
   clean_1; code `941673e`, which differs from `fe99def` only in `run_adr0043_compare.py` and
   `scripts/make_thesis_figures.py`, neither used by the grid). Tag `experiments-v2.16`.
+* `figures/thesis/test_effort_vs_tau_fix.pdf` (user request, 2026-12-29): the dev line comes from
+  `20261229-165003_e3_joint_grid_selection_791efb` (E3 grid reduced to 0.6 / 3 / 5 clean_666 with the
+  tau_fix curve of the test plan, code `5a6cbaa`; its grid run `9955e1` is identical to `ecbfb4`, the
+  point at shift 0 is checked against `ecbfb4` in the script); the test line is unchanged. No new tag.
 * E0 `daa199` / `c62091`: not recomputed, the description below suffices (decision of the user, 2026-12-29).
 * `tables/` and `figures/thesis/` regenerated (notebooks 10, 20, 30, 99 executed and saved; run ids in
   the notebooks and in `scripts/make_thesis_figures.py` point at the new runs; the E8 figure reads a

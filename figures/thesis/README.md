@@ -86,9 +86,11 @@ Pliki wyników:
 
 ## `test_effort_vs_tau_fix.pdf` – Wysiłek a τ_fix na teście i dev (konfiguracja a)
 
-Jedyny przebieg na podziale testowym (plan zamrożony, experiments-v2.10), konfiguracja a (0,6/3/5): stosunek wysiłku v2 i v2.1 oraz koszt względny (ręcznie i z systemem v2.1, względem kosztu ręcznego przy przesunięciu 0) w funkcji przesunięcia τ_fix; linia ciągła = test, przerywana = dev. Odpowiednik `figures/test_effort_vs_tau_fix.pdf` (notebook `30_effort`).
+Jedyny przebieg na podziale testowym (plan zamrożony, experiments-v2.10), konfiguracja a (0,6/3/5): stosunek wysiłku v2 i v2.1 oraz koszt względny (ręcznie i z systemem v2.1, względem kosztu ręcznego przy przesunięciu 0) w funkcji przesunięcia τ_fix; linia ciągła = test, przerywana = dev. Dev: przebieg siatki E3 po poprawce parowania skanów z etykietami (ADR 0043; 0,6/3/5, clean_666, punkt przy przesunięciu 0 = `ecbfb4`), nie część dev przebiegu testowego. Odpowiednik `figures/test_effort_vs_tau_fix.pdf` (notebook `30_effort`, tam dev nadal z przebiegu testowego).
 
 Pliki wyników:
+* `results/E3/20261228-183746_e3_grid_thr0.6_mh3_ma5_ecbfb4.json`
+* `results/E3/20261229-165003_e3_joint_grid_selection_791efb.json`
 * `results/TEST/20261206-145141_final_test_d6bcdd.json`
 
 ## `posthoc_test_a_vs_c.pdf` – Analiza post hoc: konfiguracje a i c na sekwencjach testu
