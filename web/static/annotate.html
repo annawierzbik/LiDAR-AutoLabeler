@@ -4,17 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annotate - LiDAR AutoLabeler</title>
-<link href="/static/vendor/schibsted-grotesk/font.css" rel="stylesheet">
+<link href="/static/theme.css" rel="stylesheet">
 <style>
-  :root {
-    --bg:#0a0d10; --panel:#12161b; --raised:#1a2027; --raised-hover:#222a33; --line:#242d36; --line-strong:#3a4753;
-    --text:#dde4ea; --muted:#7f8c99;
-    --good:#2f7d3a; --good-bg:#12261a; --good-text:#c4f5ca; --bad:#9c3a3a; --bad-bg:#2a1517; --bad-text:#ffc9c9;
-    font-family:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-size:13.5px; line-height:1.45; font-variant-numeric:tabular-nums; }
-  button, select, input { font:inherit; color:inherit; }
+  html, body { height:100%; font-size:14px; line-height:1.45; }
 
   #app { display:grid; grid-template-columns:minmax(0, 1fr) 344px; height:100%; }
   #stage { display:grid; grid-template-rows:minmax(0, 1fr) auto; min-width:0; min-height:0; }
@@ -22,87 +14,105 @@
   /* ------------------------------------------------------------------ 3D view */
   #view { position:relative; min-height:0; overflow:hidden; user-select:none; -webkit-user-select:none; }
   #view canvas { display:block; width:100%; height:100%; }
-  #hud { position:absolute; left:16px; top:14px; pointer-events:none; text-shadow:0 1px 3px #000; }
-  #hud .seq { font-size:15px; font-weight:600; }
+  #hud { position:absolute; left:16px; top:14px; max-width:calc(100% - 600px); min-width:240px; pointer-events:none; text-shadow:0 1px 3px #000; }
+  #hud .seq { font-size:16px; font-weight:600; }
   #hud .sub { color:var(--muted); }
   #hud #empty { margin-top:8px; color:var(--text); }
-  #tools { position:absolute; right:12px; top:12px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;
-           background:rgba(10,13,16,.78); border:1px solid var(--line); border-radius:7px; padding:6px; }
-  #tools label { display:flex; align-items:center; gap:6px; color:var(--muted); padding:0 6px; cursor:pointer; }
+  #tools { position:absolute; right:12px; top:12px; display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;
+           background:rgba(15,23,42,.88); border:1px solid var(--line); border-radius:8px; padding:4px; }
+  #tools label { display:flex; align-items:center; gap:6px; color:var(--muted); padding:0 8px; min-height:32px; cursor:pointer; }
   #tools input[type=range] { width:84px; accent-color:var(--text); }
   #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-  .tag { position:absolute; left:0; top:0; padding:1px 6px; font-size:12px; font-weight:500; background:rgba(10,13,16,.82);
-         border-left:3px solid var(--c, #888); border-radius:3px; white-space:nowrap; will-change:transform; }
-  .tag.sel { background:#fff; color:#0a0d10; }
-  #toast { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); background:#000d; border:1px solid var(--line-strong);
-           padding:7px 14px; border-radius:6px; display:none; max-width:80%; }
+  .tag { position:absolute; left:0; top:0; padding:1px 6px; font-size:13px; font-weight:600; background:rgba(15,23,42,.86); color:var(--text);
+         border-left:4px solid var(--c, var(--cls-other)); border-radius:3px; white-space:nowrap; will-change:transform; }
+  .tag.sel { background:#F8FAFC; color:var(--on-solid); }
+  .tag.hint { border-left-style:dashed; }
+  .tag.rej { opacity:.6; text-decoration:line-through; }
+  #toast { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); background:rgba(15,23,42,.95); border:1px solid var(--line-strong);
+           padding:8px 16px; border-radius:6px; display:none; max-width:80%; }
+
+  /* legend of the 3D encoding: colour = class, line style = status (docs/adr/0044) */
+  #legend { position:absolute; left:12px; bottom:12px; background:rgba(15,23,42,.9); border:1px solid var(--line); border-radius:8px;
+            padding:8px 12px 10px; font-size:14px; line-height:1.35; display:grid; grid-template-columns:auto auto; gap:2px 20px; pointer-events:none; }
+  #legend[hidden] { display:none; }
+  #legend h3 { grid-column:span 1; margin:0 0 2px; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  #legend .col { display:grid; gap:3px; align-content:start; }
+  #legend .it { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  #legend svg { flex:none; }
 
   /* ---------------------------------------------------------------- transport */
-  #transport { border-top:1px solid var(--line); background:var(--panel); padding:10px 14px 8px; display:grid; gap:8px; }
+  #transport { border-top:1px solid var(--line); background:var(--panel); padding:8px 16px; display:grid; gap:8px; }
   #transport .top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   #transport .spacer { flex:1; }
   #strip-wrap { position:relative; }
-  #strip { display:block; width:100%; height:38px; border-radius:4px; background:#0e1216; cursor:pointer; touch-action:none; }
-  #tip { position:absolute; bottom:44px; transform:translateX(-50%); background:#000d; border:1px solid var(--line-strong); padding:2px 8px;
+  #strip { display:block; width:100%; height:36px; border-radius:4px; background:var(--bg); cursor:pointer; touch-action:none; }
+  #tip { position:absolute; bottom:44px; transform:translateX(-50%); background:rgba(15,23,42,.95); border:1px solid var(--line-strong); padding:2px 8px;
          border-radius:4px; font-size:12px; white-space:nowrap; pointer-events:none; display:none; }
-  .key-legend { display:flex; gap:14px; color:var(--muted); font-size:12px; }
+  .key-legend { display:flex; gap:16px; color:var(--muted); font-size:13px; }
   .key-legend span { display:inline-flex; align-items:center; gap:6px; }
-  .sw { width:10px; height:10px; border-radius:2px; flex:none; display:inline-block; }
+  .sw { width:14px; height:12px; border-radius:2px; flex:none; display:inline-block; }
+  .sw.review { background:repeating-linear-gradient(135deg, #94A3B8 0 2px, #334155 2px 5px); }
+  .sw.done { background:var(--good); }
+  .sw.none { background:var(--panel); box-shadow:inset 0 0 0 1px var(--line-strong); }
 
   /* -------------------------------------------------------------------- panel */
   #panel { background:var(--panel); border-left:1px solid var(--line); overflow:auto; display:flex; flex-direction:column; min-height:0; }
-  #panel > section { padding:14px 16px; border-bottom:1px solid var(--line); }
+  #panel > section { padding:12px 16px; border-bottom:1px solid var(--line); }
   #panel > section:last-child { border-bottom:0; }
-  h1 { font-size:16px; font-weight:700; margin:0; letter-spacing:.01em; }
-  h2 { font-size:13px; font-weight:600; margin:0 0 8px; }
+  h1 { font-size:16px; font-weight:700; margin:0; }
+  h2 { font-size:14px; font-weight:600; margin:0 0 8px; }
   .muted { color:var(--muted); }
   .small { font-size:12px; }
-  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   #save { margin-top:2px; font-size:12px; color:var(--muted); }
   #save.err { color:var(--bad-text); }
 
-  button { background:var(--raised); border:1px solid var(--line); border-radius:5px; padding:6px 10px; cursor:pointer;
+  button { background:var(--raised); border:1px solid var(--line-strong); border-radius:6px; padding:6px 10px; min-height:32px; cursor:pointer;
            display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-  button:hover { background:var(--raised-hover); border-color:var(--line-strong); }
-  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
-  button.accept { background:var(--good-bg); border-color:var(--good); color:var(--good-text); padding:9px 10px; font-weight:600; }
-  button.reject { background:var(--bad-bg); border-color:var(--bad); color:var(--bad-text); padding:9px 10px; font-weight:600; }
-  button.accept:hover { background:#173322; } button.reject:hover { background:#361a1d; }
+  button:hover { background:var(--raised-hover); }
+  button:disabled { opacity:.5; cursor:default; }
+  /* accept / reject: solid with dark text (white on #22C55E fails contrast); track variants outlined */
+  button.accept, button.reject { color:var(--on-solid); padding:8px 10px; font-weight:600; min-height:40px; }
+  button.accept { background:var(--good); border-color:var(--good); } button.accept:hover { background:var(--good-hover); border-color:var(--good-hover); }
+  button.reject { background:var(--bad); border-color:var(--bad); } button.reject:hover { background:var(--bad-hover); border-color:var(--bad-hover); }
+  button.accept-o { border-color:var(--good); color:var(--good-text); } button.reject-o { border-color:var(--bad); color:var(--bad-text); }
   button.quiet { background:transparent; }
-  kbd { font:inherit; font-size:11px; color:var(--muted); background:#0e1216; border:1px solid var(--line); border-radius:3px; padding:0 5px; line-height:1.5; }
-  button.accept kbd, button.reject kbd { color:inherit; opacity:.75; }
+  kbd { font-size:12px; color:#CBD5E1; background:var(--bg); border:1px solid var(--line); border-radius:3px; padding:0 5px; line-height:1.5; }
+  button.accept kbd, button.reject kbd { color:var(--on-solid); background:rgba(15,23,42,.12); border-color:rgba(15,23,42,.35); }
 
   .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:8px 0 10px; }
-  .bar > div { height:100%; width:0; background:#46b85a; transition:width .2s; }
-  .counts { display:grid; grid-template-columns:1fr 1fr; gap:3px 14px; }
-  .counts div { display:flex; align-items:center; gap:7px; }
+  .bar > div { height:100%; width:0; background:var(--good); transition:width var(--t); }
+  .counts { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; }
+  .counts div { display:flex; align-items:center; gap:8px; }
   .counts b { margin-left:auto; font-weight:600; }
-  .chip { width:10px; height:10px; border-radius:50%; flex:none; }
+  .chip { width:12px; height:12px; border-radius:3px; flex:none; }
+  .chip.hint { background:transparent !important; border:2px dashed var(--hint); border-radius:50%; }
+  svg.st { flex:none; }
 
-  .facts { display:grid; grid-template-columns:auto 1fr; gap:3px 14px; margin:10px 0 0; }
+  .facts { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; margin:8px 0 0; }
   .facts dt { color:var(--muted); } .facts dd { margin:0; }
-  .status-pill { display:inline-flex; align-items:center; gap:6px; }
+  .status-pill { display:inline-flex; align-items:center; gap:8px; }
 
-  select { background:var(--raised); border:1px solid var(--line); border-radius:5px; padding:5px 8px; }
-  #list { display:flex; flex-direction:column; gap:1px; max-height:230px; overflow:auto; margin:0 -6px; }
-  .item { display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:5px; cursor:pointer; border:1px solid transparent; }
+  select { background:var(--field); border:1px solid var(--line-strong); border-radius:6px; padding:4px 8px; min-height:32px; }
+  #list { display:flex; flex-direction:column; gap:2px; max-height:240px; overflow:auto; margin:0 -6px; }
+  .item { display:flex; align-items:center; gap:8px; padding:4px 6px; min-height:32px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
   .item:hover { background:var(--raised); } .item.sel { border-color:var(--text); background:var(--raised); }
-  .item .r { margin-left:auto; color:var(--muted); }
-  details summary { cursor:pointer; font-weight:600; padding:2px 0; }
+  .item.rej > span:not(.r) { color:var(--muted); text-decoration:line-through; }
+  .item .r { margin-left:auto; color:var(--muted); display:inline-flex; align-items:center; gap:6px; }
+  details summary { cursor:pointer; font-weight:600; padding:4px 0; }
   .exp { display:grid; gap:10px; margin-top:10px; }
   .check { display:flex; align-items:flex-start; gap:8px; cursor:pointer; }
   .check input { margin-top:3px; }
-  a.btn { background:var(--raised); border:1px solid var(--line); border-radius:5px; padding:8px 10px; text-align:center; color:var(--text);
+  input[type=checkbox] { width:16px; height:16px; accent-color:var(--good); }
+  a.btn { background:var(--raised); border:1px solid var(--line-strong); border-radius:6px; padding:8px 10px; text-align:center; color:var(--text);
           text-decoration:none; font-weight:600; }
-  a.btn:hover { background:var(--raised-hover); border-color:var(--line-strong); }
-  a.btn:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+  a.btn:hover { background:var(--raised-hover); }
   a.btn[aria-disabled=true] { opacity:.45; pointer-events:none; }
-  .keys { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin-top:10px; font-size:12.5px; color:var(--muted); }
+  .keys { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin-top:10px; font-size:13px; color:var(--muted); }
   .keys span:nth-child(odd) { color:var(--text); white-space:nowrap; }
 
   @media (max-width:900px) { #app { grid-template-columns:1fr; grid-template-rows:minmax(0, 62%) minmax(0, 38%); } #panel { border-left:0; border-top:1px solid var(--line); } }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
@@ -116,8 +126,10 @@
         <button id="v-reset" title="Back to the default view (0)">Reset view</button>
         <label>Points <input type="range" id="psize" min="0.02" max="0.2" step="0.01" aria-label="Point size"></label>
         <label><input type="checkbox" id="lbl"> Labels</label>
+        <label><input type="checkbox" id="leg"> Legend</label>
       </div>
       <div id="labels"></div>
+      <div id="legend" aria-label="Legend of the 3D view"></div>
       <div id="toast" role="status"></div>
     </div>
     <div id="transport">
@@ -128,9 +140,9 @@
         <button data-a="next_pending" title="N">Next to review <kbd>N</kbd></button>
         <span class="spacer"></span>
         <div class="key-legend" aria-hidden="true">
-          <span><i class="sw" style="background:#ffa600"></i>to review</span>
-          <span><i class="sw" style="background:#46b85a"></i>reviewed</span>
-          <span><i class="sw" style="background:#1d252d"></i>no boxes</span>
+          <span><i class="sw review"></i>to review</span>
+          <span><i class="sw done"></i>reviewed</span>
+          <span><i class="sw none"></i>no boxes</span>
         </div>
       </div>
       <div id="strip-wrap">
@@ -162,8 +174,8 @@
       <div class="grid2">
         <button class="accept" data-a="accept" title="A or Enter">Accept <kbd>A</kbd></button>
         <button class="reject" data-a="reject" title="R or Delete">Reject <kbd>R</kbd></button>
-        <button data-a="accept_track" title="T">Accept track <kbd>T</kbd></button>
-        <button data-a="reject_track" title="X">Reject track <kbd>X</kbd></button>
+        <button class="accept-o" data-a="accept_track" title="T">Accept track <kbd>T</kbd></button>
+        <button class="reject-o" data-a="reject_track" title="X">Reject track <kbd>X</kbd></button>
         <button data-a="undo" title="Z">Undo <kbd>Z</kbd></button>
         <button data-a="redo" title="Y">Redo <kbd>Y</kbd></button>
         <button data-a="add" title="B">Add box <kbd>B</kbd></button>
@@ -241,15 +253,29 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { api as call, getJson, postJson, loggedIn, toLogin } from '/static/client.js';
 
-const COLORS = { pending:0xffa600, accepted:0x40ff40, edited:0x33e6ff, manual:0xff4dff, interpolated:0xbf8cff, rejected:0x8c2626 };
-const SELECTED = 0xffffff;
-// hints (docs/adr/0041): a column in the colour of the suggested class, never a box
-const HINT_COLORS = { Car:0x4da3ff, Pedestrian:0xffe14d, Cyclist:0x4dffc3 };
+// 3D encoding (docs/adr/0044): colour = class, line style = status, selection = thicker line on a light
+// outline. Colours come from the tokens in theme.css; hints (docs/adr/0041) are amber, a colour no class uses.
+const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const CLASS_COLORS = { Car: tok('--cls-car'), Pedestrian: tok('--cls-ped'), Cyclist: tok('--cls-cyc') };
+const OTHER_COLOR = tok('--cls-other'), HINT_COLOR = tok('--hint'), HALO = '#F8FAFC', TEXT = tok('--text');
+const classColor = label => CLASS_COLORS[label] || OTHER_COLOR;
+// line width in CSS px, dashes in metres (world units, so a dash keeps its length on screen as the box does)
+const LINE = { width: 2.5, selWidth: 3.5, haloWidth: 5.5 };
+const STATUS_STYLE = {
+  pending:      { dash: [0.45, 0.3], opacity: 1 },      // proposal: long dashes
+  interpolated: { dash: [0.12, 0.18], opacity: 1 },     // interpolated: short dashes
+  accepted:     { opacity: 1 }, edited: { opacity: 1 }, manual: { opacity: 1 },   // decided: solid
+  rejected:     { opacity: 0.35, width: 1.5 },          // rejected: thin and faint
+};
+const HINT_STYLE = { dash: [0.2, 0.15], opacity: 1 };
+// the same styles as SVG samples (px) for the legend, the counts and the box list
+const SAMPLE = { pending: '7 4', interpolated: '2 3', hint: '5 3.5' };
 const HINT_RADIUS = 0.4;
-const MARK_COLORS = ['#1d252d', '#ffa600', '#46b85a'];   // frame_marks: 0 no boxes, 1 to review, 2 reviewed
-const hex = n => '#' + n.toString(16).padStart(6, '0');
 const KEYS = {
   ArrowRight:'next', ArrowLeft:'prev', n:'next_pending', Tab:'select_next', ']':'select_next', '[':'select_prev',
   a:'accept', Enter:'accept', r:'reject', Delete:'reject', Backspace:'reject', t:'accept_track', x:'reject_track',
@@ -275,7 +301,7 @@ view.insertBefore(renderer.domElement, view.firstChild);
 addEventListener('contextmenu', e => { if (!e.target.closest('input, select, textarea')) e.preventDefault(); }, true);
 view.addEventListener('auxclick', e => e.preventDefault());
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0d10);
+scene.background = new THREE.Color(tok('--bg'));
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);               // LiDAR frame: x forward, y left, z up
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
 camera.up.set(0, 0, 1);
@@ -283,7 +309,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 const DEFAULT_VIEW = { pos:[-14, 0, 22], target:[14, 0, 0] };
 function setView(pos, target) { camera.position.set(...pos); controls.target.set(...target); controls.update(); }
 setView(DEFAULT_VIEW.pos, DEFAULT_VIEW.target);
-const grid = new THREE.GridHelper(80, 16, 0x26303a, 0x171d24);
+const grid = new THREE.GridHelper(80, 16, 0x334155, 0x1e293b);
 grid.rotateX(Math.PI / 2); grid.position.set(20, 0, -1.73);   // road level in KITTI
 scene.add(grid);
 
@@ -295,9 +321,11 @@ scene.add(boxGroup);
 let pointsToken = 0, playing = false, timer = null, pointSize = +store.get('pointSize', '0.06'), labelsOn = store.get('labels', '1') === '1';
 let tags = [];
 
+let lineMats = [];                       // LineMaterial needs the viewport size for its pixel widths
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+  for (const m of lineMats) m.resolution.set(w, h);
 }
 new ResizeObserver(resize).observe(view); resize();
 
@@ -481,9 +509,10 @@ async function loadPoints(frame) {
   const buf = await (await api(API + '/points/' + frame)).arrayBuffer();
   if (token !== pointsToken) return;                   // a newer frame was requested meanwhile
   const pos = new Float32Array(buf), n = pos.length / 3, col = new Float32Array(n * 3), c = new THREE.Color();
-  for (let i = 0; i < n; i++) {                        // colour by height: blue (low) -> yellow (high)
-    const t = Math.min(1, Math.max(0, (pos[3 * i + 2] + 2) / 4));
-    c.setHSL(0.62 - 0.5 * t, 0.8, 0.35 + 0.3 * t);
+  const lo = new THREE.Color('#7A8BA3'), hi = new THREE.Color('#C3CDDB');
+  for (let i = 0; i < n; i++) {                        // neutral slate by height: darker low, lighter high (docs/adr/0044)
+    const t = Math.min(1, Math.max(0, (pos[3 * i + 2] + 2) / 3));
+    c.copy(lo).lerp(hi, t);
     col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b;
   }
   const g = new THREE.BufferGeometry();
@@ -497,38 +526,55 @@ async function loadPoints(frame) {
 }
 
 // ---------------------------------------------------------------------- boxes
-const unitEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
-const frontCross = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
-  [0.5,-0.5,-0.5, 0.5,0.5,0.5,  0.5,0.5,-0.5, 0.5,-0.5,0.5], 3));   // cross on the +x face = heading
+const UNIT_EDGES = Array.from(new THREE.EdgesGeometry(unitBox).getAttribute('position').array);
+const FRONT_CROSS = [0.5,-0.5,-0.5, 0.5,0.5,0.5,  0.5,0.5,-0.5, 0.5,-0.5,0.5];   // cross on the +x face = heading
+const BOX_SEGMENTS = UNIT_EDGES.concat(FRONT_CROSS);
 const unitColumn = new THREE.CylinderGeometry(HINT_RADIUS, HINT_RADIUS, 1, 24, 1, true).rotateX(Math.PI / 2);   // axis = z
-const columnEdges = (() => {             // the two rims and four vertical lines, drawn dashed
+const COLUMN_SEGMENTS = (() => {         // the two rims and four vertical lines of a unit-height column
   const p = [];
   for (const z of [-0.5, 0.5]) for (let k = 0; k < 24; k++) {
     const a0 = k / 24 * 2 * Math.PI, a1 = (k + 1) / 24 * 2 * Math.PI;
     p.push(HINT_RADIUS * Math.cos(a0), HINT_RADIUS * Math.sin(a0), z, HINT_RADIUS * Math.cos(a1), HINT_RADIUS * Math.sin(a1), z);
   }
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; p.push(HINT_RADIUS * Math.cos(a), HINT_RADIUS * Math.sin(a), -0.5, HINT_RADIUS * Math.cos(a), HINT_RADIUS * Math.sin(a), 0.5); }
-  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  return p;
 })();
 const groundRing = new THREE.RingGeometry(HINT_RADIUS * 1.6, HINT_RADIUS * 2, 32);
 
+// wide line segments (pixel width, optionally dashed in metres); `seg` = unit segments scaled by `size`
+function wideLines(seg, size, { color, width, dash, opacity = 1, order = 2 }) {
+  const p = seg.map((v, k) => v * size[k % 3]);
+  const g = new LineSegmentsGeometry().setPositions(p);
+  const m = new LineMaterial({ color, linewidth: width, worldUnits: false, dashed: !!dash, dashSize: dash ? dash[0] : 1,
+                               gapSize: dash ? dash[1] : 1, transparent: opacity < 1, opacity, depthWrite: opacity === 1 && order > 1 });
+  m.resolution.set(view.clientWidth, view.clientHeight);
+  lineMats.push(m);
+  const line = new LineSegments2(g, m);
+  line.computeLineDistances(); line.renderOrder = order; line.userData.ownGeometry = true;
+  return line;
+}
+// a style's outline: selected = light outline under a thicker line in the same colour and dash
+function outline(group, seg, size, color, style, sel) {
+  if (sel) group.add(wideLines(seg, size, { color: HALO, width: LINE.haloWidth, order: 1 }));
+  group.add(wideLines(seg, size, { color, width: sel ? LINE.selWidth : (style.width ?? LINE.width), dash: style.dash, opacity: style.opacity }));
+}
+
 function drawHints() {
   for (const h of shownHints()) {
-    const sel = h.id === ui.selHint, color = HINT_COLORS[h.label] ?? 0xcccccc;
+    const sel = h.id === ui.selHint;
     const g = new THREE.Group();
     g.position.set(h.x, h.y, h.z);
-    const col = new THREE.Mesh(unitColumn, new THREE.MeshBasicMaterial({ color, transparent:true, opacity: sel ? 0.55 : 0.25, depthWrite:false, side:THREE.DoubleSide }));
+    const col = new THREE.Mesh(unitColumn, new THREE.MeshBasicMaterial({ color: HINT_COLOR, transparent:true, opacity: sel ? 0.3 : 0.12, depthWrite:false, side:THREE.DoubleSide }));
     col.scale.set(1, 1, h.dz); col.userData.hint = h.id; g.add(col); pickables.push(col);
-    const edge = new THREE.LineSegments(columnEdges, new THREE.LineDashedMaterial({ color, dashSize:0.15, gapSize:0.1 }));
-    edge.scale.set(1, 1, h.dz); edge.computeLineDistances(); g.add(edge);
+    outline(g, COLUMN_SEGMENTS, [1, 1, h.dz], HINT_COLOR, HINT_STYLE, sel);
     if (sel) {
-      const ring = new THREE.Mesh(groundRing, new THREE.MeshBasicMaterial({ color, transparent:true, opacity:0.9, side:THREE.DoubleSide }));
+      const ring = new THREE.Mesh(groundRing, new THREE.MeshBasicMaterial({ color: HINT_COLOR, transparent:true, opacity:0.9, side:THREE.DoubleSide }));
       ring.position.z = -h.dz / 2; g.add(ring);
     }
     boxGroup.add(g);
-    const tag = el('div', 'tag' + (sel ? ' sel' : ''), `hint ${h.label}`);
-    tag.style.setProperty('--c', hex(color));
+    const tag = el('div', 'tag hint' + (sel ? ' sel' : ''), `hint ${h.label}`);
+    tag.style.setProperty('--c', HINT_COLOR);
     tag.style.display = labelsOn ? '' : 'none';
     $('labels').appendChild(tag);
     tags.push({ el: tag, pos: new THREE.Vector3(h.x, h.y, h.z + h.dz / 2) });
@@ -536,26 +582,71 @@ function drawHints() {
 }
 
 function drawBoxes() {
-  for (const ch of [...boxGroup.children]) { boxGroup.remove(ch); ch.traverse(o => o.material && o.material.dispose && o.material.dispose()); }
-  pickables = []; tags = []; $('labels').replaceChildren();
+  for (const ch of [...boxGroup.children]) {
+    boxGroup.remove(ch);
+    ch.traverse(o => { if (o.material && o.material.dispose) o.material.dispose(); if (o.userData.ownGeometry) o.geometry.dispose(); });
+  }
+  pickables = []; tags = []; lineMats = []; $('labels').replaceChildren();
   for (const a of visibleBoxes()) {
-    const sel = a.i === ui.selected;
-    const color = sel ? SELECTED : COLORS[a.status];
+    const sel = a.i === ui.selected, color = classColor(a.label), style = STATUS_STYLE[a.status] || STATUS_STYLE.pending;
     const g = new THREE.Group();
-    g.position.set(a.x, a.y, a.z); g.rotation.z = a.heading; g.scale.set(a.dx, a.dy, a.dz);
-    g.add(new THREE.LineSegments(unitEdges, new THREE.LineBasicMaterial({ color })));
-    g.add(new THREE.LineSegments(frontCross, new THREE.LineBasicMaterial({ color })));
-    const fill = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color, transparent:true, opacity: sel ? 0.28 : 0.08, depthWrite:false }));
-    fill.userData.index = a.i; g.add(fill); pickables.push(fill);
+    g.position.set(a.x, a.y, a.z); g.rotation.z = a.heading;
+    outline(g, BOX_SEGMENTS, [a.dx, a.dy, a.dz], color, style, sel);
+    const fill = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color, transparent:true, depthWrite:false,
+      opacity: sel ? 0.16 : a.status === 'rejected' ? 0.02 : 0.06 }));
+    fill.scale.set(a.dx, a.dy, a.dz); fill.userData.index = a.i; g.add(fill); pickables.push(fill);
     boxGroup.add(g);
 
-    const tag = el('div', 'tag' + (sel ? ' sel' : ''), `${a.track_id != null ? '#' + a.track_id + ' ' : ''}${a.label}`);
-    tag.style.setProperty('--c', hex(COLORS[a.status]));
+    const tag = el('div', 'tag' + (sel ? ' sel' : '') + (a.status === 'rejected' ? ' rej' : ''),
+                   `${a.track_id != null ? '#' + a.track_id + ' ' : ''}${a.label}`);
+    tag.style.setProperty('--c', color);
     tag.style.display = labelsOn ? '' : 'none';
     $('labels').appendChild(tag);
     tags.push({ el: tag, pos: new THREE.Vector3(a.x, a.y, a.z + a.dz / 2) });
   }
   drawHints();
+}
+
+// ------------------------------------------------------------------- samples
+// small SVG line samples drawn like the 3D lines: legend, counts, box list, inspector
+const NS = 'http://www.w3.org/2000/svg';
+function lineSample(layers, w = 30, h = 12) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('class', 'st'); svg.setAttribute('aria-hidden', 'true');
+  for (const L of layers) {
+    const ln = document.createElementNS(NS, 'line');
+    for (const [k, v] of Object.entries({ x1: 1, y1: h / 2, x2: w - 1, y2: h / 2, stroke: L.color, 'stroke-width': L.width,
+                                          'stroke-dasharray': L.dash || 'none', 'stroke-opacity': L.opacity ?? 1 })) ln.setAttribute(k, v);
+    svg.appendChild(ln);
+  }
+  return svg;
+}
+const statusSample = (status, color = TEXT, w = 30) => {
+  const st = STATUS_STYLE[status] || {};
+  return lineSample([{ color, width: st.width ?? LINE.width, dash: SAMPLE[status], opacity: st.opacity }], w);
+};
+
+const LEGEND_STATUS = [
+  [['pending'], 'proposal, to review'], [['interpolated'], 'interpolated, to review'],
+  [['accepted'], 'accepted, edited, manual'], [['rejected'], 'rejected'],
+];
+function buildLegend(classes) {
+  const lg = $('legend'); lg.replaceChildren();
+  const col1 = el('div', 'col'), col2 = el('div', 'col');
+  col1.append(el('h3', null, 'Colour: class'));
+  for (const c of classes) {
+    const it = el('div', 'it'); it.append(lineSample([{ color: classColor(c), width: 4 }]), el('span', null, c)); col1.append(it);
+  }
+  const hint = el('div', 'it');
+  hint.append(lineSample([{ color: HINT_COLOR, width: LINE.width, dash: SAMPLE.hint }]), el('span', null, 'hint: possibly missed'));
+  col1.append(hint);
+  col2.append(el('h3', null, 'Line: status'));
+  for (const [[st], text] of LEGEND_STATUS) { const it = el('div', 'it'); it.append(statusSample(st), el('span', null, text)); col2.append(it); }
+  const sel = el('div', 'it');
+  sel.append(lineSample([{ color: HALO, width: 5.5 }, { color: '#64748B', width: 3.5 }]), el('span', null, 'selected'));
+  col2.append(sel);
+  lg.append(col1, col2);
 }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -584,6 +675,9 @@ $('v-focus').onclick = focusSelected;
 $('v-reset').onclick = () => setView(DEFAULT_VIEW.pos, DEFAULT_VIEW.target);
 $('psize').value = pointSize;
 $('psize').oninput = e => { pointSize = +e.target.value; store.set('pointSize', pointSize); if (cloud) cloud.material.size = pointSize; };
+let legendOn = store.get('legend', '1') === '1';
+$('leg').checked = legendOn; $('legend').hidden = !legendOn;
+$('leg').onchange = e => { legendOn = e.target.checked; store.set('legend', legendOn ? '1' : '0'); $('legend').hidden = !legendOn; };
 $('lbl').checked = labelsOn;
 $('lbl').onchange = e => {
   labelsOn = e.target.checked; store.set('labels', labelsOn ? '1' : '0');
@@ -592,19 +686,30 @@ $('lbl').onchange = e => {
 
 // ---------------------------------------------------------------- frame strip
 const strip = $('strip'), sctx = strip.getContext('2d'), tip = $('tip');
+let hatchPattern = null;
+function hatch() {                       // "to review": light diagonal hatching, readable without colour
+  if (hatchPattern) return hatchPattern;
+  const c = document.createElement('canvas'); c.width = c.height = 6;
+  const x = c.getContext('2d');
+  x.fillStyle = '#334155'; x.fillRect(0, 0, 6, 6);
+  x.strokeStyle = '#94A3B8'; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(-1, 7); x.lineTo(7, -1); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(5, 7); x.lineTo(7, 5); x.stroke();
+  return (hatchPattern = sctx.createPattern(c, 'repeat'));
+}
 function drawStrip() {
   const dpr = devicePixelRatio || 1, W = strip.clientWidth, H = strip.clientHeight;
   if (strip.width !== Math.round(W * dpr) || strip.height !== Math.round(H * dpr)) { strip.width = Math.round(W * dpr); strip.height = Math.round(H * dpr); }
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, W, H);
   if (!state) return;
   const n = state.num_frames, marks = state.frame_marks || [], cw = W / n, gap = cw >= 4 ? 1 : 0;
+  const fills = [tok('--panel'), hatch(), tok('--good')];   // frame_marks: 0 no boxes, 1 to review (hatched), 2 reviewed
   for (let i = 0; i < n; i++) {
-    sctx.fillStyle = MARK_COLORS[marks[i] || 0];
+    sctx.fillStyle = fills[marks[i] || 0];
     const x0 = Math.floor(i * cw), x1 = Math.floor((i + 1) * cw);
     sctx.fillRect(x0, 9, Math.max(1, x1 - x0 - gap), H - 9);
   }
   const x = Math.min(W - 1, Math.max(1, Math.floor((state.frame + 0.5) * cw)));
-  sctx.fillStyle = '#fff'; sctx.fillRect(x - 1, 0, 2, H);
+  sctx.fillStyle = HALO; sctx.fillRect(x - 1, 0, 2, H);
   sctx.beginPath(); sctx.moveTo(x - 5, 0); sctx.lineTo(x + 5, 0); sctx.lineTo(x, 7); sctx.closePath(); sctx.fill();
 }
 new ResizeObserver(drawStrip).observe(strip);
@@ -661,12 +766,12 @@ function render() {
 
   const counts = $('counts'); counts.replaceChildren();
   for (const k of STATUS_ORDER) {
-    const d = el('div'); const chip = el('i', 'chip'); chip.style.background = hex(COLORS[k]);
-    d.append(chip, el('span', null, k), el('b', null, String(st[k] ?? 0))); counts.appendChild(d);
+    const d = el('div');
+    d.append(statusSample(k, TEXT, 22), el('span', null, k), el('b', null, String(st[k] ?? 0))); counts.appendChild(d);
   }
 
   const cls = $('cls');
-  if (!cls.options.length) for (const c of s.classes) cls.add(new Option(c, c));
+  if (!cls.options.length) { for (const c of s.classes) cls.add(new Option(c, c)); buildLegend(s.classes); }
   cls.value = ui.cls; $('rej').checked = ui.showRejected;
 
   for (const k of document.querySelectorAll('.hintKey')) k.style.display = hintsOn() ? '' : 'none';
@@ -687,8 +792,8 @@ function render() {
   } else if (!sel) {
     box.textContent = 'Click a box in the view or press Tab to select one.';
   } else {
-    const pill = el('span', 'status-pill'); const chip = el('i', 'chip'); chip.style.background = hex(COLORS[sel.status]);
-    pill.append(chip, el('span', null, sel.status));
+    const pill = el('span', 'status-pill');
+    pill.append(statusSample(sel.status, classColor(sel.label), 26), el('span', null, sel.status));
     const f = el('dl', 'facts');
     const row = (k, v) => { f.append(el('dt', null, k)); const dd = el('dd'); if (v instanceof Node) dd.append(v); else dd.textContent = v; f.append(dd); };
     row('Status', pill);
@@ -704,16 +809,17 @@ function render() {
   $('listTitle').textContent = `Boxes in this frame (${shown.length})`;
   const list = $('list'); list.replaceChildren();
   for (const a of shown) {
-    const d = el('div', 'item' + (a.i === ui.selected ? ' sel' : ''));
-    const chip = el('i', 'chip'); chip.style.background = hex(COLORS[a.status]);
-    d.append(chip, el('span', null, `${a.track_id != null ? '#' + a.track_id : '-'} ${a.label}`),
-      el('span', 'r', a.status === 'pending' && a.score != null ? 'pending ' + a.score.toFixed(2) : a.status));
+    const d = el('div', 'item' + (a.i === ui.selected ? ' sel' : '') + (a.status === 'rejected' ? ' rej' : ''));
+    const chip = el('i', 'chip'); chip.style.background = classColor(a.label);
+    const r = el('span', 'r');
+    r.append(statusSample(a.status, TEXT, 22), el('span', null, a.status === 'pending' && a.score != null ? 'pending ' + a.score.toFixed(2) : a.status));
+    d.append(chip, el('span', null, `${a.track_id != null ? '#' + a.track_id : '-'} ${a.label}`), r);
     d.onclick = () => select(a.i);
     list.appendChild(d);
   }
   for (const h of shownHints()) {
     const d = el('div', 'item' + (h.id === ui.selHint ? ' sel' : ''));
-    const chip = el('i', 'chip'); chip.style.background = hex(HINT_COLORS[h.label] ?? 0xcccccc);
+    const chip = el('i', 'chip hint');
     d.append(chip, el('span', null, `hint · ${h.label} · ${h.score.toFixed(2)}`), el('span', 'r', 'hint'));
     d.onclick = () => selectHint(h.id);
     list.appendChild(d);

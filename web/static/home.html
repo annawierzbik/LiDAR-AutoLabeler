@@ -4,16 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LiDAR AutoLabeler</title>
-<link href="/static/vendor/schibsted-grotesk/font.css" rel="stylesheet">
+<link href="/static/theme.css" rel="stylesheet">
 <style>
-  :root {
-    --bg:#0a0d10; --panel:#12161b; --raised:#1a2027; --raised-hover:#222a33; --line:#242d36; --line-strong:#3a4753;
-    --text:#dde4ea; --muted:#7f8c99; --bad-text:#ffb3b3; --amber:#ffa600;
-    font-family:"Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  * { box-sizing:border-box; }
   html, body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-size:18px; line-height:1.5; }
-  button, input, select { font:inherit; color:inherit; }
 
   main { max-width:1200px; min-height:100vh; margin:0 auto; padding:40px 32px 56px; display:grid; grid-template-columns:minmax(0, 620px) 1fr; gap:56px; align-items:start; }
   h1 { font-size:52px; line-height:1.1; font-weight:700; margin:0 0 16px; letter-spacing:-.015em; }
@@ -22,14 +15,14 @@
   .hint { color:var(--muted); font-size:17px; margin:0 0 14px; max-width:52ch; }
 
   .row { display:flex; gap:10px; align-items:center; }
-  input[type=text] { flex:1; min-width:0; background:#0e1216; border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-size:18px; }
-  input[type=text]::placeholder { color:#566370; }
+  input[type=text] { flex:1; min-width:0; background:var(--field); border:1px solid var(--line-strong); border-radius:8px; padding:12px 14px; font-size:18px; }
+  input[type=text]::placeholder { color:var(--muted); }
   input[type=file] { flex:1; min-width:0; font-size:16px; color:var(--muted); }
-  select { background:#0e1216; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:17px; }
-  button { border:1px solid var(--line); background:var(--raised); border-radius:8px; padding:12px 24px; cursor:pointer; font-size:18px; }
-  button:hover { background:var(--raised-hover); border-color:var(--line-strong); }
-  button.primary { background:var(--text); color:#0a0d10; border-color:var(--text); font-weight:600; }
-  button.primary:hover { background:#fff; }
+  select { background:var(--field); border:1px solid var(--line-strong); border-radius:8px; padding:10px; font-size:17px; }
+  button { border:1px solid var(--line-strong); background:var(--raised); border-radius:8px; padding:12px 24px; cursor:pointer; font-size:18px; }
+  button:hover { background:var(--raised-hover); }
+  button.primary { background:var(--text); color:var(--on-solid); border-color:var(--text); font-weight:600; }
+  button.primary:hover { background:#F8FAFC; }
   button:disabled { opacity:.5; cursor:default; }
   input:focus-visible, button:focus-visible, select:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
 
@@ -255,14 +248,14 @@ $('logout').onclick = logout;
       const a = (i / n) * Math.PI * 2 + rnd() * 0.02;
       const blocked = Math.abs(Math.atan2(Math.sin(a - 0.5), Math.cos(a - 0.5))) < 0.16 && r > 64;     // shadow behind the box
       if (blocked || rnd() < 0.08 + r / 900) continue;
-      add('circle', { cx: (r * Math.cos(a)).toFixed(1), cy: (r * Math.sin(a)).toFixed(1), r: 1.15, fill: r < 70 ? '#4a5a69' : '#2c3944' });
+      add('circle', { cx: (r * Math.cos(a)).toFixed(1), cy: (r * Math.sin(a)).toFixed(1), r: 1.15, fill: r < 70 ? '#64748B' : '#334155' });
     }
   }
-  const g = add('g', { transform: 'translate(' + (64 * Math.cos(0.5)) + ' ' + (64 * Math.sin(0.5)) + ') rotate(' + (0.5 * 180 / Math.PI + 12) + ')', fill: 'none', stroke: '#ffa600', 'stroke-width': 1.6 });
+  const g = add('g', { transform: 'translate(' + (64 * Math.cos(0.5)) + ' ' + (64 * Math.sin(0.5)) + ') rotate(' + (0.5 * 180 / Math.PI + 12) + ')', fill: 'none', stroke: '#67E8F9', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' });
   const box = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -21, y: -9, width: 42, height: 18, rx: 1.5 })) box.setAttribute(k, v); g.appendChild(box);
-  const fill = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -21, y: -9, width: 42, height: 18, fill: '#ffa600', 'fill-opacity': .1, stroke: 'none' })) fill.setAttribute(k, v); g.appendChild(fill);
+  const fill = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: -21, y: -9, width: 42, height: 18, fill: '#67E8F9', 'fill-opacity': .08, stroke: 'none' })) fill.setAttribute(k, v); g.appendChild(fill);
   const cross = document.createElementNS(NS, 'path'); cross.setAttribute('d', 'M21 -9 L21 9 M21 -9 L14 0 L21 9'); g.appendChild(cross);
-  add('circle', { cx: 0, cy: 0, r: 3.2, fill: '#dde4ea' });
+  add('circle', { cx: 0, cy: 0, r: 3.2, fill: '#E2E8F0' });
 })();
 </script>
 </body>
