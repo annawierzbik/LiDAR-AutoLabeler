@@ -1,8 +1,8 @@
 # 0044 UI style and the encoding of the 3D view
 
-Status: **proposed** (user request of 2026-12-29: direction points 1-5 accepted, with the additions
-on status encoding, hints, button text and print size). Branch `ui-polish`. Not merged into `main`
-until the user accepts the before and after screenshots in `docs/screenshots/`.
+Status: **accepted** (user request of 2026-12-29: direction points 1-5 accepted, with the additions
+on status encoding, hints, button text and print size; revised after the user's pre-merge remarks
+of the same day and merged into `main` from branch `ui-polish`).
 
 ## Context
 The annotation page is used for hours at a desktop and is dense. Before this change:
