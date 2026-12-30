@@ -50,16 +50,23 @@ def state(page, stack, sid, frame=0) -> dict:
 
 
 def wait_until(check, timeout=10.0):
+    """Poll `check()` until it passes: returns something other than False and raises nothing. It may
+    raise AssertionError, or IndexError / KeyError while the server has not applied the action yet
+    (e.g. a new box's index does not exist yet). A comparison that stays False fails after `timeout`."""
     import time
 
     deadline = time.time() + timeout
     while True:
         try:
-            return check()
+            result = check()
+            if result is not False:
+                return result
         except (AssertionError, IndexError, KeyError, StopIteration):
             if time.time() > deadline:
                 raise
-            time.sleep(0.05)
+        else:
+            assert time.time() <= deadline, f"still False after {timeout} s"
+        time.sleep(0.05)
 
 
 def open_fragment(page, stack, name: str, mode: str) -> str:
