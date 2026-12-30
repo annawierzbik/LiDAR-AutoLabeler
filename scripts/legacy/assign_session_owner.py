@@ -1,9 +1,9 @@
 """Give sessions stored before phase 4 (no owner) to a user, so a browser tab of theirs opens them.
 
-    python -m scripts.assign_session_owner --list                    # sessions without an owner
-    python -m scripts.assign_session_owner anna --all --dry-run      # show the new keys only
-    python -m scripts.assign_session_owner anna --all
-    python -m scripts.assign_session_owner anna training_0000_assisted 0000_f0-20_manual
+    python -m scripts.legacy.assign_session_owner --list                    # sessions without an owner
+    python -m scripts.legacy.assign_session_owner anna --all --dry-run      # show the new keys only
+    python -m scripts.legacy.assign_session_owner anna --all
+    python -m scripts.legacy.assign_session_owner anna training_0000_assisted 0000_f0-20_manual
 
 Each session gets the key a tab of that user computes for the same sequence, range and mode
 (u<id>_<key>; a legacy KITTI key also gains its split, pipeline.session_builder.key_for_owner) and

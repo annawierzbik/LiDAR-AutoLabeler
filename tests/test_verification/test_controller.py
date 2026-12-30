@@ -190,11 +190,6 @@ def test_next_pending_frame(c):
     assert not c.next_pending_frame()
 
 
-def test_progress_text(c):
-    c.select(0); c.accept()
-    assert c.progress_text().startswith("frame 1/3") and "1/5" in c.progress_text()
-
-
 def test_select_next_pending(c):
     assert c.select_next_pending() and c.selected == 0
     c.accept()                          # moves on to the next pending one

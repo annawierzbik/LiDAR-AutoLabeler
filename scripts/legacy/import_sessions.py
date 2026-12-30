@@ -1,9 +1,9 @@
 """Import session files (results/sessions/*.json, v1 or v2) into the PostgreSQL session store.
 
-    python -m scripts.import_sessions                          # LAL_DATABASE_URL, results/sessions
-    python -m scripts.import_sessions --folder D:\\old\\sessions --url postgresql+psycopg://...
-    python -m scripts.import_sessions --replace                # overwrite sessions that already exist
-    python -m scripts.import_sessions --owner anna             # the sessions belong to user anna
+    python -m scripts.legacy.import_sessions                          # LAL_DATABASE_URL, results/sessions
+    python -m scripts.legacy.import_sessions --folder D:\\old\\sessions --url postgresql+psycopg://...
+    python -m scripts.legacy.import_sessions --replace                # overwrite sessions that already exist
+    python -m scripts.legacy.import_sessions --owner anna             # the sessions belong to user anna
 
 Each file becomes one row of `sessions` (key = file name without .json, same as FileSessionStore,
 metadata only), its frames rows of `session_frames`, its undo/redo history rows of
@@ -14,7 +14,7 @@ metadata only), its frames rows of `session_frames`, its undo/redo history rows 
 Without --owner the sessions have no owner: admins see them, but no browser tab opens them. With
 --owner the key becomes the one a tab of that user opens for the same sequence, range and mode
 (u<id>_<key>, a legacy KITTI key also gains its split: pipeline.session_builder.key_for_owner).
-Sessions imported earlier without an owner are assigned with scripts.assign_session_owner.
+Sessions imported earlier without an owner are assigned with scripts.legacy.assign_session_owner.
 
 An assisted session file from before the model was part of the key (<...>_assisted) is stored as
 <...>_assisted_<model> (docs/adr/0040, as migration 0006 does in the database): the session's own

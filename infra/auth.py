@@ -132,10 +132,6 @@ class UserStore:
         return [{"id": r.id, "username": r.username, "role": r.role, "created_at": r.created_at.isoformat()}
                 for r in rows], total
 
-    def count_admins(self) -> int:
-        with self.engine.connect() as c:
-            return c.execute(select(func.count()).select_from(User).where(User.role == "admin")).scalar()
-
 
 _DUMMY_HASH = None
 

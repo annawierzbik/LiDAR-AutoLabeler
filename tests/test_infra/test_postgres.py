@@ -35,7 +35,7 @@ def test_migrations_match_the_models_and_downgrade_cleanly(pg_url):
 
 
 def test_import_json_sessions(pg_engine, tmp_path):
-    from scripts.import_sessions import import_folder
+    from scripts.legacy.import_sessions import import_folder
 
     s = AnnotationSession.from_tracking("0000", [[box(10)], [box(11)]])
     s.accept(0, 0)
@@ -156,7 +156,7 @@ def test_an_action_writes_only_the_frames_it_changed(pg_engine):
 def test_import_writes_frames_and_history_rows(pg_engine, tmp_path):
     from sqlalchemy import text
 
-    from scripts.import_sessions import import_folder
+    from scripts.legacy.import_sessions import import_folder
 
     s = AnnotationSession.from_tracking("0000", [[box(10)], [box(11)], []])
     s.accept_track(0)
@@ -211,7 +211,7 @@ def test_import_with_an_owner_uses_the_key_a_tab_opens(pg_engine, tmp_path):
     from detection.registry import get_registry
     from infra.auth import UserStore
     from pipeline.session_builder import make_args, session_keys
-    from scripts.import_sessions import import_folder
+    from scripts.legacy.import_sessions import import_folder
 
     uid = UserStore(pg_engine).create("anna", "a long password 1").id
     old = _old_session()
@@ -234,7 +234,7 @@ def test_import_with_an_owner_uses_the_key_a_tab_opens(pg_engine, tmp_path):
 def test_assign_session_owner_script(pg_url, pg_engine, monkeypatch, capsys):
     from infra.auth import UserStore
     from infra.settings import Settings
-    from scripts.assign_session_owner import main
+    from scripts.legacy.assign_session_owner import main
 
     monkeypatch.setenv("LAL_DATABASE_URL", pg_url)
     monkeypatch.setattr("infra.settings.get_settings", lambda: Settings())   # not the cached settings

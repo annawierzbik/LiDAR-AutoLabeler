@@ -160,10 +160,6 @@ class PgSessionStore:
                            .offset(UNDO_LIMIT - 1).limit(1).scalar_subquery())
             c.execute(delete(SessionHistoryRow).where(*rows, SessionHistoryRow.id < oldest_kept))
 
-    def history_length(self, key: str) -> dict[str, int]:
-        with self.engine.connect() as c:
-            return {stack: len(self._newest_steps(c, key, stack, UNDO_LIMIT + 10)) for stack in ("undo", "redo")}
-
     def append_events(self, key: str, events: Sequence[Event]) -> None:
         if not events:
             return

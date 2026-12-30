@@ -178,7 +178,7 @@ def test_register_is_for_admins_and_needs_a_data_root(api, admin, anna, monkeypa
 
 
 def test_a_session_from_before_phase_4_opens_after_it_is_assigned(api, admin, anna):
-    """An unowned session of a registered folder, given to anna (scripts.assign_session_owner),
+    """An unowned session of a registered folder, given to anna (scripts.legacy.assign_session_owner),
     is what anna's tab opens: her box is there."""
     from common.boxes import BoundingBox3D
     from ingestion.folder import folder_key

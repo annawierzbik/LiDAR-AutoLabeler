@@ -62,12 +62,6 @@ class ReviewController:
             self.session.log("frame_change", frame=frame)
         return True
 
-    def next_frame(self) -> bool:
-        return self.goto(self.frame + 1)
-
-    def prev_frame(self) -> bool:
-        return self.goto(self.frame - 1)
-
     def next_pending_frame(self) -> bool:
         target = self.session.next_pending_frame(self.frame)
         return target is not None and self.goto(target)
@@ -220,9 +214,3 @@ class ReviewController:
         self.goto(self.frame + 1)
         self.selected = new_idx
         return True
-
-    # ------------------------------------------------------------------ summary
-    def progress_text(self) -> str:
-        st = self.session.stats()
-        return (f"frame {self.frame + 1}/{self.num_frames}   reviewed {st['reviewed']}/{st['total']} "
-                f"({st['reviewed_fraction'] * 100:.0f}%)")

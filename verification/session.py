@@ -466,10 +466,6 @@ class AnnotationSession:
             out["model"] = self.model
         return out
 
-    def history_dicts(self) -> dict[str, list[dict]]:
-        """{"undo": [step, ...], "redo": [...]}, oldest first, each step {"label", "frames"}."""
-        return {"undo": [step_to_dict(st) for st in self._undo], "redo": [step_to_dict(st) for st in self._redo]}
-
     @classmethod
     def from_parts(cls, meta: dict, frames: dict, undo: list[dict], redo: list[dict], revision: int,
                    clock: Callable[[], float] = time.time) -> AnnotationSession:
