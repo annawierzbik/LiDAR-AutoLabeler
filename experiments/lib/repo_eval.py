@@ -111,7 +111,7 @@ def predictions_from_anno(anno: dict) -> list[Prediction]:
     """OpenPCDet det_anno (boxes_lidar, name, score, bbox) -> Predictions in the LiDAR frame."""
     return [Prediction(BoundingBox3D.from_array(b, label=str(n), score=float(min(max(s, 0.0), 1.0))),
                        np.asarray(bb, dtype=np.float64))
-            for b, n, s, bb in zip(anno["boxes_lidar"], anno["name"], anno["score"], anno["bbox"])]
+            for b, n, s, bb in zip(anno["boxes_lidar"], anno["name"], anno["score"], anno["bbox"], strict=True)]
 
 
 def _passes_difficulty(o: GTObject, difficulty: str) -> bool:

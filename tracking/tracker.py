@@ -193,7 +193,7 @@ class Tracker:
 
         rows, cols = linear_sum_assignment(-iou)  # maximise total IoU
         matches, matched_t, matched_d = [], set(), set()
-        for r, c in zip(rows, cols):
+        for r, c in zip(rows, cols, strict=True):
             if iou[r, c] >= self.iou_threshold:
                 matches.append((r, c))
                 matched_t.add(r)
@@ -214,7 +214,7 @@ class Tracker:
                 allowed[i, j] = t.label == d.label and dist[i, j] <= limit
         cost = np.where(allowed, dist, _FORBIDDEN)
         rows, cols = linear_sum_assignment(cost)            # minimise total distance
-        matches = [(r, c) for r, c in zip(rows, cols) if allowed[r, c]]
+        matches = [(r, c) for r, c in zip(rows, cols, strict=True) if allowed[r, c]]
         matched_t, matched_d = {r for r, _ in matches}, {c for _, c in matches}
         unmatched_tracks = [i for i in range(len(predicted)) if i not in matched_t]
         unmatched_dets = [j for j in range(len(detections)) if j not in matched_d]

@@ -37,7 +37,7 @@ def compare(a: list[list], b: list[list]) -> dict:
     """Differences between two detection lists of the same frames."""
     frames_diff = boxes_only_a = boxes_only_b = count_diff = 0
     max_coord = max_score = 0.0
-    for fa, fb in zip(a, b):
+    for fa, fb in zip(a, b, strict=True):
         ka, kb = sorted(map(box_key, fa)), sorted(map(box_key, fb))
         if ka != kb:
             frames_diff += 1

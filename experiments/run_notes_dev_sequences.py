@@ -137,7 +137,7 @@ def alignment_check(seq: str, tracker_params: dict, threshold: float = 0.5, matc
     def score(label_frames) -> dict:
         # the pairing is spelled out here: evaluate_sequence pairs by frame number since ADR 0043
         ev, tracker = TrackingEvaluator(match_iou=match_iou), Tracker(**tracker_params)
-        for fid, frame in zip(label_frames, dets):
+        for fid, frame in zip(label_frames, dets, strict=True):
             gt, ignore = load_frame_gt(labels.get(fid, []), calib)
             ev.update(gt, ignore, filter_to_camera_fov(tracker.update([d for d in frame if d.score >= threshold]),
                                                        calib))

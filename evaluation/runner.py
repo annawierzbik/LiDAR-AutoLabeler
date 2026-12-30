@@ -124,7 +124,7 @@ def evaluate_sequence(
 
     frame_ids = seq.frame_ids                       # labels by frame number, not by file position (ADR 0043)
     trk_eval, tracker = TrackingEvaluator(), Tracker()
-    for i, dets in zip(indices, detections):
+    for i, dets in zip(indices, detections, strict=True):
         gt, ignore = load_frame_gt(labels.get(frame_ids[i], []), calib)
         det_eval.update(gt, ignore, filter_to_camera_fov(dets, calib))
         tracked = tracker.update([d for d in dets if d.score >= threshold])

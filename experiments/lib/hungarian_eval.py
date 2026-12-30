@@ -40,7 +40,7 @@ def optimal_pairs(candidates) -> set[tuple[int, int]]:
     for v, i, j in candidates:
         gain[ri[i], cj[j]], allowed[ri[i], cj[j]] = v, True
     r, c = linear_sum_assignment(np.where(allowed, -gain, 1e6))
-    return {(rows[a], cols[b]) for a, b in zip(r, c) if allowed[a, b]}
+    return {(rows[a], cols[b]) for a, b in zip(r, c, strict=True) if allowed[a, b]}
 
 
 class HungarianTrackingEvaluator(TrackingEvaluator):

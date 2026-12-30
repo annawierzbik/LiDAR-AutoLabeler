@@ -109,7 +109,7 @@ def smooth_tracks(tracks: list[list], measurements: list[dict], variant: str) ->
         new = {}
         if variant in ("rts", "rts_median_size"):
             sm = rts_smooth(frames, np.array([[d.x, d.y, d.z, d.heading] for d in dets]))
-            for (k, j), s in zip(pos, sm):
+            for (k, j), s in zip(pos, sm, strict=True):
                 new[(k, j)] = {"x": float(s[0]), "y": float(s[1]), "z": float(s[2]), "heading": float(s[3])}
         if variant in ("median_size", "rts_median_size"):
             med = np.median(np.array([[d.dx, d.dy, d.dz] for d in dets]), axis=0)

@@ -86,7 +86,7 @@ def warm_run(cfg: dict, seqs: list[str]) -> tuple[dict, dict]:
             t3 = time.perf_counter()
             lines = [kitti_line(i, b.track_id, b, to_kitti(b, calib)) for b in tracked]
             t4 = time.perf_counter()
-            for k, v in zip(STEPS, (t1 - t0, t2 - t1, t3 - t2, t4 - t3)):
+            for k, v in zip(STEPS, (t1 - t0, t2 - t1, t3 - t2, t4 - t3), strict=True):
                 times[s][k].append(v)
             npts += len(frame.points)
             counts[s]["detections"] += len(boxes)

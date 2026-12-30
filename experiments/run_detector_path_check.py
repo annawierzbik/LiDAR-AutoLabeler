@@ -108,7 +108,7 @@ def _box_stats(annos, infos, calibs, KittiDataset) -> dict:
     out = {}
     for th in (0.1, 0.5):
         n, outside = [], 0
-        for a, info in zip(annos, infos):
+        for a, info in zip(annos, infos, strict=True):
             boxes = a["boxes_lidar"][a["score"] >= th]
             n.append(len(boxes))
             if len(boxes):
@@ -124,7 +124,7 @@ def _box_stats(annos, infos, calibs, KittiDataset) -> dict:
 
 def _box_fov_only(annos, infos, calibs, KittiDataset):
     res = []
-    for a, info in zip(annos, infos):
+    for a, info in zip(annos, infos, strict=True):
         n = len(a["boxes_lidar"])
         if n == 0:
             res.append(a)

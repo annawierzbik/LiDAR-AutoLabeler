@@ -67,7 +67,7 @@ def subsets(bins: list) -> dict[str, tuple]:
 def in_view(boxes: list, view: str) -> list:
     if view == "full360":
         return list(boxes)
-    return [b for b, k in zip(boxes, in_wedge(boxes)) if k]
+    return [b for b, k in zip(boxes, in_wedge(boxes), strict=True) if k]
 
 
 def keyframe_gt(variant: str, scene: str, info: dict, view: str) -> tuple[list[int], list, list]:
@@ -106,7 +106,7 @@ def score_scene(gts: list, ignores: list, tracks: list, classes, rng, match_iou:
     eff_gt, eff_v1, eff_filled = [], [], []
     filled = tool_initial_fill(tracks)
     n_fill = sum(len(f) for f in filled) - sum(len(t) for t in tracks)
-    for gt, ign, trk, fil in zip(gts, ignores, tracks, filled):
+    for gt, ign, trk, fil in zip(gts, ignores, tracks, filled, strict=True):
         gt, trk_v = only_classes(gt, classes), only_classes(in_view(trk, view), classes)
         gt_in, gt_out = split_bin(gt, rng)
         trk_in, _ = split_bin(trk_v, rng)

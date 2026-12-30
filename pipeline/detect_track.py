@@ -90,7 +90,7 @@ def hints_for_tracked(seq: SequenceLoader, indices: range, tracked: list[list[Bo
 
     view = _view_of(seq, indices, fov)
     out = []
-    for n, (i, system) in enumerate(zip(indices, tracked), 1):
+    for n, (i, system) in enumerate(zip(indices, tracked, strict=True), 1):
         if should_stop is not None and should_stop():
             raise Cancelled(f"stopped after {n - 1} of {len(indices)} frames")
         out.append(hint_candidates(detector.predict(seq[i]), system, threshold, hint_min_score, view))

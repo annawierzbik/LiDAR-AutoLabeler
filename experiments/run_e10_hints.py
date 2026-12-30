@@ -70,7 +70,7 @@ def cluster_key(c: dict) -> str:
 def grid_configs(grid: dict) -> dict[str, list[dict]]:
     """{source: [configuration, ...]} in the order of the grid."""
     a = [{"source": "A", "s_min": s} for s in grid["A"]["s_min"]]
-    cl = [dict(zip(("eps_min", "eps_per_m", "min_samples"), v))
+    cl = [dict(zip(("eps_min", "eps_per_m", "min_samples"), v, strict=True))
           for v in itertools.product(grid["B"]["eps_min"], grid["B"]["eps_per_m"], grid["B"]["min_samples"])]
     b = [{"source": "B", "cluster": c, "temporal": t} for c in cl for t in grid["B"]["temporal"]]
     ab = [{"source": "AB", "s_min": x["s_min"], "cluster": y["cluster"], "temporal": y["temporal"]} for x in a for y in b]
@@ -100,7 +100,7 @@ def system_and_missed(gts, ignores, tracks_in_view, match_iou):
     """Per frame: (missed GT boxes, matched GT boxes); CLEAR MOT matching of the system unchanged."""
     ev = TrackingEvaluator(match_iou=match_iou)
     out = []
-    for gt, ign, trk in zip(gts, ignores, tracks_in_view):
+    for gt, ign, trk in zip(gts, ignores, tracks_in_view, strict=True):
         ev.update(gt, ign, trk)
         matched = [g for g in gt if ev.last_frame_tracked.get(g.track_id) == ev.frame]
         missed = [g for g in gt if ev.last_frame_tracked.get(g.track_id) != ev.frame]
@@ -120,7 +120,7 @@ def candidate_a(dets, system, threshold, view_mask_fn, iou_max):
     if not out:
         return out
     keep = view_mask_fn(np.array([[h.x, h.y, h.z] for h in out]))
-    return [h for h, k in zip(out, keep) if k]
+    return [h for h, k in zip(out, keep, strict=True) if k]
 
 
 def frame_clusters(points, view_mask_fn, gp, rules, cluster_cfgs, max_range, seed):
@@ -158,7 +158,7 @@ def collect_sequence(job: dict) -> dict:
     tracks = tracks_per_frame(dets, sysc["score_threshold"], sysc["tracker"])
     gp = H.GroundParams(**cfg["B_fixed"]["ground"])
     rules = H.SizeRules(**cfg["B_fixed"]["size_rules"])
-    cluster_cfgs = [dict(zip(("eps_min", "eps_per_m", "min_samples"), v)) for v in itertools.product(
+    cluster_cfgs = [dict(zip(("eps_min", "eps_per_m", "min_samples"), v, strict=True)) for v in itertools.product(
         cfg["grid"]["B"]["eps_min"], cfg["grid"]["B"]["eps_per_m"], cfg["grid"]["B"]["min_samples"])]
     if job.get("only_clusters") is not None:
         cluster_cfgs = [c for c in cluster_cfgs if cluster_key(c) in job["only_clusters"]]
@@ -171,7 +171,7 @@ def collect_sequence(job: dict) -> dict:
         n = len(loader)
         eval_frames = list(range(n))
         ids = loader.frame_ids                        # labels by frame number, not position (ADR 0043)
-        gts, ignores = zip(*[load_frame_gt(labels.get(ids[i], []), calib) for i in range(n)])
+        gts, ignores = zip(*[load_frame_gt(labels.get(ids[i], []), calib) for i in range(n)], strict=True)
         view_tracks = [filter_to_camera_fov(t, calib) for t in tracks]
         view_mask = calib.in_image_fov
         dontcare = [[lab["bbox"] for lab in labels.get(ids[i], []) if lab["type"] == "DontCare"] for i in range(n)]
@@ -221,7 +221,7 @@ def collect_sequence(job: dict) -> dict:
             mid = 1 if t - 1 >= 0 else 0
             temporal = H.temporally_consistent(window, radius)[mid]
             hb = b_hints(cl_t, obj, system, cfg["B_fixed"]["max_fraction_in_system_box"], view_mask)
-            rec["B"][ck] = [(h, keep, tf) for (h, keep), tf in zip(hb, temporal) if keep]
+            rec["B"][ck] = [(h, keep, tf) for (h, keep), tf in zip(hb, temporal, strict=True) if keep]
         rec["dontcare"] = dontcare[k]
         rec["calib"] = calib
         frames.append(rec)

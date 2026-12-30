@@ -48,7 +48,7 @@ def _angle_diff(a, b):
 def build_val_frames(infos: list[dict], det_annos: list[dict]) -> list[re_.EvalFrame]:
     frames = []
     root = KITTI_OBJECT_ROOT / "training"
-    for info, det in zip(infos, det_annos):
+    for info, det in zip(infos, det_annos, strict=True):
         fid = info["point_cloud"]["lidar_idx"]
         calib = Calibration.from_file(root / "calib" / f"{fid}.txt")
         labels = re_.parse_object_labels(root / "label_2" / f"{fid}.txt")
@@ -60,12 +60,12 @@ def build_val_frames(infos: list[dict], det_annos: list[dict]) -> list[re_.EvalF
 def gt_conversion_check(frames, infos) -> dict:
     """OpenPCDet stores non-DontCare objects first in gt_boxes_lidar, in label order."""
     d_center, d_dim, d_head, n = [], [], [], 0
-    for fr, info in zip(frames, infos):
+    for fr, info in zip(frames, infos, strict=True):
         ref = info["annos"]["gt_boxes_lidar"]
         ours = [o.box for o in fr.gt if o.label != "DontCare"]
         if len(ours) != len(ref):
             raise ValueError(f"{fr.frame_id}: {len(ours)} repo boxes vs {len(ref)} OpenPCDet boxes")
-        for b, r in zip(ours, ref):
+        for b, r in zip(ours, ref, strict=True):
             d_center.append(np.abs(b.center - r[:3]).max())
             d_dim.append(np.abs(b.dimensions - r[3:6]).max())
             d_head.append(_angle_diff(b.heading, r[6]))
@@ -80,7 +80,7 @@ def iou_check(frames, gt_annos, det_annos, n_frames: int) -> dict:
     out = {}
     for kind in ("3d", "bev"):
         diffs, n_pairs, n_overlap = [], 0, 0
-        for fr, g, d in zip(frames[:n_frames], gt_annos, det_annos):
+        for fr, g, d in zip(frames[:n_frames], gt_annos, det_annos, strict=True):
             k = int((g["name"] != "DontCare").sum())
             if k == 0 or len(d["name"]) == 0:
                 continue
@@ -109,7 +109,7 @@ def iou_check(frames, gt_annos, det_annos, n_frames: int) -> dict:
 def with_openpcdet_gt(frames, infos) -> list[re_.EvalFrame]:
     """Copies of `frames` whose GT boxes are OpenPCDet's gt_boxes_lidar instead of label_to_box."""
     out = []
-    for fr, info in zip(frames, infos):
+    for fr, info in zip(frames, infos, strict=True):
         ref = iter(info["annos"]["gt_boxes_lidar"])
         gts = [re_.GTObject(BoundingBox3D.from_array(next(ref), label=o.label) if o.label != "DontCare" else None,
                             o.label, o.bbox2d, o.truncated, o.occluded) for o in fr.gt]
@@ -165,7 +165,7 @@ def tracking_dev_section(cfg: dict) -> dict:
         dets = load_or_detect(loader, indices, cache_dir("E0") / f"tracking_{seq}_detections.json", True,
                               split="training", fov=cfg["detector_fov"])
         ids = loader.frame_ids                         # by frame number, not position (ADR 0043)
-        for i, boxes in zip(indices, dets):
+        for i, boxes in zip(indices, dets, strict=True):
             lab = labels.get(ids[i], [])
             frames.append(re_.EvalFrame(f"{seq}/{ids[i]:06d}", re_.gt_objects(lab, calib),
                                         [re_.Prediction(b) for b in boxes], calib, {"labels": lab}))

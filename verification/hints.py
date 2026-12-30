@@ -48,7 +48,7 @@ def in_view(boxes: Sequence[BoundingBox3D], mask) -> list[BoundingBox3D]:
     if mask is None or not boxes:
         return list(boxes)
     keep = mask(np.array([b.center for b in boxes]))
-    return [b for b, k in zip(boxes, keep) if k]
+    return [b for b, k in zip(boxes, keep, strict=True) if k]
 
 
 def hint_candidates(dets: Sequence[BoundingBox3D], tracked: Sequence[BoundingBox3D], threshold: float,

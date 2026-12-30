@@ -114,7 +114,7 @@ def window_rows(det_dir: Path, sequences: list[str], data_root: Path, lengths,
                 tracks = {(b.label, b.track_id) for b in boxes}
                 tr = Tracker(min_hits=MIN_HITS, max_age=MAX_AGE)
                 tracked = [tr.update([d for d in dets[i] if d.score >= SYSTEM_THRESHOLD]) for i in w]
-                hints = sum(len(hint_candidates(dets[i], t, SYSTEM_THRESHOLD, hint_min, mask)) for i, t in zip(w, tracked))
+                hints = sum(len(hint_candidates(dets[i], t, SYSTEM_THRESHOLD, hint_min, mask)) for i, t in zip(w, tracked, strict=True))
                 filled = tool_initial_fill(tracked)
                 nfill = sum(map(len, filled)) - sum(map(len, tracked))
                 eff = effort_v21(g, [filter_to_camera_fov(t, calib) for t in filled], DEFAULT_THRESHOLDS, None,

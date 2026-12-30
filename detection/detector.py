@@ -176,6 +176,6 @@ class Detector:
                 label=self.class_names[int(l) - 1],
                 score=float(min(max(s, 0.0), 1.0)),
             )
-            for b, s, l in zip(boxes, scores, labels)
+            for b, s, l in zip(boxes, scores, labels, strict=True)
             if s >= self.score_threshold
         ]

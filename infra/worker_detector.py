@@ -149,7 +149,7 @@ def published_fingerprints() -> dict[str, dict] | None:
         except redis.RedisError as exc:
             log.warning("could not read the detector fingerprints: %s", exc)
             return None
-        return {k.split(":", 2)[2]: json.loads(v) for k, v in zip(keys, values) if v}
+        return {k.split(":", 2)[2]: json.loads(v) for k, v in zip(keys, values, strict=True) if v}
     now = time.time()
     return {k: fp for k, (fp, expiry) in list(_published.items()) if expiry > now}
 

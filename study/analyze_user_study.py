@@ -209,13 +209,13 @@ def quality(gt_frames, pred_frames) -> dict:
     out: dict = {}
     for tag, fn in (("bev", bev_iou), ("3d", iou_3d)):
         tp = fp = fn_ = 0
-        for (gt, ign), pred in zip(gt_frames, pred_frames):
+        for (gt, ign), pred in zip(gt_frames, pred_frames, strict=True):
             a, b, c = match_counts(gt, ign, pred, fn)
             tp, fp, fn_ = tp + a, fp + b, fn_ + c
         out[f"recall_{tag}"] = tp / (tp + fn_) if tp + fn_ else None
         out[f"precision_{tag}"] = tp / (tp + fp) if tp + fp else None
     ev = TrackingEvaluator(match_iou=MOT_IOU)
-    for (gt, ign), pred in zip(gt_frames, pred_frames):
+    for (gt, ign), pred in zip(gt_frames, pred_frames, strict=True):
         ev.update(gt, ign, pred)
     s = ev.summary()
     out["mota"] = s["MOTA"] if s["gt_objects"] else None

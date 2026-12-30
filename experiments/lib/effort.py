@@ -96,7 +96,7 @@ def match_tracks(gt_frames, pred_frames, th) -> tuple[dict, set, list, dict]:
     pred_tracks = set()
     frame_matches = []                                   # per frame: {gt tid: (pred tid, iou, cls, pred box)}
     overlap = defaultdict(lambda: defaultdict(lambda: [0, 0.0]))   # pred tid -> gt tid -> [n, iou sum]
-    for k, (gt, pred) in enumerate(zip(gt_frames, pred_frames)):
+    for k, (gt, pred) in enumerate(zip(gt_frames, pred_frames, strict=True)):
         for g in gt:
             gt_boxes[g.track_id].append(k)
         pred_tracks.update(p.track_id for p in pred)

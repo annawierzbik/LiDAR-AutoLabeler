@@ -72,7 +72,7 @@ def output_key(blobs, key: str, meta: dict) -> str:
 
 def frames_to_json(indices: range, hints: list[list[BoundingBox3D]]) -> list[list[dict]]:
     return [[{"id": hint_id(f, k), "box": asdict(h), "score": float(h.score)} for k, h in enumerate(fr)]
-            for f, fr in zip(indices, hints)]
+            for f, fr in zip(indices, hints, strict=True)]
 
 
 def write(blobs, name: str, indices: range, num_frames: int, hints: list[list[BoundingBox3D]], meta: dict) -> str:

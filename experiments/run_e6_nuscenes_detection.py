@@ -65,9 +65,9 @@ def view_frames(variant: str, scene: str, info: dict, dets: list, view: str) -> 
         preds = list(dets[f])
         if view == "front":
             ev = [o for o in gt if o.label in EVAL_CLASSES]
-            keep = {id(o) for o, k in zip(ev, in_wedge([o.box for o in ev])) if k}
+            keep = {id(o) for o, k in zip(ev, in_wedge([o.box for o in ev]), strict=True) if k}
             gt = [o for o in gt if o.label not in EVAL_CLASSES or id(o) in keep]
-            preds = [p for p, k in zip(preds, in_wedge(preds)) if k]
+            preds = [p for p, k in zip(preds, in_wedge(preds), strict=True) if k]
         out.append(re_.EvalFrame(f"{scene}/{f}", gt, [re_.Prediction(b) for b in preds], calib))
     return out
 

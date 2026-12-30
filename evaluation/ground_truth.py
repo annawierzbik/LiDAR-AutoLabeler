@@ -64,4 +64,4 @@ def filter_to_camera_fov(
         return []
     centers = np.array([b.center for b in boxes])
     mask = calib.in_image_fov(centers)
-    return [b for b, keep in zip(boxes, mask) if keep]
+    return [b for b, keep in zip(boxes, mask, strict=True) if keep]
