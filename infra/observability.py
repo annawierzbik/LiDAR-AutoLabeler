@@ -1,21 +1,5 @@
-"""Structured logs and Prometheus metrics (docs/adr/0023).
-
-Logs: one JSON object per line (LAL_LOG_FORMAT=json, the default; `text` for a human-readable
-console) with `ts`, `level`, `logger`, `msg`, the `request_id` of the HTTP request being served
-and the `job_id` of the job being run, plus any `extra` fields. The API takes the request id from
-the `X-Request-ID` header (nginx sets one) or makes one, answers it in the same header, stores it
-in the payload of every job the request submits, and a worker running that job logs with both ids
-(also in follow-up jobs the job submits).
-
-Metrics (prometheus_client):
-    lal_http_request_duration_seconds{method,route,status}   histogram, API
-    lal_queue_length{queue,state}                            gauge from the jobs table (API, at scrape)
-    lal_job_duration_seconds{kind,queue,state}               histogram, worker
-    lal_gpu_jobs_total{kind,state}                           counter, gpu-queue jobs, worker
-    lal_gpu_jobs_running                                     gauge, worker
-The API serves them at /metrics (not through the gateway); a worker serves them on
-LAL_METRICS_PORT (an HTTP server thread) when that is set.
-"""
+"""Structured JSON logs carrying the request id and job id, and the Prometheus metrics of the API and
+the workers (docs/adr/0023)."""
 from __future__ import annotations
 
 import contextvars
@@ -40,7 +24,6 @@ def request_id_from(header: str | None) -> str:
     return header if header and _VALID_ID.match(header) else uuid.uuid4().hex
 
 
-# ------------------------------------------------------------------------- logs
 _STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {"message", "asctime", "taskName"}
 
 
@@ -82,7 +65,6 @@ def configure_logging(fmt: str | None = None, level: str | None = None) -> None:
     logging.getLogger("uvicorn.access").disabled = True
 
 
-# ---------------------------------------------------------------------- metrics
 REQUEST_SECONDS = Histogram("lal_http_request_duration_seconds", "API request latency",
                             ["method", "route", "status"],
                             buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30))

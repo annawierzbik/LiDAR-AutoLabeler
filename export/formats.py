@@ -1,20 +1,7 @@
-"""Render verified boxes as label files.
-
-Two formats, both produced as text in memory (``{relative path: text}``); nothing is written here:
-
-    lidar   one file per frame, ``labels/<frame>.txt``, one box per line:
-                x y z dx dy dz heading Class
-            in the LiDAR frame of the BoundingBox3D convention (the layout of OpenPCDet's custom
-            dataset). Needs no calibration, so it works for any folder of .bin frames.
-    kitti   KITTI tracking labels, one file for the sequence, ``label_02/<sequence>.txt``:
-                frame track_id type truncated occluded alpha x1 y1 x2 y2 h w l x y z rotation_y
-            in the rectified camera frame (location = bottom centre of the box). Needs the
-            calibration of a KITTI sequence.
-
-Which frames are written: by default only frames that were fully reviewed (no box waiting for a
-decision) and have at least one final box. A frame with boxes still to review would otherwise be
-exported with missing objects, which silently teaches a detector that those objects are background.
-"""
+"""Render verified boxes as label files in memory ({relative path: text}): "lidar" (one file per
+frame, LiDAR frame, no calibration needed) and "kitti" (KITTI tracking labels in the rectified camera
+frame, needs the sequence's calibration). By default only fully reviewed frames with at least one
+final box are written, so no unreviewed object is exported as background."""
 from __future__ import annotations
 
 import math
@@ -47,7 +34,6 @@ class ExportSummary:
         return dict(self.__dict__)
 
 
-# ----------------------------------------------------------------------------- frame selection
 def select_frames(session, include_unreviewed: bool = False, include_empty: bool = False):
     """(session frames to export, number skipped as unreviewed, number skipped as empty)."""
     chosen, unreviewed, empty = [], 0, 0
@@ -70,7 +56,6 @@ def _count(summary: ExportSummary, box: BoundingBox3D) -> None:
     summary.per_class[box.label] = summary.per_class.get(box.label, 0) + 1
 
 
-# ----------------------------------------------------------------------------- lidar format
 def lidar_line(box: BoundingBox3D) -> str:
     return (f"{box.x:.4f} {box.y:.4f} {box.z:.4f} {box.dx:.4f} {box.dy:.4f} {box.dz:.4f} "
             f"{box.heading:.6f} {_class_name(box)}")
@@ -102,7 +87,6 @@ def render_lidar(session, stems, include_unreviewed: bool = False, include_empty
     return files, summary
 
 
-# ----------------------------------------------------------------------------- kitti format
 @dataclass
 class KittiBox:
     location: np.ndarray        # (3,) bottom centre in the rectified camera frame

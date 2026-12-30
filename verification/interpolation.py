@@ -1,10 +1,5 @@
-"""Filling gaps in a track by interpolating between its key boxes (no session/GUI code here).
-
-A *key box* is a box someone actually placed: detected by the system, accepted, edited or drawn by
-the human. The frames between two key boxes of the same track that have no box get an
-interpolated one, as long as the hole is at most MAX_GAP frames long (same as the tracker's
-max_age: for longer holes a straight line is a guess, so the human decides).
-"""
+"""Fill gaps in a track by interpolating between its key boxes (boxes someone actually placed), for
+holes of at most MAX_GAP frames; longer holes are left to the human."""
 from __future__ import annotations
 
 import itertools

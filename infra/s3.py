@@ -1,10 +1,5 @@
-"""BlobStore on an S3-compatible object store (MinIO in the deployment, docs/adr/0020).
-
-One bucket holds every area under its own key prefix (`uploads/`, `cache/`, `exports/`,
-infra/storage.py); an S3BlobStore is one area: its keys are relative to that prefix, exactly like
-LocalBlobStore keys are relative to its root. A PUT of one object is atomic in S3 (a reader sees
-the old or the whole new object), which is the guarantee `put` promises.
-"""
+"""BlobStore on an S3-compatible object store (docs/adr/0020): one bucket, one key prefix per area,
+keys relative to it like LocalBlobStore keys. A PUT is atomic, which is what `put` promises."""
 from __future__ import annotations
 
 from pathlib import PurePosixPath

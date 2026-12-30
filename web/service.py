@@ -1,16 +1,6 @@
-"""Web-facing operations on one annotation session (no HTTP and no drawing in here).
-
-Stateless actions (docs/adr/0001-explicit-target-actions.md): every action names its target
-(frame, and box index or track id where needed). The view state (current frame, selected box,
-class for new boxes, whether rejected boxes are shown) lives in the browser.
-
-A `ReviewService` lives for one request (docs/adr/0011): the manager loads the session document
-from the SessionStore, the service runs one query or action and stores the result:
-- a change of the annotations is saved with `expected_revision` = the revision that was loaded,
-  so a concurrent writer is detected (RevisionConflict, HTTP 409) instead of being overwritten;
-- events that change nothing (looking at a frame, playback start / stop / heartbeat) are only
-  appended to the event log and never change the revision (docs/adr/0013).
-"""
+"""Operations on one annotation session for the web layer, without HTTP or drawing: every action names
+its target and the view state lives in the browser (docs/adr/0001). A ReviewService lives for one
+request; changes are saved with the loaded revision, events only appended (docs/adr/0011, 0013)."""
 from __future__ import annotations
 
 import numpy as np
@@ -47,7 +37,7 @@ ACTIONS = (*LOG_ONLY, *HINT_LOG_ONLY, "add", "undo", "redo", *BOX_ACTIONS, *TRAC
 
 
 class UnknownAction(KeyError):
-    """`act` was called with a name that is not an action."""
+    pass
 
 
 def point_bytes(points: PointSource, cache: PointCache | None, cache_key, index: int) -> bytes:
@@ -92,7 +82,6 @@ class ReviewService:
         self.hints = hints if self.hints_enabled else None
         self.hints_message = hints_message if self.hints_enabled else None
 
-    # ------------------------------------------------------------------ queries
     def _frame(self, frame) -> int:
         if frame is None:
             raise ValueError("this action needs the field 'frame'")
@@ -127,7 +116,6 @@ class ReviewService:
             **self._hint_state(frame),
         }
 
-    # ------------------------------------------------------------ hints (docs/adr/0041)
     def visible_hints(self, frame: int) -> list[tuple[str, object]]:
         """(id, box) of the hints shown in a frame: not dismissed, no box of the session over them."""
         from verification.hints import visible_hints
@@ -186,7 +174,6 @@ class ReviewService:
             raise IndexError(frame)
         return point_bytes(self.points_source, self.point_cache, self.key, self.session.frame_offset + frame)
 
-    # ------------------------------------------------------------------ actions
     def act(self, name: str, frame: int | None = None, index: int | None = None,
             track_id: int | None = None, label: str | None = None, hint: str | None = None,
             visible: bool | None = None) -> dict:

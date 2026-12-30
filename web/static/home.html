@@ -178,7 +178,6 @@ async function openSequence(seq) {
   for (const b of buttons) b.disabled = false;
 }
 
-// ------------------------------------------------------------------- sequences
 async function loadSequences() {
   const page = await getJson('/api/v1/sequences?limit=200');
   const ul = $('seqs'); ul.replaceChildren();
@@ -219,7 +218,6 @@ $('register').onclick = async () => {
   $('register').disabled = false;
 };
 
-// ------------------------------------------------------------------- detector models
 // Only in assisted mode. Unavailable models are disabled with their reason; when no GPU worker has
 // published its models the status is unknown: the choice is allowed (a cached result opens at once,
 // otherwise the detection job waits in the queue for a GPU worker).

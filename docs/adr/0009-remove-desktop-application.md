@@ -35,3 +35,16 @@ Kept: `verification/controller.py` (`ReviewController`): the web service reuses 
   report (`importlib.import_module` in a try/except): on an installation without open3d it records
   `None`. It is a version probe, not a dependency; experiments/ was not changed.
 - Detection results can still be inspected without a UI through the cache files and the CLI output.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `verification/controller.py`
+
+```text
+Editing rules of the verification UI, independent of how it is drawn.
+
+How a box is nudged, resized, added on the ground or copied to the next frame lives here; the web
+service (web/service.py) points a controller at the box an action names and reuses these rules.
+The cursor part (current frame, selection, auto-advance after accept/reject) was used by the
+desktop window, which was removed (docs/adr/0009); the browser keeps that view state itself.
+```

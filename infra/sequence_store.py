@@ -1,20 +1,6 @@
-"""Sequences of the API v1 (docs/adr/0018): the `sequences` table and the two ways to add one.
-
-- Upload: a zip of .bin frames. The archive is checked before anything is written: size limits
-  (compressed, by the API; unpacked, here), only plain file members with safe relative names (no
-  absolute paths, drive letters, "..", backslashes, symlinks or encryption), every .bin file in one
-  folder of the archive, no duplicate names. The frames are written into the uploads blob area
-  (infra/storage.py: a local folder or the S3 bucket) under `seq-<random>/` while counting the bytes
-  actually decompressed (a member that unpacks to more than its header says is stopped at the
-  limit). Then the frames must pass infra.sequences.validate_upload (the checks of
-  ingestion.folder.validate_folder); otherwise they are removed.
-- Registration (admins only): a folder below LAL_DATA_ROOT, by its path relative to that root or
-  absolute. The resolved path (symlinks followed) must be inside the resolved root.
-
-A sequence's `spec` holds the session-builder arguments that open it: {"blob_prefix": "seq-..."}
-for an upload (docs/adr/0020; uploads made before phase 5 have {"folder": <path>}), {"folder":
-<path>} for a registered folder (the data root is mounted read-only in API and workers).
-"""
+"""Sequences of the API v1: the `sequences` table, zip uploads (checked before anything is written,
+then written to the uploads blob area) and registration of folders below LAL_DATA_ROOT by admins
+(docs/adr/0003, 0018, 0020)."""
 from __future__ import annotations
 
 import contextlib
@@ -150,7 +136,6 @@ def resolve_registered(path: str, root: Path | None) -> Path:
     return folder
 
 
-# ----------------------------------------------------------------------- table
 def _view(r) -> dict:
     return {"id": r.id, "name": r.name, "source": r.source, "num_frames": r.num_frames, "owner_id": r.owner_id,
             "created_at": r.created_at.isoformat()}

@@ -58,3 +58,35 @@ share those folders. Containers on several hosts cannot.
 - Tests: `tests/test_s3` (the BlobStore contract on MinIO) and
   `tests/test_api/test_blob_storage.py` (marker `s3`: the whole flow on S3 leaves the local
   results and upload folders empty).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/s3.py`
+
+```text
+BlobStore on an S3-compatible object store (MinIO in the deployment, docs/adr/0020).
+
+One bucket holds every area under its own key prefix (`uploads/`, `cache/`, `exports/`,
+infra/storage.py); an S3BlobStore is one area: its keys are relative to that prefix, exactly like
+LocalBlobStore keys are relative to its root. A PUT of one object is atomic in S3 (a reader sees
+the old or the whole new object), which is the guarantee `put` promises.
+```
+
+### `infra/storage.py`
+
+```text
+The three blob areas of the application and where they live (docs/adr/0020).
+
+    uploads   frames of uploaded sequences, under seq-<random>/      (API writes, everyone reads)
+    cache     detection + tracking results, <file key>.json          (workers write and read)
+    exports   label zips, <expiry>/<job id>/<archive>                (cpu workers write, API reads)
+
+LAL_BLOB_STORE=local (default): folders on this machine (LAL_UPLOAD_ROOT or <results>/uploads,
+<results>, <results>/exports), as before. LAL_BLOB_STORE=s3: one bucket (LAL_S3_BUCKET) of an
+S3-compatible server (LAL_S3_ENDPOINT_URL, LAL_S3_ACCESS_KEY, LAL_S3_SECRET_KEY), each area under
+its own key prefix; API and workers then share no filesystem (except the read-only data root of
+registered folders).
+
+The detection cache and exports in local mode are rooted at pipeline.session_builder.RESULTS_DIR,
+read when the store is made (tests point it at a temporary folder).
+```

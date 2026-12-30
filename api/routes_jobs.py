@@ -68,7 +68,6 @@ def download(job_id: str, user: CurrentUser, svc: Svc):
                     headers={"Content-Disposition": f'attachment; filename="{result["archive_name"]}"'})
 
 
-# ---------------------------------------------------------------------- health
 @health.get("/healthz")
 def healthz():
     """The process is alive (no dependencies checked)."""

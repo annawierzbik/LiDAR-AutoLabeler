@@ -1,11 +1,6 @@
-"""OpenPCDet detectors (PointPillars by default) wrapped behind a minimal interface.
-
-    detector = Detector()
-    boxes = detector.predict(frame)      # List[BoundingBox3D] in LiDAR frame
-
-IMPORTANT: ``torch`` must be imported before the compiled pcdet ops (Windows DLL
-loading), which is why it is the first third-party import below.
-"""
+"""OpenPCDet detectors (PointPillars by default) behind a minimal interface: `predict(frame)` returns
+BoundingBox3D in the LiDAR frame. ``torch`` must be imported before the compiled pcdet ops (Windows
+DLL loading), which is why it is the first third-party import."""
 from __future__ import annotations
 
 import contextlib

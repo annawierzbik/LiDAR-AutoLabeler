@@ -1,13 +1,6 @@
-"""PostgreSQL schema (SQLAlchemy 2 declarative models) and engine factory.
-
-The migrations in migrations/ create exactly these tables; tests check that the two agree.
-users, sequences, jobs and tabs are used by the API v1 (docs/adr/0016-0018).
-
-A session is stored in parts so that an action writes only what it changed (docs/adr/0011):
-`sessions.document` holds the small metadata (sequence, mode, frame offset and count, next track
-id), `session_frames` one row per non-empty frame, `session_history` one row per undo or redo step
-(only the frames that step changed), `session_events` the append-only event log.
-"""
+"""PostgreSQL schema (SQLAlchemy 2 declarative models) and engine factory; the migrations create
+exactly these tables. A session is stored in parts (document, frames, history steps, events) so that
+an action writes only what it changed (docs/adr/0011)."""
 from __future__ import annotations
 
 import datetime as dt

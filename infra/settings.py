@@ -1,10 +1,6 @@
-"""Runtime settings, read from environment variables (prefix LAL_, e.g. LAL_RESULTS_DIR).
-
-The defaults reproduce the behaviour before the settings existed: results under <project>/results,
-sessions in results/sessions, the web server on 127.0.0.1:8000, 8 point clouds cached per session.
-The web API (api/app.py) additionally needs LAL_DATABASE_URL, LAL_REDIS_URL, LAL_JWT_SECRET,
-LAL_SESSION_STORE=postgres and LAL_JOB_QUEUE=celery (docs/adr/0003, 0016-0018).
-"""
+"""Runtime settings from LAL_* environment variables (docs/adr/0005). The defaults reproduce the
+behaviour before the settings existed; the web API also needs the database, Redis, JWT secret,
+postgres session store and celery queue settings."""
 from __future__ import annotations
 
 from functools import lru_cache

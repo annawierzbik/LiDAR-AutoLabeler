@@ -1,15 +1,6 @@
-"""Detection metrics: AP (KITTI-style, 40 recall points) and precision/recall.
-
-Usage:
-    ev = DetectionEvaluator()
-    for each frame:
-        ev.update(gt_boxes, ignore_boxes, detected_boxes)
-    ev.summary(score_threshold=0.5)
-
-Simplification vs. the official KITTI benchmark: no difficulty filtering
-(easy/moderate/hard), all labeled objects count. Numbers are therefore lower than
-published ones and should only be compared with each other (before/after fine-tuning).
-"""
+"""Detection metrics: AP with 40 recall points (KITTI style) and precision / recall at a score
+threshold. Unlike the official benchmark there is no difficulty filtering: every labelled object
+counts, so the numbers are lower than published ones and comparable only with each other."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -70,7 +61,6 @@ class DetectionEvaluator:
                 else:
                     self.records[cls].append((det.score, False))
 
-    # --------------------------------------------------------------------- metrics
     def average_precision(self, cls: str) -> float:
         n_gt = self.n_gt[cls]
         rec = sorted(self.records[cls], key=lambda r: -r[0])

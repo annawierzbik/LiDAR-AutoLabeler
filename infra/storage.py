@@ -1,18 +1,5 @@
-"""The three blob areas of the application and where they live (docs/adr/0020).
-
-    uploads   frames of uploaded sequences, under seq-<random>/      (API writes, everyone reads)
-    cache     detection + tracking results, <file key>.json          (workers write and read)
-    exports   label zips, <expiry>/<job id>/<archive>                (cpu workers write, API reads)
-
-LAL_BLOB_STORE=local (default): folders on this machine (LAL_UPLOAD_ROOT or <results>/uploads,
-<results>, <results>/exports), as before. LAL_BLOB_STORE=s3: one bucket (LAL_S3_BUCKET) of an
-S3-compatible server (LAL_S3_ENDPOINT_URL, LAL_S3_ACCESS_KEY, LAL_S3_SECRET_KEY), each area under
-its own key prefix; API and workers then share no filesystem (except the read-only data root of
-registered folders).
-
-The detection cache and exports in local mode are rooted at pipeline.session_builder.RESULTS_DIR,
-read when the store is made (tests point it at a temporary folder).
-"""
+"""The three blob areas (uploads, cache, exports) and where they live: local folders
+(LAL_BLOB_STORE=local) or one S3 bucket with a prefix per area (LAL_BLOB_STORE=s3), docs/adr/0020."""
 from __future__ import annotations
 
 from pathlib import Path

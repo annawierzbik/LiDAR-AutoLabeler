@@ -1,11 +1,7 @@
-"""3D bounding box shared by detection, tracking, verification and export.
-
-Convention (identical to OpenPCDet's LiDAR boxes, KITTI Velodyne frame):
-    x forward, y left, z up
-    (x, y, z)      geometric CENTER of the box
-    (dx, dy, dz)   length (along heading), width, height
-    heading        yaw around +z in radians, 0 = pointing along +x
-"""
+"""3D bounding box shared by detection, tracking, verification and export, in OpenPCDet's LiDAR
+convention (KITTI Velodyne frame: x forward, y left, z up). (x, y, z) is the geometric centre,
+(dx, dy, dz) length along the heading, width and height, heading the yaw around +z in radians
+(0 = along +x)."""
 from __future__ import annotations
 
 import math
@@ -61,7 +57,6 @@ class BoundingBox3D:
             raise ValueError(f"Score must be in [0, 1], got {self.score}")
         self.heading = normalize_angle(self.heading)  # canonical range [-pi, pi)
 
-    # ------------------------------------------------------------------ geometry
     @property
     def center(self) -> np.ndarray:
         return np.array([self.x, self.y, self.z], dtype=np.float64)
@@ -82,7 +77,6 @@ class BoundingBox3D:
         rot = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
         return local @ rot.T + self.center
 
-    # ------------------------------------------------------------------ helpers
     def with_track_id(self, track_id: int | None) -> BoundingBox3D:
         return replace(self, track_id=track_id)
 

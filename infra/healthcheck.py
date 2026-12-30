@@ -1,11 +1,6 @@
-"""Container healthchecks (docker-compose.yml), without curl in the images.
-
-    python -m infra.healthcheck http http://127.0.0.1:8000/readyz   # exit 0 if the URL answers 2xx
-    python -m infra.healthcheck worker                              # the worker's database and broker answer
-
-A Celery worker with the solo pool answers `inspect ping` only between jobs, so a long detection
-would look unhealthy; this checks what the worker needs instead (PostgreSQL, Redis, blob store).
-"""
+"""Container healthchecks without curl: `http <url>` (exit 0 on 2xx) and `worker` (PostgreSQL, Redis
+and blob store answer). A solo-pool Celery worker answers `inspect ping` only between jobs, so that
+is not what is checked (docs/adr/0019)."""
 from __future__ import annotations
 
 import sys

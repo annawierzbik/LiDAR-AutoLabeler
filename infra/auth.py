@@ -1,13 +1,6 @@
-"""Users, password hashes and tokens of the API v1 (docs/adr/0016).
-
-- Passwords: argon2id (argon2-cffi defaults); a hash made with older parameters is re-hashed at the
-  next successful login.
-- Tokens: HS256 JWTs signed with LAL_JWT_SECRET. An access token (short-lived) authorises requests;
-  a refresh token (long-lived, typ "refresh") only buys a new access token. Both carry the user's
-  `token_version`; bumping it (logout, password change, role change) revokes every token issued so
-  far. Every request reads the user row, so a deleted user or a changed role takes effect at once.
-- Roles: "annotator" and "admin".
-"""
+"""Users, argon2id password hashes and the HS256 access and refresh tokens of the API v1
+(docs/adr/0016). Bumping a user's `token_version` revokes every token issued so far; every request
+reads the user row, so a deleted user or a changed role takes effect at once."""
 from __future__ import annotations
 
 import contextlib
@@ -62,7 +55,6 @@ def check_password_rules(password: str) -> None:
         raise ValueError("a password needs at least 8 characters")
 
 
-# ---------------------------------------------------------------------- users
 class UserStore:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
@@ -145,7 +137,6 @@ def _hasher_dummy_verify(password: str) -> None:
         _hasher.verify(_DUMMY_HASH, password)
 
 
-# --------------------------------------------------------------------- tokens
 def new_csrf_token() -> str:
     return secrets.token_urlsafe(32)
 

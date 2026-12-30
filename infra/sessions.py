@@ -1,22 +1,6 @@
-"""Session storage: annotation sessions by key, with optimistic locking, an append-only event log
-and an expiring exclusive lock.
-
-Contract (FileSessionStore here, PgSessionStore in infra/pg_sessions.py):
-- `load(key)` returns the session document; its `events` list is empty (the log is read with
-  `events(key)`), so a session loaded for one request only holds the events of that request.
-- `create(key, session)` stores a new session and its events; SessionExists if the key is taken.
-- `save(key, session, expected_revision)` stores the document and appends `session.events`.
-  RevisionConflict when the stored revision is not `expected_revision`; there is no unchecked save
-  (starting a session over is `replace`).
-- `append_events(key, events)` only appends to the log: the revision does not change, so looking
-  at a frame or playing back never conflicts with an edit (docs/adr/0013).
-- `lock(key, owner)` gives one owner (a browser tab's session id) the session for `lock_ttl`
-  seconds; calling it again refreshes the lock (heartbeat). Someone else gets SessionLocked until
-  the lock expires. `finish(key, owner)` releases it and marks the session finished.
-
-FileSessionStore: one JSON file per session (<root>/<key>.json, written atomically, events in the
-file). Its locks live in the memory of one process (docs/adr/0012).
-"""
+"""Session storage contract (load, create, save with optimistic locking, append-only events, expiring
+lock) and FileSessionStore, one JSON file per session with locks in the memory of one process
+(docs/adr/0004, 0012, 0013; PgSessionStore in infra/pg_sessions.py)."""
 from __future__ import annotations
 
 import json
@@ -111,7 +95,6 @@ class FileSessionStore:
             raise ValueError(f"{path} is not a session file of {self.root}")
         return path.stem
 
-    # ------------------------------------------------------------- documents
     def _read(self, key: str) -> dict:
         path = self.path(key)
         if not path.is_file():
@@ -166,7 +149,6 @@ class FileSessionStore:
     def list(self) -> list[str]:
         return sorted(p.stem for p in self.root.glob("*.json")) if self.root.is_dir() else []
 
-    # ----------------------------------------------------------------- locks
     def lock(self, key: str, owner: str) -> None:
         with self._mutex:
             now = self._clock()

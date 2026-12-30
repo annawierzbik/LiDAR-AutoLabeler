@@ -1,15 +1,6 @@
-"""Tracking metrics (CLEAR MOT): MOTA, MOTP, ID switches, fragmentation, MT/ML.
-
-Usage:
-    ev = TrackingEvaluator()
-    for each frame, in order:
-        ev.update(gt_boxes, ignore_boxes, tracked_boxes)   # tracked boxes carry track_id
-    ev.summary()
-
-Matching follows CLEAR MOT: a GT object stays matched to the track it had in the
-previous frame while their IoU stays above the threshold; remaining pairs are matched
-greedily by IoU. A change of the matched track id for one GT object is an ID switch.
-"""
+"""Tracking metrics (CLEAR MOT): MOTA, MOTP, ID switches, fragmentation, MT / ML. A GT object stays
+matched to its previous track while their IoU stays above the threshold; the remaining pairs are
+matched greedily by IoU, and a change of the matched track id is an ID switch."""
 from __future__ import annotations
 
 from collections import defaultdict

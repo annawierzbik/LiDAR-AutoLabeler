@@ -24,3 +24,16 @@ the prefix `LAL_`. Defaults reproduce the behaviour before settings existed:
 
 Sessions always live in `<results>/sessions`: a separate sessions setting could make the session
 builder (`verification.paths.session_file`) and the web store disagree.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/settings.py`
+
+```text
+Runtime settings, read from environment variables (prefix LAL_, e.g. LAL_RESULTS_DIR).
+
+The defaults reproduce the behaviour before the settings existed: results under <project>/results,
+sessions in results/sessions, the web server on 127.0.0.1:8000, 8 point clouds cached per session.
+The web API (api/app.py) additionally needs LAL_DATABASE_URL, LAL_REDIS_URL, LAL_JWT_SECRET,
+LAL_SESSION_STORE=postgres and LAL_JOB_QUEUE=celery (docs/adr/0003, 0016-0018).
+```

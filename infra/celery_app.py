@@ -1,26 +1,7 @@
-"""Celery application and worker side of the job queue (LAL_JOB_QUEUE=celery, docs/adr/0015).
-
-Workers (Windows: the "solo" pool, one job at a time per process):
-    celery -A infra.celery_app worker -Q gpu -P solo -n gpu@%h        # detection + tracking, one model at a time
-    celery -A infra.celery_app worker -Q cpu -P solo -n cpu@%h        # export (start several for more)
-    celery -A infra.celery_app beat                                  # the scheduler (periodic tasks), one
-Environment: LAL_REDIS_URL (broker), LAL_DATABASE_URL (jobs table, sessions), LAL_RESULTS_DIR, and
-for gpu workers the model registry (detection/registry.yaml, LAL_DETECTOR_REGISTRY; infra/worker_detector.py).
-A removed setting (LAL_WORKER_DETECTOR_CONFIG / _CHECKPOINT, LAL_WORKER_SCORE_THRESHOLD) that is
-still set stops the worker at start with a message saying what replaces it (docs/adr/0040).
-
-The broker message carries only the job id; payload, state, progress and errors are rows of the
-`jobs` table. Messages are acknowledged late (after the task) and a worker takes one at a time, so a
-worker that dies mid-job leaves the message to be delivered again (Redis visibility timeout); a
-started job's heartbeat lets anyone see that it stopped (PgJobStore.recover_stale), and a worker
-that starts requeues such jobs. Running a job twice is harmless (PgJobStore.start lets one run win;
-the tasks are idempotent on the detection cache).
-
-Periodic tasks (sent by exactly one `celery beat` process, run by a cpu worker): `lal.prune_exports`
-deletes expired export zips every LAL_EXPORT_PRUNE_MINUTES. They are housekeeping, not jobs: no row
-of `jobs`, and a message older than one interval is dropped (`expires`), so a scheduler that ran
-while no worker did does not pile them up.
-"""
+"""Celery application and worker side of the job queue (LAL_JOB_QUEUE=celery, docs/adr/0015). The
+broker message carries only the job id; payload, state and progress are rows of `jobs`, messages are
+acknowledged late, and a starting worker requeues jobs whose worker died. Also the periodic
+housekeeping task `lal.prune_exports` (one `celery beat`)."""
 from __future__ import annotations
 
 import logging
@@ -53,7 +34,7 @@ app = Celery("lal", broker=settings.redis_url or "redis://127.0.0.1:56379/0")
 app.conf.update(
     task_acks_late=True,                     # acknowledge after the task: a dead worker's job is delivered again
     task_reject_on_worker_lost=True,
-    worker_prefetch_multiplier=1,            # take one job at a time
+    worker_prefetch_multiplier=1,
     broker_transport_options={"visibility_timeout": settings.celery_visibility_timeout},
     broker_connection_retry_on_startup=True,
     task_default_queue="cpu",

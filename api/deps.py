@@ -42,7 +42,6 @@ def services(request: Request) -> Services:
 Svc = Annotated[Services, Depends(services)]
 
 
-# --------------------------------------------------------------------- cookies
 def set_login_cookies(response: Response, svc: Services, user: Principal, csrf: str) -> None:
     s, secure = svc.settings, svc.settings.cookie_secure
     response.set_cookie(ACCESS_COOKIE, svc.tokens.access(user, csrf), max_age=s.access_token_minutes * 60,
@@ -69,7 +68,6 @@ def check_csrf(request: Request, claims: dict) -> None:
         raise ApiError(403, "missing or wrong CSRF token (header X-CSRF-Token)", code="csrf_failed")
 
 
-# ------------------------------------------------------------------ principals
 def current_user(request: Request, svc: Svc) -> Principal:
     """The logged-in user (access-token cookie). State-changing requests must also carry the CSRF
     token of the login in X-CSRF-Token."""
@@ -108,7 +106,6 @@ def client_id(x_client_id: Annotated[str | None, Header(alias=CLIENT_HEADER, des
 ClientId = Annotated[str, Depends(client_id)]
 
 
-# ------------------------------------------------------------------- pagination
 @dataclass
 class PageParams:
     limit: int

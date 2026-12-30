@@ -1,15 +1,6 @@
-"""The FastAPI application: pages, /api/v1, /healthz, /readyz (docs/adr/0016-0018).
-
-    GET  /, /login, /annotate?sid=   pages (data only through /api/v1, after login)
-    GET  /static/...                 vendored three.js and font, client.js
-    GET  /api/v1/docs                OpenAPI UI (schema: /api/v1/openapi.json)
-
-The API holds no per-session state between requests: users, sequences, tabs, sessions and jobs are
-rows in PostgreSQL, the queue is Redis (Celery), frames and exports are in BlobStores. Any number
-of API processes can serve the same users behind a load balancer. It therefore needs
-LAL_DATABASE_URL, LAL_REDIS_URL, LAL_JWT_SECRET, LAL_SESSION_STORE=postgres and LAL_JOB_QUEUE=celery
-(the workers read the same settings).
-"""
+"""The FastAPI application: the pages, /api/v1, /healthz and /readyz. The API keeps no state between
+requests (PostgreSQL, Redis and the blob stores hold it), so any number of processes can serve the
+same users (docs/adr/0016-0018)."""
 from __future__ import annotations
 
 import base64

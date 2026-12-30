@@ -1,21 +1,7 @@
-"""Detectors for detection jobs (docs/adr/0015, docs/adr/0040).
-
-Every job names its model (a registry id, detection/registry.py).
-
-GPU worker processes (Celery): a process holds at most one detector. A job for the model already
-loaded reuses it; a job for another model drops the loaded one (del, gc, torch.cuda.empty_cache)
-and builds the new one (`use_detector`). After LAL_DETECTOR_IDLE_SECONDS without a detection job
-the model is dropped too (`start_idle_release`); the check takes the same lock as the jobs and never
-drops a model in use. The switch is logged with its timings.
-
-Thread mode (LAL_JOB_QUEUE=thread, inside the API process): every job makes a detector of its model
-and releases it afterwards (`make_for_job`, `release`), so the API process holds no model between jobs.
-
-Fingerprints: a process that has a model's files publishes {detector_config_hash, checkpoint_hash,
-score_threshold} of every available model under FINGERPRINT_KEY:<id> (Redis with a TTL, refreshed
-by a heartbeat; a module variable in thread mode). Processes without the weights (API, cpu workers)
-read them to know which models a GPU worker can run and to judge the detection cache.
-"""
+"""Detectors for detection jobs (docs/adr/0015, 0040): a GPU worker process holds at most one model,
+switches when a job names another and drops it after LAL_DETECTOR_IDLE_SECONDS; in thread mode every
+job makes and releases its own. Fingerprints of the available models are published (Redis) for
+processes without the weights."""
 from __future__ import annotations
 
 import contextlib
@@ -75,7 +61,6 @@ def _entry(model_id: str | None):
     return e
 
 
-# ------------------------------------------------------------------ fingerprints
 def _redis():
     import redis
 
@@ -194,7 +179,6 @@ def can_detect(model_id: str | None) -> bool:
     return any(v["id"] == model_id and v["available"] is True for v in availability())
 
 
-# ------------------------------------------------------------------ the held model
 def _factory():
     module, _, name = get_settings().worker_detector_factory.partition(":")
     return getattr(importlib.import_module(module), name)

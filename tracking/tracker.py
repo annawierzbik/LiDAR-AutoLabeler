@@ -1,17 +1,6 @@
-"""Multi-object tracker: Kalman prediction + Hungarian assignment on 3D IoU.
-
-    tracker = Tracker()
-    for frame in sequence:
-        boxes = detector.predict(frame)
-        tracked = tracker.update(boxes)      # same boxes, with stable track_id set
-
-Options for the E2 ablations (ADR 0030); the defaults are the system's behaviour:
-    association    "iou_3d" (default) | "bev_iou" | "center_distance"
-    size_ema       True (default): box size = EMA of the matched detections (alpha DIM_ALPHA);
-                   False: the size of the last matched detection
-    motion_model   "constant_velocity" (default) | "static" (the Kalman filter predicts no motion:
-                   the state transition is the identity, so a track is searched where it was last)
-"""
+"""Multi-object tracker: Kalman prediction and Hungarian assignment on 3D IoU; `update(boxes)` returns
+the same boxes with a stable track_id. The association, size and motion options exist for the E2
+ablations; the defaults are the system's behaviour (docs/adr/0030)."""
 from __future__ import annotations
 
 import math
@@ -150,13 +139,11 @@ class Tracker:
         """Process one frame; returns confirmed boxes with `track_id` set."""
         self.frame_count += 1
 
-        # 1. predict all existing tracks to the current frame
         predicted = [t.predict() for t in self.tracks]
 
-        # 2. associate (only boxes of the same class may match)
+        # only boxes of the same class may match
         matches, unmatched_tracks, unmatched_dets = self._associate(predicted, detections)
 
-        # 3. update matched, age unmatched, create new
         for ti, di in matches:
             self.tracks[ti].update(detections[di], size_ema=self.size_ema)
         for ti in unmatched_tracks:
@@ -168,10 +155,8 @@ class Tracker:
             self.tracks.append(track)
             self._next_id += 1
 
-        # 4. drop dead tracks
         self.tracks = [t for t in self.tracks if t.misses <= self.max_age]
 
-        # 5. report tracks that were matched this frame and are confirmed
         out = []
         for t in self.tracks:
             confirmed = t.hits >= self.min_hits or self.frame_count <= self.min_hits
@@ -213,7 +198,7 @@ class Tracker:
             for j, d in enumerate(detections):
                 allowed[i, j] = t.label == d.label and dist[i, j] <= limit
         cost = np.where(allowed, dist, _FORBIDDEN)
-        rows, cols = linear_sum_assignment(cost)            # minimise total distance
+        rows, cols = linear_sum_assignment(cost)
         matches = [(r, c) for r, c in zip(rows, cols, strict=True) if allowed[r, c]]
         matched_t, matched_d = {r for r, _ in matches}, {c for _, c in matches}
         unmatched_tracks = [i for i in range(len(predicted)) if i not in matched_t]

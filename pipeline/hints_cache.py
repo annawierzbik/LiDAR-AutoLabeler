@@ -1,10 +1,5 @@
-"""The hints cache (docs/adr/0041): one entry next to the proposals of a detection run,
-results/<name>[_f<a>-<b>]_hints[_c<key>].json = {start, stop, frames: [[{id, box, score}]], meta}.
-
-`meta` = the proposals' metadata (model hashes, threshold, tracker, FOV, split) plus
-`hints: {min_score, max_bev_iou_with_system, source}`; an entry is used only when all of it matches,
-so hints are per model and per lower threshold. Entries are immutable (ids <frame>:<k> are stable).
-"""
+"""The hints cache (docs/adr/0041): one immutable entry next to the proposals of a detection run,
+used only when its metadata (the proposals' settings plus the hint settings) matches."""
 from __future__ import annotations
 
 import hashlib

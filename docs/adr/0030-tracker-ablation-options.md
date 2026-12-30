@@ -31,3 +31,23 @@ E2 ablates one tracker factor at a time. `tracking.tracker.Tracker` had three pa
 ## Consequences
 - Code version `experiments-v2.4`. The application, `evaluation/runner.py` and `pipeline/` call
   `Tracker()` and behave exactly as before.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `tracking/tracker.py`
+
+```text
+Multi-object tracker: Kalman prediction + Hungarian assignment on 3D IoU.
+
+    tracker = Tracker()
+    for frame in sequence:
+        boxes = detector.predict(frame)
+        tracked = tracker.update(boxes)      # same boxes, with stable track_id set
+
+Options for the E2 ablations (ADR 0030); the defaults are the system's behaviour:
+    association    "iou_3d" (default) | "bev_iou" | "center_distance"
+    size_ema       True (default): box size = EMA of the matched detections (alpha DIM_ALPHA);
+                   False: the size of the last matched detection
+    motion_model   "constant_velocity" (default) | "static" (the Kalman filter predicts no motion:
+                   the state transition is the identity, so a track is searched where it was last)
+```

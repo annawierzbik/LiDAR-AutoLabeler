@@ -83,3 +83,71 @@ Windows); start more cpu workers for more parallel exports. Linux containers fol
 - Since phase 4 the web API always uses `celery` (ADR 0003); `thread` serves the CLI and tests. An
   API restart does not affect an opening: the job runs on the worker and the page keeps polling
   the tab (ADR 0017).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/celery_app.py`
+
+```text
+Celery application and worker side of the job queue (LAL_JOB_QUEUE=celery, docs/adr/0015).
+
+Workers (Windows: the "solo" pool, one job at a time per process):
+    celery -A infra.celery_app worker -Q gpu -P solo -n gpu@%h        # detection + tracking, one model at a time
+    celery -A infra.celery_app worker -Q cpu -P solo -n cpu@%h        # export (start several for more)
+    celery -A infra.celery_app beat                                  # the scheduler (periodic tasks), one
+Environment: LAL_REDIS_URL (broker), LAL_DATABASE_URL (jobs table, sessions), LAL_RESULTS_DIR, and
+for gpu workers the model registry (detection/registry.yaml, LAL_DETECTOR_REGISTRY; infra/worker_detector.py).
+A removed setting (LAL_WORKER_DETECTOR_CONFIG / _CHECKPOINT, LAL_WORKER_SCORE_THRESHOLD) that is
+still set stops the worker at start with a message saying what replaces it (docs/adr/0040).
+
+The broker message carries only the job id; payload, state, progress and errors are rows of the
+`jobs` table. Messages are acknowledged late (after the task) and a worker takes one at a time, so a
+worker that dies mid-job leaves the message to be delivered again (Redis visibility timeout); a
+started job's heartbeat lets anyone see that it stopped (PgJobStore.recover_stale), and a worker
+that starts requeues such jobs. Running a job twice is harmless (PgJobStore.start lets one run win;
+the tasks are idempotent on the detection cache).
+
+Periodic tasks (sent by exactly one `celery beat` process, run by a cpu worker): `lal.prune_exports`
+deletes expired export zips every LAL_EXPORT_PRUNE_MINUTES. They are housekeeping, not jobs: no row
+of `jobs`, and a message older than one interval is dropped (`expires`), so a scheduler that ran
+while no worker did does not pile them up.
+```
+
+### `infra/pg_jobs.py`
+
+```text
+Job state in the PostgreSQL `jobs` table, shared by the API and the Celery workers (docs/adr/0015).
+
+States: queued -> running -> done | failed | cancelled; running -> cancelling -> cancelled.
+- `create` dedupes: a queued, running, cancelling or done job with the same dedupe key is returned
+  instead; a partial unique index (migration 0005) keeps concurrent requests to one active job.
+- `start` is one conditional UPDATE (queued -> running, attempts + 1): if the broker hands the same
+  job to two workers, only one runs it; the other sees no row and returns.
+- A running job writes a heartbeat; `recover_stale` turns a running job whose heartbeat is older
+  than `stale_seconds` (its worker died) back into queued, or into failed after `max_attempts`
+  runs, so no job stays "running" forever. The caller sends requeued jobs to the broker again.
+- Cancellation is a flag the worker reads between frames; a queued job is cancelled at once.
+```
+
+### `infra/tasks.py`
+
+```text
+Background tasks, independent of the queue that runs them (ThreadTaskQueue or Celery workers).
+
+Each task is `fn(payload: dict, ctx: TaskContext) -> dict` (JSON-able result):
+    detect_track         gpu queue: detection + tracking of a sequence into the detection cache
+    open_session         cpu queue: resume a user's session of a sequence, or build it (manual
+                         mode, or from the detection cache); when real detection is needed it
+                         submits open_session_detect and returns {"next_job": id} (docs/adr/0017)
+    open_session_detect  gpu queue: the same with detection + tracking in the job
+    open_session_hints   gpu queue: the hints of a ready session whose hints are not cached
+                         (docs/adr/0041); a failure opens the session without hints
+    detect_hints         gpu queue: the hints-only computation against cached proposals
+    open_session_manual  cpu queue: open_session (kept for jobs queued before the split)
+    export               cpu queue: label files of a session as a zip in the export BlobStore,
+                         deleted after LAL_EXPORT_TTL_HOURS
+
+Tasks are idempotent (docs/adr/0015): detect_track first looks for a cache entry with the run's
+settings and returns it without loading a model; a run that is stopped (cancelled, or its worker
+died) writes nothing, because the cache entry is written once, atomically, at the end.
+```

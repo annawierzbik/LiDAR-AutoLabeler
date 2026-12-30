@@ -36,3 +36,22 @@ not run as several stateless replicas (phase 4).
   the same frame, selection, class and "show rejected" setting.
 - Frame steps are relative to the frame being loaded, not to the last one shown, so quick key
   presses add up as they did with the server-side cursor; out-of-date answers are dropped.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `web/service.py`
+
+```text
+Web-facing operations on one annotation session (no HTTP and no drawing in here).
+
+Stateless actions (docs/adr/0001-explicit-target-actions.md): every action names its target
+(frame, and box index or track id where needed). The view state (current frame, selected box,
+class for new boxes, whether rejected boxes are shown) lives in the browser.
+
+A `ReviewService` lives for one request (docs/adr/0011): the manager loads the session document
+from the SessionStore, the service runs one query or action and stores the result:
+- a change of the annotations is saved with `expected_revision` = the revision that was loaded,
+  so a concurrent writer is detected (RevisionConflict, HTTP 409) instead of being overwritten;
+- events that change nothing (looking at a frame, playback start / stop / heartbeat) are only
+  appended to the event log and never change the revision (docs/adr/0013).
+```

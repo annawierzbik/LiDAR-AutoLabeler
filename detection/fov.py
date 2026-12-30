@@ -1,16 +1,6 @@
-"""Crop the point cloud to the region the detector was trained on, before inference.
-
-OpenPCDet's KITTI models are trained with FOV_POINTS_ONLY: only points that project into the left
-camera image (KittiDataset.get_fov_flag) are used. The Detector wrapper otherwise feeds the whole
-x >= 0 half-space of POINT_CLOUD_RANGE, i.e. regions the model never saw in training.
-
-Modes:
-    "none"     no crop (behaviour before the crop existed)
-    "camera"   keep points in front of the camera that project into the image; same rule as
-               get_fov_flag (0 <= u < width, 0 <= v < height, rect depth >= 0); needs calibration
-    "azimuth"  calibration-free: keep points with |atan2(y, x)| <= theta (LiDAR frame)
-    "auto"     "camera" when the frame has a calibration, "azimuth" otherwise
-"""
+"""Crop the point cloud to the region the detector was trained on, before inference: OpenPCDet's
+KITTI models only saw points that project into the left camera image. Modes "none", "camera"
+(needs calibration), "azimuth" (|atan2(y, x)| <= theta) and "auto" (camera when calibrated)."""
 from __future__ import annotations
 
 import math

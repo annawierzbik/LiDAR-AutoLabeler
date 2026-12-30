@@ -47,3 +47,33 @@ Status: accepted (phase 4)
 - The API refuses to start without `LAL_DATABASE_URL`, `LAL_REDIS_URL`, `LAL_JWT_SECRET`,
   `LAL_SESSION_STORE=postgres` and `LAL_JOB_QUEUE=celery` (ADR 0003).
 - A client that relied on the old paths or on `{"detail": ...}` errors must change.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `api/app.py`
+
+```text
+The FastAPI application: pages, /api/v1, /healthz, /readyz (docs/adr/0016-0018).
+
+    GET  /, /login, /annotate?sid=   pages (data only through /api/v1, after login)
+    GET  /static/...                 vendored three.js and font, client.js
+    GET  /api/v1/docs                OpenAPI UI (schema: /api/v1/openapi.json)
+
+The API holds no per-session state between requests: users, sequences, tabs, sessions and jobs are
+rows in PostgreSQL, the queue is Redis (Celery), frames and exports are in BlobStores. Any number
+of API processes can serve the same users behind a load balancer. It therefore needs
+LAL_DATABASE_URL, LAL_REDIS_URL, LAL_JWT_SECRET, LAL_SESSION_STORE=postgres and LAL_JOB_QUEUE=celery
+(the workers read the same settings).
+```
+
+### `api/errors.py`
+
+```text
+One error shape for every response that is not 2xx (docs/adr/0018):
+
+    {"error": {"code": "not_found", "message": "unknown tab 1a2b", "details": null}}
+
+`code` is stable and meant for programs; `message` is for people; `details` is optional structured
+data (validation errors list the fields). Unexpected exceptions are logged and answered with 500
+"internal_error" without internals.
+```

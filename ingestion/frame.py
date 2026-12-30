@@ -5,7 +5,6 @@ import numpy as np
 
 @dataclass
 class Frame:
-    """Reprezentuje pojedynczą klatkę w sekwencji"""
     sequence_id: str
     frame_id: int
     points: np.ndarray
@@ -20,7 +19,6 @@ class Frame:
 
     @property
     def num_points(self) -> int:
-        """Returns number of points in the frame"""
         return self.points.shape[0]
 
     @property

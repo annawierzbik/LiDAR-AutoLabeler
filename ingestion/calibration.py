@@ -1,12 +1,5 @@
-"""KITTI calibration: transforms between LiDAR (Velodyne), camera and image.
-
-Frames:
-    LiDAR   x forward, y left,  z up      (what the detector outputs)
-    camera  x right,   y down,  z forward (what KITTI labels use)
-
-    X_cam = R_rect @ Tr_velo_cam @ X_velo          (homogeneous coordinates)
-    uv    = P2 @ X_cam                             (pixels of the left color camera)
-"""
+"""KITTI calibration: transforms between the LiDAR frame (x forward, y left, z up), the camera frame
+(x right, y down, z forward) and image pixels: X_cam = R_rect @ Tr_velo_cam @ X_velo, uv = P2 @ X_cam."""
 from __future__ import annotations
 
 import numpy as np
@@ -33,7 +26,6 @@ class Calibration:
 
     @classmethod
     def from_file(cls, path) -> Calibration:
-        """Load a KITTI calibration text file."""
         return cls.from_dict(parse_calib_file(path))
 
     @classmethod
@@ -53,7 +45,6 @@ class Calibration:
             Tr_velo_cam=pick("Tr_velo_cam", "Tr_velo_to_cam"),
         )
 
-    # -------------------------------------------------------------- transforms
     @staticmethod
     def _apply(mat: np.ndarray, pts: np.ndarray) -> np.ndarray:
         pts = np.asarray(pts, dtype=np.float64).reshape(-1, 3)

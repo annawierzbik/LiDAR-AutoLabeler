@@ -48,3 +48,26 @@ orphans (the request answers 500 and the error is logged). Registered folders an
   through `infra.sequences.BlobSequence` (already used by the detection task).
 - Uploads are not deduplicated: the same zip uploaded twice is two sequences.
 - Nothing deletes uploaded sequences yet (no delete endpoint).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/sequence_store.py`
+
+```text
+Sequences of the API v1 (docs/adr/0018): the `sequences` table and the two ways to add one.
+
+- Upload: a zip of .bin frames. The archive is checked before anything is written: size limits
+  (compressed, by the API; unpacked, here), only plain file members with safe relative names (no
+  absolute paths, drive letters, "..", backslashes, symlinks or encryption), every .bin file in one
+  folder of the archive, no duplicate names. The frames are written into the uploads blob area
+  (infra/storage.py: a local folder or the S3 bucket) under `seq-<random>/` while counting the bytes
+  actually decompressed (a member that unpacks to more than its header says is stopped at the
+  limit). Then the frames must pass infra.sequences.validate_upload (the checks of
+  ingestion.folder.validate_folder); otherwise they are removed.
+- Registration (admins only): a folder below LAL_DATA_ROOT, by its path relative to that root or
+  absolute. The resolved path (symlinks followed) must be inside the resolved root.
+
+A sequence's `spec` holds the session-builder arguments that open it: {"blob_prefix": "seq-..."}
+for an upload (docs/adr/0020; uploads made before phase 5 have {"folder": <path>}), {"folder":
+<path>} for a registered folder (the data root is mounted read-only in API and workers).
+```

@@ -1,14 +1,6 @@
-"""The detector models the application offers (docs/adr/0040). No torch import: the API and the cpu
-workers read it too.
-
-    reg = get_registry()                 # detection/registry.yaml, or LAL_DETECTOR_REGISTRY
-    entry = reg.get("second")            # UnknownModel for an id not in the registry
-    entry.available(), entry.reason()    # files present and equal to the recorded hashes
-    reg.default                          # LAL_DEFAULT_DETECTOR, else the file's `default`
-
-A model whose files are missing or differ is unavailable (with a reason); nothing here raises
-because of it, so the application starts with any subset of the models.
-"""
+"""The detector models the application offers (detection/registry.yaml or LAL_DETECTOR_REGISTRY,
+docs/adr/0040). A model whose files are missing or differ from the recorded hashes is unavailable
+with a reason; nothing raises because of it. No torch import: the API and the cpu workers read it."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -22,8 +14,6 @@ UNKNOWN = "unknown"          # sessions whose model cannot be recovered (migrati
 
 
 class UnknownModel(KeyError):
-    """A model id that is not in the registry."""
-
     def __str__(self) -> str:
         return f"unknown model '{self.args[0]}'"
 

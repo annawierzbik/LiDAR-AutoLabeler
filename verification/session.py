@@ -1,22 +1,7 @@
-"""State of one annotation/verification session (no GUI code in here).
-
-Two modes share the same data model:
-    assisted  every box found by detector + tracker starts as PENDING; the human
-              accepts, rejects or edits it
-    manual    nothing is pre-filled; the human draws every box (no detector needed)
-
-Every change goes through a transaction, so undo/redo and the timestamped event log
-(used to measure annotation time) work for all operations.
-
-File format v2 also stores the revision (number of changes so far, used for optimistic locking)
-and the last UNDO_LIMIT undo/redo steps, so undo keeps working after a reload. v1 files (no
-revision, no history) still load: revision 0, empty history.
-
-A frame's list may end with records that are not boxes: a dismissed hint (docs/adr/0041) is stored
-there as `DismissedHint`, so undo / redo and the stores keep it with the frame. Every reader of boxes
-goes through `annotations()` (or `_boxes`), which leaves the records out; records always follow the
-boxes, so a box's index is its position in the list.
-"""
+"""State of one annotation session, assisted (detector boxes start as pending) or manual (the human
+draws every box). Every change is a transaction, so undo / redo and the timestamped event log cover
+all operations (docs/adr/0002, 0013); dismissed hints are stored after the boxes of their frame
+(docs/adr/0041)."""
 from __future__ import annotations
 
 import contextlib
@@ -171,7 +156,6 @@ class AnnotationSession:
         s.log("session_start", mode=mode)
         return s
 
-    # ------------------------------------------------------------------ reading
     def _boxes(self, frame: int) -> list[Annotation]:
         """The boxes of a frame (its records left out); index = position in the frame's list."""
         return [a for a in self.frames[frame] if isinstance(a, Annotation)]
@@ -210,7 +194,6 @@ class AnnotationSession:
         self._next_track_id += 1
         return tid
 
-    # ------------------------------------------------------------ transactions
     def _check(self, frame: int) -> int:
         if not 0 <= frame < self.num_frames:
             raise IndexError(f"frame {frame} out of range 0..{self.num_frames - 1}")
@@ -245,7 +228,6 @@ class AnnotationSession:
             self.revision += 1
             self.log(label, frame=changed[0] if len(changed) == 1 else None, **detail)
 
-    # ---------------------------------------------------------- gap filling
     def _track_ids(self) -> list[int]:
         return sorted({a.box.track_id for f in self.frames for a in self._boxes(f)
                        if a.box.track_id is not None})
@@ -278,7 +260,6 @@ class AnnotationSession:
                 self._fill_track(tid)
         return sum(a.status is Status.INTERPOLATED for f in self.frames for a in self._boxes(f)) - before
 
-    # --------------------------------------------------------------- operations
     def accept(self, frame: int, idx: int) -> None:
         a = self._item(frame, idx)
         with self._transaction("accept", [frame], index=idx, track_id=a.box.track_id):
@@ -339,7 +320,6 @@ class AnnotationSession:
         """Index of this very Annotation object among the frame's boxes."""
         return next(i for i, a in enumerate(self._boxes(frame)) if a is ann)
 
-    # -------------------------------------------------------- hints (docs/adr/0041)
     def accept_hint(self, frame: int, hint: str, box: BoundingBox3D, score: float | None = None) -> dict:
         """Add the hint's box as a human box (status MANUAL, source "hint"). It joins an existing track
         when one fits (verification.hints.choose_track, section 4a), else it gets a new track id; the
@@ -382,7 +362,6 @@ class AnnotationSession:
             raise ValueError(f"track {tid} already has a box in frame {target}")
         return self.add_manual(target, a.box, track_id=tid)
 
-    # -------------------------------------------------------------- undo / redo
     def _swap(self, source: list, destination: list, label: str) -> str | None:
         if not source:
             return None
@@ -409,7 +388,6 @@ class AnnotationSession:
         """The steps of the "undo" or "redo" stack, oldest first (a copy: changing it changes nothing)."""
         return list({"undo": self._undo, "redo": self._redo}[stack])
 
-    # ------------------------------------------------------------------ logging
     def log(self, action: str, frame: int | None = None, **detail) -> None:
         self.events.append(Event(self._clock(), action, frame, detail))
 
@@ -419,7 +397,6 @@ class AnnotationSession:
         ts = [e.t for e in self.events]
         return sum(b - a for a, b in itertools.pairwise(ts) if b - a <= max_gap)
 
-    # --------------------------------------------------------------------- I/O
     def to_dict(self, include_events: bool = True) -> dict:
         """The session document (file format v2). Without events for stores that keep the event
         log separately (append-only, e.g. the session_events table)."""

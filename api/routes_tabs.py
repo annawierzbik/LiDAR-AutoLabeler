@@ -1,14 +1,6 @@
-"""Browser tabs on sessions (docs/adr/0017).
-
-A tab is opened on a sequence: the API stores the tab row and submits the job that builds the
-session on a worker (open_session on the gpu queue, open_session_manual on the cpu queue). The
-start page polls the tab; once the job is done the tab takes the session's lock for its owner
-`u<user id>/<client id>` (X-Client-Id, kept per browser tab in sessionStorage). Every request of
-the annotation page reads the tab row and the job result, refreshes that lock and loads the
-session document; nothing is kept in the API process between requests (docs/adr/0011). The same
-owner gets the lock back at once (also after a server restart); another tab or user gets 409
-until the lock is released (Finish) or has expired (LAL_LOCK_TTL_SECONDS without a heartbeat).
-"""
+"""Browser tabs on sessions: opening a sequence submits the job that builds the session, and every
+request of the annotation page refreshes the tab's lock and loads the session (docs/adr/0017).
+Another tab or user gets 409 until the lock is released or has expired."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -252,7 +244,6 @@ def _model(body: OpenTab) -> str | None:
     return entry.id
 
 
-# ------------------------------------------------------------------ endpoints
 @router.get("/models", tags=["models"], responses=responses(), dependencies=[Depends(current_user)])
 def list_models():
     """The detector models (docs/adr/0040): id, name, description, classes, thresholds, default,

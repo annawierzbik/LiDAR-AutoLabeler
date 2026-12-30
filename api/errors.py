@@ -1,11 +1,5 @@
-"""One error shape for every response that is not 2xx (docs/adr/0018):
-
-    {"error": {"code": "not_found", "message": "unknown tab 1a2b", "details": null}}
-
-`code` is stable and meant for programs; `message` is for people; `details` is optional structured
-data (validation errors list the fields). Unexpected exceptions are logged and answered with 500
-"internal_error" without internals.
-"""
+"""One error shape for every response that is not 2xx: {"error": {"code", "message", "details"}}
+(docs/adr/0018). Unexpected exceptions are logged and answered with 500 "internal_error"."""
 from __future__ import annotations
 
 import logging

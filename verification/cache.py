@@ -1,22 +1,6 @@
-"""Settings stored with cached detection/tracking results, so a cache made with other settings is
-never reused silently.
-
-A cache file (results/<name>.json, results/<name>_f<start>-<stop>.json, results/<seq>_detections.json)
-gets a "meta" entry when it is written. A reader compares it with the current settings:
-    same settings      the file is reused;
-    other settings     a warning lists what differs and the results are recomputed; the old file
-                       is kept and the new one gets the configuration key in its name
-                       (<stem>_c<key>.json, see `output_path`);
-    no "meta" (files written before cache format 2)
-                       still reused with a warning printed once per file, but only for the KITTI
-                       split "training" (or a folder) and FOV crop "none": they were made before the
-                       split was recorded and before the crop existed.
-Compared: cache format, detector config (the YAML and its _BASE_CONFIG_ files), checkpoint
-fingerprint, score threshold, point-cloud FOV crop, tracker parameters and the KITTI split. The paths
-and the git commit are stored for information only (a new commit must not throw away hours of
-detections). A checkpoint missing on disk is reported as such; with allow_missing_weights a cache
-that matches in everything else is still used.
-"""
+"""Settings stored with cached detection / tracking results, so that a cache made with other settings
+is never reused silently: same settings reuse the file, other settings recompute it under a new name,
+and files without metadata are reused with a warning only where that is safe (docs/adr/0006, 0040)."""
 from __future__ import annotations
 
 import hashlib

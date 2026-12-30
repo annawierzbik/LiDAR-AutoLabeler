@@ -1,16 +1,6 @@
-"""Hints for objects the system missed (docs/adr/0041; E10 source A of ADR 0039). No torch, no GUI.
-
-A hint candidate of frame t is a detection of the session's model with score in
-[hint_min_score, score_threshold) whose BEV IoU with every box of the tracker output of frame t is
-<= MAX_BEV_IOU_WITH_SYSTEM and whose center is in the detector's view; the tracker output is taken in
-that same view (E10). A hint is shown in a session frame unless it was dismissed there or a box of the
-session in that frame (any status) overlaps it with BEV IoU > MAX_BEV_IOU_WITH_SYSTEM.
-
-    view = view_mask(fov, calib)                       # "camera" / "azimuth:<deg>" / "none"
-    hints = hint_candidates(dets, tracked, 0.6, 0.4, view)
-    visible_hints(frame_hints, session_boxes, dismissed_ids)
-    choose_track(session, frame, hint_box)             # section 4a: (track id, joined)
-"""
+"""Hints for objects the system missed (docs/adr/0041): candidates between the hint and the system
+threshold that overlap no tracker box and lie in the detector's view, which are shown unless
+dismissed or covered by a session box. No torch, no GUI."""
 from __future__ import annotations
 
 import math

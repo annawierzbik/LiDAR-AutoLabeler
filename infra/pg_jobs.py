@@ -1,15 +1,6 @@
-"""Job state in the PostgreSQL `jobs` table, shared by the API and the Celery workers (docs/adr/0015).
-
-States: queued -> running -> done | failed | cancelled; running -> cancelling -> cancelled.
-- `create` dedupes: a queued, running, cancelling or done job with the same dedupe key is returned
-  instead; a partial unique index (migration 0005) keeps concurrent requests to one active job.
-- `start` is one conditional UPDATE (queued -> running, attempts + 1): if the broker hands the same
-  job to two workers, only one runs it; the other sees no row and returns.
-- A running job writes a heartbeat; `recover_stale` turns a running job whose heartbeat is older
-  than `stale_seconds` (its worker died) back into queued, or into failed after `max_attempts`
-  runs, so no job stays "running" forever. The caller sends requeued jobs to the broker again.
-- Cancellation is a flag the worker reads between frames; a queued job is cancelled at once.
-"""
+"""Job state in the PostgreSQL `jobs` table, shared by the API and the Celery workers (docs/adr/0015):
+deduplicated creation, a conditional start so only one worker runs a job, heartbeats with recovery of
+jobs whose worker died, and cooperative cancellation."""
 from __future__ import annotations
 
 import datetime as dt
@@ -28,7 +19,6 @@ from infra.jobs import FINAL, JobStatus
 ACTIVE = text("state IN ('queued', 'running')")
 
 
-
 def job_model(payload: dict) -> str | None:
     """The detector model a job names (docs/adr/0040): an opening's args.model, a detection's model."""
     args = payload.get("args")
@@ -45,7 +35,6 @@ class PgJobStore:
     def _now(self) -> dt.datetime:
         return dt.datetime.fromtimestamp(self._clock(), dt.UTC)
 
-    # --------------------------------------------------------------- API side
     def create(self, kind: str, queue: str, payload: dict, title: str, dedupe: str,
                reuse_done: Callable[[dict | None], bool] | None = None) -> tuple[str, bool]:
         """(job id, True if a new job was made). A queued, running, cancelling or done job with the
@@ -162,7 +151,6 @@ class PgJobStore:
         with self.engine.connect() as c:
             return [tuple(r) for r in c.execute(select(JobRow.id, JobRow.queue).where(JobRow.state == "queued"))]
 
-    # ------------------------------------------------------------ worker side
     def start(self, job_id: str, worker: str) -> dict | None:
         """Claim a queued job: its payload, or None if it is not queued any more (running elsewhere,
         finished, or cancelled before it started)."""

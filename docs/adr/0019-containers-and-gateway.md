@@ -87,3 +87,17 @@ the devel base would be, without the app code) against the final image:
   how to make them).
 - Upgrading: `docker compose build`, then `docker compose run --rm migrate`, then
   `docker compose up -d` (README).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/healthcheck.py`
+
+```text
+Container healthchecks (docker-compose.yml), without curl in the images.
+
+    python -m infra.healthcheck http http://127.0.0.1:8000/readyz   # exit 0 if the URL answers 2xx
+    python -m infra.healthcheck worker                              # the worker's database and broker answer
+
+A Celery worker with the solo pool answers `inspect ping` only between jobs, so a long detection
+would look unhealthy; this checks what the worker needs instead (PostgreSQL, Redis, blob store).
+```

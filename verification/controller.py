@@ -1,10 +1,5 @@
-"""Editing rules of the verification UI, independent of how it is drawn.
-
-How a box is nudged, resized, added on the ground or copied to the next frame lives here; the web
-service (web/service.py) points a controller at the box an action names and reuses these rules.
-The cursor part (current frame, selection, auto-advance after accept/reject) was used by the
-desktop window, which was removed (docs/adr/0009); the browser keeps that view state itself.
-"""
+"""Editing rules of the verification UI, independent of how it is drawn: nudging, resizing, adding
+and copying a box; web/service.py points a controller at the box an action names (docs/adr/0009)."""
 from __future__ import annotations
 
 from common.boxes import BoundingBox3D
@@ -27,7 +22,6 @@ class ReviewController:
         self.current_class = "Car"
         self.show_rejected = False
 
-    # ------------------------------------------------------------------ queries
     @property
     def num_frames(self) -> int:
         return self.session.num_frames
@@ -49,7 +43,6 @@ class ReviewController:
         if self.selected is not None and not 0 <= self.selected < n:
             self.selected = n - 1 if n else None
 
-    # --------------------------------------------------------------- navigation
     def goto(self, frame: int, log: bool = True) -> bool:
         """Change frame (clamped). `log=False` for automatic playback, so the event log only
         contains frame changes made by the human."""
@@ -66,7 +59,6 @@ class ReviewController:
         target = self.session.next_pending_frame(self.frame)
         return target is not None and self.goto(target)
 
-    # ---------------------------------------------------------------- selection
     def select(self, idx: int | None) -> None:
         self.selected = idx if idx is None or 0 <= idx < len(self.annotations()) else None
 
@@ -101,7 +93,6 @@ class ReviewController:
                 self.selected = i
                 return
 
-    # ------------------------------------------------------------------- review
     def accept(self) -> bool:
         """Accept the selected box. With nothing selected, only select the first box of this frame
         that needs a decision (the browser does the same on its side). True if a box was accepted."""
@@ -147,7 +138,6 @@ class ReviewController:
         self._clamp_selection()
         return name
 
-    # ------------------------------------------------------------------ editing
     def set_field(self, name: str, value) -> bool:
         """Set one box field of the selected box. Returns False for invalid values."""
         if self.selected is None:
@@ -193,7 +183,6 @@ class ReviewController:
         if self.selected is not None:
             self.set_field("label", label)
 
-    # ------------------------------------------------------------ adding boxes
     def add_box(self, label: str | None = None) -> int:
         """Add a human box standing on the ground at DEFAULT_SPAWN."""
         label = label or self.current_class

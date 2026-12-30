@@ -168,7 +168,6 @@ async function loadAll(path, into, key) {
 }
 const owner = id => id == null ? '—' : (names.users.get(id) ?? `user ${id}`);
 
-// ------------------------------------------------------------------------ users
 const users = pagedTable('/api/v1/users', 'users', 'usersPager', (items, body) => {
   for (const u of items) body.appendChild(row([td(u.username), td(u.role), td(age(u.created_at))]));
 }, 'No users.');
@@ -187,7 +186,6 @@ $('createUser').onclick = async () => {
   $('createUser').disabled = false;
 };
 
-// -------------------------------------------------------------------- sequences
 const seqs = pagedTable('/api/v1/sequences', 'seqs', 'seqsPager', (items, body) => {
   for (const s of items) {
     const act = td('', 'act');
@@ -227,7 +225,6 @@ async function doDelete(s, cell, force) {
   }
 }
 
-// ------------------------------------------------------------------------- jobs
 const jobsTable = pagedTable('/api/v1/jobs', 'jobs', 'jobsPager', (items, body) => {
   for (const j of items) {
     const act = td('', 'act');
@@ -256,7 +253,6 @@ function refreshJobs() {
 }
 document.addEventListener('visibilitychange', refreshJobs);
 
-// --------------------------------------------------------------------- sessions
 const sessionsTable = pagedTable('/api/v1/sessions', 'sessions', 'sessionsPager', (items, body) => {
   for (const s of items) {
     const seq = s.sequence_id != null && names.seqs.has(s.sequence_id) ? names.seqs.get(s.sequence_id) : (s.sequence ?? '—');
@@ -265,7 +261,6 @@ const sessionsTable = pagedTable('/api/v1/sessions', 'sessions', 'sessionsPager'
   }
 }, 'No sessions.');
 
-// ----------------------------------------------------------------------- models
 async function loadModels() {
   const body = $('models'); body.replaceChildren();
   for (const m of (await getJson('/api/v1/models')).items) {
@@ -276,7 +271,6 @@ async function loadModels() {
   }
 }
 
-// ------------------------------------------------------------------------ start
 $('logout').onclick = logout;
 (async function start() {
   if (!loggedIn()) return toLogin();

@@ -294,7 +294,6 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 
-// ------------------------------------------------------------------- 3D scene
 const view = $('view');
 const renderer = new THREE.WebGLRenderer({ antialias:true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -391,7 +390,6 @@ async function show(frame, log = true) {
   finally { if (token === navToken) navTarget = null; }
 }
 
-// ------------------------------------------------------------------ selection
 const NEEDS_REVIEW = ['pending', 'interpolated'];
 const visibleBoxes = () => state ? state.annotations.filter(a => ui.showRejected || a.status !== 'rejected') : [];
 const selectedBox = () => state && ui.selected !== null ? state.annotations[ui.selected] || null : null;
@@ -454,7 +452,6 @@ async function nextPending() {
 }
 function toggleRejected(on) { ui.showRejected = on; clampSelection(); render(); }
 
-// ---------------------------------------------------------------------- hints
 const hintsOn = () => !!(state && state.hints_enabled);
 const shownHints = () => hintsOn() && ui.showHints ? (state.hints || []) : [];
 const selectedHint = () => shownHints().find(h => h.id === ui.selHint) || null;
@@ -505,7 +502,6 @@ const ACTIONS = {
 };
 const run = name => (ACTIONS[name] || (() => boxAction(name)))();   // the rest: move / rotate / resize the selected box
 
-// ------------------------------------------------------------------ point cloud
 // low saturation, darker than every class colour: slate blue (ground) -> grey teal -> grey sand (high)
 const POINT_RAMP = ['#3E4E66', '#3F5D5A', '#6E664F'].map(h => new THREE.Color(h));
 async function loadPoints(frame) {
@@ -528,7 +524,6 @@ async function loadPoints(frame) {
   if (state && frame + 1 < state.num_frames) fetch(API + '/points/' + (frame + 1)).catch(() => {});  // warm the cache
 }
 
-// ---------------------------------------------------------------------- boxes
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 const UNIT_EDGES = Array.from(new THREE.EdgesGeometry(unitBox).getAttribute('position').array);
 const FRONT_CROSS = [0.5,-0.5,-0.5, 0.5,0.5,0.5,  0.5,0.5,-0.5, 0.5,-0.5,0.5];   // cross on the +x face = heading
@@ -612,7 +607,6 @@ function drawBoxes() {
   drawHints();
 }
 
-// ------------------------------------------------------------------- samples
 // small SVG line samples drawn like the 3D lines: legend, counts, box list, inspector
 const NS = 'http://www.w3.org/2000/svg';
 function lineSample(layers, w = 30, h = 12) {
@@ -667,7 +661,6 @@ renderer.domElement.addEventListener('pointerup', e => {
   select(hit ? hit.object.userData.index : null);
 });
 
-// ----------------------------------------------------------------- view tools
 function topView() { const t = controls.target; setView([t.x - 0.5, t.y, 55], [t.x, t.y, 0]); }
 function focusSelected() {
   const a = selectedBox() || selectedHint();
@@ -689,7 +682,6 @@ $('lbl').onchange = e => {
   for (const t of tags) t.el.style.display = labelsOn ? '' : 'none';
 };
 
-// ---------------------------------------------------------------- frame strip
 const strip = $('strip'), sctx = strip.getContext('2d'), tip = $('tip');
 let hatchPattern = null;
 function hatch() {                       // "to review": light diagonal hatching, readable without colour
@@ -742,7 +734,6 @@ strip.addEventListener('pointermove', e => {
 strip.addEventListener('pointerup', () => { dragging = false; });
 strip.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
 
-// ---------------------------------------------------------------------- panel
 const STATUS_ORDER = ['pending', 'interpolated', 'accepted', 'edited', 'manual', 'rejected'];
 function applyState(s) {
   const frameChanged = !state || s.frame !== state.frame;
@@ -862,7 +853,6 @@ function setPlaying(on) {
 setInterval(() => api(API + '/heartbeat', {}).catch(e => toast('Error: ' + e.message)), 30000);
 $('play').onclick = e => { setPlaying(!playing); if (e.detail > 0) e.currentTarget.blur(); };
 
-// --------------------------------------------------------------------- export
 // An export is a job on the cpu queue: submit, show its progress, then the summary and a link to
 // the stored zip (kept on the server for LAL_EXPORT_TTL_HOURS).
 let exportRun = 0;

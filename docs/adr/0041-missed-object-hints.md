@@ -193,3 +193,33 @@ The result (counts per frame, differences) is written to `results/ADR0041/` and 
 5. Changed: an accepted hint joins an existing track of the same class with a key box within
    `MAX_GAP` frames and a center within the class gate, the nearest center first; otherwise a new
    track (section 4a).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `pipeline/hints_cache.py`
+
+```text
+The hints cache (docs/adr/0041): one entry next to the proposals of a detection run,
+results/<name>[_f<a>-<b>]_hints[_c<key>].json = {start, stop, frames: [[{id, box, score}]], meta}.
+
+`meta` = the proposals' metadata (model hashes, threshold, tracker, FOV, split) plus
+`hints: {min_score, max_bev_iou_with_system, source}`; an entry is used only when all of it matches,
+so hints are per model and per lower threshold. Entries are immutable (ids <frame>:<k> are stable).
+```
+
+### `verification/hints.py`
+
+```text
+Hints for objects the system missed (docs/adr/0041; E10 source A of ADR 0039). No torch, no GUI.
+
+A hint candidate of frame t is a detection of the session's model with score in
+[hint_min_score, score_threshold) whose BEV IoU with every box of the tracker output of frame t is
+<= MAX_BEV_IOU_WITH_SYSTEM and whose center is in the detector's view; the tracker output is taken in
+that same view (E10). A hint is shown in a session frame unless it was dismissed there or a box of the
+session in that frame (any status) overlaps it with BEV IoU > MAX_BEV_IOU_WITH_SYSTEM.
+
+    view = view_mask(fov, calib)                       # "camera" / "azimuth:<deg>" / "none"
+    hints = hint_candidates(dets, tracked, 0.6, 0.4, view)
+    visible_hints(frame_hints, session_boxes, dismissed_ids)
+    choose_track(session, frame, hint_box)             # section 4a: (track id, joined)
+```

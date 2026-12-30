@@ -1,10 +1,6 @@
-"""Background jobs.
-
-TaskQueue: submit a named task (infra.tasks.TASKS) with a JSON payload; status with progress;
-cooperative cancel. ThreadTaskQueue (the default, LAL_JOB_QUEUE=thread; used by the tests, no script uses a
-queue) runs tasks in threads of this process; CeleryTaskQueue (infra/celery_queue.py) sends them to worker processes
-(always used by the web API, ADR 0003).
-"""
+"""Background jobs: the TaskQueue protocol (submit a named task with a JSON payload, status with
+progress, cooperative cancel) and ThreadTaskQueue, which runs tasks in threads of this process (tests;
+the web API uses CeleryTaskQueue), docs/adr/0004, 0015."""
 from __future__ import annotations
 
 import logging
@@ -33,7 +29,6 @@ class JobStatus:
     attempts: int = 0
 
 
-# ------------------------------------------------------------------- task queues
 @runtime_checkable
 class TaskQueue(Protocol):
     def submit(self, kind: str, payload: dict, title: str = "",

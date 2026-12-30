@@ -64,3 +64,37 @@ The file store still writes the whole document, so its cost still follows the do
   takes one request each (as the browser does).
 - `AnnotationSession` tracks what changed since it was loaded (`dirty_frames`, `history_ops`);
   every change of annotations must keep going through `_transaction` or `_swap`.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/db.py`
+
+```text
+PostgreSQL schema (SQLAlchemy 2 declarative models) and engine factory.
+
+The migrations in migrations/ create exactly these tables; tests check that the two agree.
+users, sequences, jobs and tabs are used by the API v1 (docs/adr/0016-0018).
+
+A session is stored in parts so that an action writes only what it changed (docs/adr/0011):
+`sessions.document` holds the small metadata (sequence, mode, frame offset and count, next track
+id), `session_frames` one row per non-empty frame, `session_history` one row per undo or redo step
+(only the frames that step changed), `session_events` the append-only event log.
+```
+
+### `infra/pg_sessions.py`
+
+```text
+SessionStore on PostgreSQL (infra/db.py), storing a session in parts (docs/adr/0011).
+
+- `sessions.document`: metadata only; `session_frames`: one row per frame (written for non-empty
+  frames at creation); `session_history`: one row per undo / redo step holding only the frames that
+  step changed, the newest UNDO_LIMIT per stack; `session_events`: the append-only event log.
+- `load` reads the metadata, every frame row and only the newest step of each stack (one action per
+  request never needs more), so its cost does not depend on the length of the history.
+- `save` is optimistic and writes only what the request changed, in one transaction:
+  UPDATE sessions ... WHERE key = :key AND revision = :expected (no row -> RevisionConflict, HTTP 409),
+  upsert of the frames in `session.dirty_frames`, the history operations of the request
+  (`session.history_ops`), trimming each stack to UNDO_LIMIT rows, new events.
+- Events never touch the revision. The lock is `locked_by` / `locked_at`: taken or refreshed
+  (heartbeat) with one conditional UPDATE, free again when `locked_at` is older than `lock_ttl`.
+```

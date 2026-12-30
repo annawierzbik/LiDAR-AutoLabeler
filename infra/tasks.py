@@ -1,22 +1,6 @@
-"""Background tasks, independent of the queue that runs them (ThreadTaskQueue or Celery workers).
-
-Each task is `fn(payload: dict, ctx: TaskContext) -> dict` (JSON-able result):
-    detect_track         gpu queue: detection + tracking of a sequence into the detection cache
-    open_session         cpu queue: resume a user's session of a sequence, or build it (manual
-                         mode, or from the detection cache); when real detection is needed it
-                         submits open_session_detect and returns {"next_job": id} (docs/adr/0017)
-    open_session_detect  gpu queue: the same with detection + tracking in the job
-    open_session_hints   gpu queue: the hints of a ready session whose hints are not cached
-                         (docs/adr/0041); a failure opens the session without hints
-    detect_hints         gpu queue: the hints-only computation against cached proposals
-    open_session_manual  cpu queue: open_session (kept for jobs queued before the split)
-    export               cpu queue: label files of a session as a zip in the export BlobStore,
-                         deleted after LAL_EXPORT_TTL_HOURS
-
-Tasks are idempotent (docs/adr/0015): detect_track first looks for a cache entry with the run's
-settings and returns it without loading a model; a run that is stopped (cancelled, or its worker
-died) writes nothing, because the cache entry is written once, atomically, at the end.
-"""
+"""Background tasks, independent of the queue that runs them: each is `fn(payload, ctx) -> dict`
+(detection, session opening, hints, export). Tasks are idempotent: the detection cache entry is
+written once, atomically, at the end (docs/adr/0015, 0017, 0041)."""
 from __future__ import annotations
 
 import hashlib
@@ -73,7 +57,6 @@ def export_blobs() -> BlobStore:
     return exports_store()
 
 
-# ------------------------------------------------------------------ detect_track
 def detect_track_payload(args) -> dict:
     """The JSON payload of a detect_track job for session-builder arguments."""
     out = {k: getattr(args, k, None) for k in ("folder", "data_root", "split", "sequence", "start", "stop",
@@ -216,7 +199,6 @@ def detect_hints(payload: dict, ctx: TaskContext) -> dict:
     return {"hints_key": hints_cache.write(blobs, name, want, len(seq), hints, hmeta), "cached": False}
 
 
-# ------------------------------------------------------------------ open_session
 def open_session_payload(spec: dict, owner_id: int, sequence_id: int, mode: str = "assisted",
                          start: int = 0, stop: int | None = None, model: str | None = None) -> dict:
     """Payload of an open_session(_manual) job: session-builder arguments of the sequence `spec`
@@ -355,7 +337,6 @@ def _open(payload: dict, ctx: TaskContext, detect, recorded: bool, use_cache: bo
     return out
 
 
-# ------------------------------------------------------------------------ export
 def export_key(expires_at: float, job_id: str, archive_name: str) -> str:
     """Export blobs are named <expiry, epoch seconds>/<job id>/<archive>, so expired ones are found
     and deleted without a database."""

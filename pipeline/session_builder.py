@@ -1,10 +1,6 @@
-"""Load (resume) or create the annotation session of a sequence: the web server's session builder.
-
-A KITTI sequence (--data-root/--split/--sequence) or any folder of .bin frames (--folder).
-Boxes come from the detection + tracking cache in results/ (pipeline.detect_track); when there is
-no usable cache, detection + tracking run first. Sessions live in results/sessions/ and are resumed
-automatically (fresh=True starts over). In manual mode no detector runs.
-"""
+"""Load (resume) or create the annotation session of a sequence, a KITTI sequence or a folder of .bin
+frames. Boxes come from the detection + tracking cache, which is filled first when unusable; manual
+mode runs no detector."""
 from __future__ import annotations
 
 import argparse

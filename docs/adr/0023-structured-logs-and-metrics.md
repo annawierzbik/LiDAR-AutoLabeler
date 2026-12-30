@@ -39,3 +39,27 @@ Status: accepted (phase 6)
 - Per-process metrics: counters restart with a worker; use `rate()` / `increase()`.
 - The scheduler and the one-shot migration log JSON but serve no metrics.
 - Logs go to stdout only; collecting them (Loki, ELK) is the deployment's choice.
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/observability.py`
+
+```text
+Structured logs and Prometheus metrics (docs/adr/0023).
+
+Logs: one JSON object per line (LAL_LOG_FORMAT=json, the default; `text` for a human-readable
+console) with `ts`, `level`, `logger`, `msg`, the `request_id` of the HTTP request being served
+and the `job_id` of the job being run, plus any `extra` fields. The API takes the request id from
+the `X-Request-ID` header (nginx sets one) or makes one, answers it in the same header, stores it
+in the payload of every job the request submits, and a worker running that job logs with both ids
+(also in follow-up jobs the job submits).
+
+Metrics (prometheus_client):
+    lal_http_request_duration_seconds{method,route,status}   histogram, API
+    lal_queue_length{queue,state}                            gauge from the jobs table (API, at scrape)
+    lal_job_duration_seconds{kind,queue,state}               histogram, worker
+    lal_gpu_jobs_total{kind,state}                           counter, gpu-queue jobs, worker
+    lal_gpu_jobs_running                                     gauge, worker
+The API serves them at /metrics (not through the gateway); a worker serves them on
+LAL_METRICS_PORT (an HTTP server thread) when that is set.
+```

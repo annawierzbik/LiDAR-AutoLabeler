@@ -84,3 +84,19 @@ for the refresh cookie).
   logs in again.
 - Clients other than the browser log in the same way and must keep the cookies and send
   `X-CSRF-Token` (see `/api/v1/docs`).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `infra/auth.py`
+
+```text
+Users, password hashes and tokens of the API v1 (docs/adr/0016).
+
+- Passwords: argon2id (argon2-cffi defaults); a hash made with older parameters is re-hashed at the
+  next successful login.
+- Tokens: HS256 JWTs signed with LAL_JWT_SECRET. An access token (short-lived) authorises requests;
+  a refresh token (long-lived, typ "refresh") only buys a new access token. Both carry the user's
+  `token_version`; bumping it (logout, password change, role change) revokes every token issued so
+  far. Every request reads the user row, so a deleted user or a changed role takes effect at once.
+- Roles: "annotator" and "admin".
+```

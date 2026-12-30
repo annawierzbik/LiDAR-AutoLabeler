@@ -40,7 +40,6 @@ class BoxKalmanFilter:
         ).astype(np.float64)
         self.R = np.diag([pos_noise] * 3 + [heading_noise])
 
-    # ----------------------------------------------------------------- accessors
     @property
     def position(self) -> np.ndarray:
         return self.x[:3].copy()
@@ -53,7 +52,6 @@ class BoxKalmanFilter:
     def velocity(self) -> np.ndarray:
         return self.x[4:].copy()
 
-    # --------------------------------------------------------------------- steps
     def predict(self) -> np.ndarray:
         self.x = self.F @ self.x
         self.x[3] = normalize_angle(self.x[3])

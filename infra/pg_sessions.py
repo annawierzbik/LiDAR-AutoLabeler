@@ -1,17 +1,6 @@
-"""SessionStore on PostgreSQL (infra/db.py), storing a session in parts (docs/adr/0011).
-
-- `sessions.document`: metadata only; `session_frames`: one row per frame (written for non-empty
-  frames at creation); `session_history`: one row per undo / redo step holding only the frames that
-  step changed, the newest UNDO_LIMIT per stack; `session_events`: the append-only event log.
-- `load` reads the metadata, every frame row and only the newest step of each stack (one action per
-  request never needs more), so its cost does not depend on the length of the history.
-- `save` is optimistic and writes only what the request changed, in one transaction:
-  UPDATE sessions ... WHERE key = :key AND revision = :expected (no row -> RevisionConflict, HTTP 409),
-  upsert of the frames in `session.dirty_frames`, the history operations of the request
-  (`session.history_ops`), trimming each stack to UNDO_LIMIT rows, new events.
-- Events never touch the revision. The lock is `locked_by` / `locked_at`: taken or refreshed
-  (heartbeat) with one conditional UPDATE, free again when `locked_at` is older than `lock_ttl`.
-"""
+"""SessionStore on PostgreSQL, storing a session in parts (docs/adr/0011). `load` reads only the newest
+history step of each stack; `save` is optimistic (RevisionConflict) and writes only what the request
+changed, in one transaction; events never touch the revision."""
 from __future__ import annotations
 
 import datetime as dt
@@ -60,7 +49,6 @@ class PgSessionStore:
         d = step_to_dict(step)
         return {"session_key": key, "stack": stack, "label": d["label"], "frames": d["frames"]}
 
-    # ------------------------------------------------------------- documents
     def exists(self, key: str) -> bool:
         with self.engine.connect() as c:
             return c.execute(select(SessionRow.key).where(SessionRow.key == key)).first() is not None
@@ -151,7 +139,7 @@ class PgSessionStore:
             elif op[0] == "pop":
                 newest = select(SessionHistoryRow.id).where(*rows).order_by(SessionHistoryRow.id.desc()).limit(1)
                 c.execute(delete(SessionHistoryRow).where(SessionHistoryRow.id == newest.scalar_subquery()))
-            else:                                                  # clear
+            else:
                 c.execute(delete(SessionHistoryRow).where(*rows))
         for stack in pushed:                                       # keep the newest UNDO_LIMIT steps
             rows = (SessionHistoryRow.session_key == key, SessionHistoryRow.stack == stack)
@@ -247,7 +235,6 @@ class PgSessionStore:
         with self.engine.begin() as c:
             c.execute(delete(SessionRow).where(SessionRow.key == key))
 
-    # ----------------------------------------------------------------- locks
     def lock(self, key: str, owner: str) -> None:
         now = self._now()
         expired = now - dt.timedelta(seconds=self.lock_ttl)

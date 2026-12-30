@@ -246,3 +246,42 @@ The allocated memory after a switch is that of the new model only (42 to 80 MiB)
    the queue.
 7. Score threshold and hint lower bound are registry fields per model, 0.6 and 0.4 for all, with the
    note that only PointPillars has a threshold chosen on data (E3 / E10).
+
+## Implementation notes (moved from module docstrings, ADR 0045)
+
+### `detection/registry.py`
+
+```text
+The detector models the application offers (docs/adr/0040). No torch import: the API and the cpu
+workers read it too.
+
+    reg = get_registry()                 # detection/registry.yaml, or LAL_DETECTOR_REGISTRY
+    entry = reg.get("second")            # UnknownModel for an id not in the registry
+    entry.available(), entry.reason()    # files present and equal to the recorded hashes
+    reg.default                          # LAL_DEFAULT_DETECTOR, else the file's `default`
+
+A model whose files are missing or differ is unavailable (with a reason); nothing here raises
+because of it, so the application starts with any subset of the models.
+```
+
+### `infra/worker_detector.py`
+
+```text
+Detectors for detection jobs (docs/adr/0015, docs/adr/0040).
+
+Every job names its model (a registry id, detection/registry.py).
+
+GPU worker processes (Celery): a process holds at most one detector. A job for the model already
+loaded reuses it; a job for another model drops the loaded one (del, gc, torch.cuda.empty_cache)
+and builds the new one (`use_detector`). After LAL_DETECTOR_IDLE_SECONDS without a detection job
+the model is dropped too (`start_idle_release`); the check takes the same lock as the jobs and never
+drops a model in use. The switch is logged with its timings.
+
+Thread mode (LAL_JOB_QUEUE=thread, inside the API process): every job makes a detector of its model
+and releases it afterwards (`make_for_job`, `release`), so the API process holds no model between jobs.
+
+Fingerprints: a process that has a model's files publishes {detector_config_hash, checkpoint_hash,
+score_threshold} of every available model under FINGERPRINT_KEY:<id> (Redis with a TTL, refreshed
+by a heartbeat; a module variable in thread mode). Processes without the weights (API, cpu workers)
+read them to know which models a GPU worker can run and to judge the detection cache.
+```
