@@ -111,8 +111,8 @@ async def upload_sequence(request: Request, name: Annotated[str, Query(min_lengt
     from infra.sequences import upload_frame_keys
 
     names = [k[len(prefix) + 1:] for k in await run_in_threadpool(upload_frame_keys, blobs, prefix)]   # listed once
-    return svc.sequences.add(name.strip(), "upload", prefix, {"blob_prefix": prefix, "frames": names}, frames,
-                             user.id)
+    return await run_in_threadpool(svc.sequences.add, name.strip(), "upload", prefix,
+                                   {"blob_prefix": prefix, "frames": names}, frames, user.id)
 
 
 @router.post("/sequences/register", status_code=201, response_model=SequenceView, responses=responses(400, 403, 404))
