@@ -16,7 +16,7 @@
 !alembic.ini
 !deploy/requirements-app.txt
 !deploy/requirements-gpu.txt
-!openpcdet_windows_fixes.patch
+!deploy/openpcdet_windows_fixes.patch
 **/__pycache__
 **/*.pyc
 study/tests/

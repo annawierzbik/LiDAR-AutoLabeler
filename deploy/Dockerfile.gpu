@@ -23,8 +23,8 @@ COPY deploy/requirements-app.txt deploy/requirements-gpu.txt /tmp/
 RUN pip install -r /tmp/requirements-app.txt -r /tmp/requirements-gpu.txt
 
 # OpenPCDet at the commit used on Windows, with the project's patch (portable C++ / CUDA fixes and
-# optional imports; openpcdet_windows_fixes.patch), built in place where detection/paths.py expects it.
-COPY openpcdet_windows_fixes.patch /tmp/
+# optional imports; deploy/openpcdet_windows_fixes.patch), built in place where detection/paths.py expects it.
+COPY deploy/openpcdet_windows_fixes.patch /tmp/
 RUN git clone https://github.com/open-mmlab/OpenPCDet.git /app/OpenPCDet \
  && cd /app/OpenPCDet \
  && git checkout "${OPENPCDET_COMMIT}" \

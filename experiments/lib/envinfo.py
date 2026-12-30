@@ -82,7 +82,7 @@ NVIDIA_FIELDS = ("name", "driver_version", "memory.used", "memory.total", "utili
 # resources the experiments read that are not versioned with the code and may be links to the main
 # checkout (the experiments worktree, experiments/README.md "Code version and shared resources")
 SHARED = ("OpenPCDet", "checkpoints", "data/raw/training", "data/raw/testing")
-PATCH_FILE = PROJECT_ROOT / "openpcdet_windows_fixes.patch"
+PATCH_FILE = PROJECT_ROOT / "deploy" / "openpcdet_windows_fixes.patch"
 
 
 def nvidia_smi() -> dict | None:

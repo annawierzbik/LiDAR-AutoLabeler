@@ -51,12 +51,12 @@ Recorded in every result file (`environment`, `git`, `openpcdet_git`); the runs 
 | spconv / cumm | 2.3.6 / 0.4.11 |
 | numpy / scipy / numba | 1.26.4 / 1.17.1 / 0.68.0 |
 | matplotlib | 3.11.2 |
-| OpenPCDet | commit `233f849`, with `openpcdet_windows_fixes.patch` (repository root) applied, built in place (`pcdet 0.6.0+233f849`) |
+| OpenPCDet | commit `233f849`, with `deploy/openpcdet_windows_fixes.patch` applied, built in place (`pcdet 0.6.0+233f849`) |
 | nuScenes devkit | 1.2.0 (E6, E7 conversion) |
 
 * Install: `pip install -r requirements.txt -r experiments/requirements.txt "numpy==1.26.4"`;
   OpenPCDet and its CUDA extensions following the OpenPCDet install guide (README, section
-  "Instalacja"), then `git apply openpcdet_windows_fixes.patch` inside `OpenPCDet/`.
+  "Instalacja"), then `git apply ../deploy/openpcdet_windows_fixes.patch` inside `OpenPCDet/`.
 * OpenPCDet's KITTI evaluator does not import with numba 0.68 (`experiments/README.md`, section E0);
   the experiments use `experiments/lib/kitti_eval.py` (CPU port of `rotate_iou`). E0 checked it against
   the unmodified evaluator under numba 0.60: all 36 AP values identical.

@@ -21,7 +21,7 @@ worktree with the main repo's venv.
 * `OpenPCDet/`, `checkpoints/`, `data/raw/training` and `data/raw/testing` in the worktree are
   **junctions to the main repo** (`C:\Users\aniaw\LiDAR-AutoLabeler\...`). Every result file records
   this (`environment.shared_resources`: link or not, real path), the OpenPCDet commit
-  (`openpcdet_git`), whether `openpcdet_windows_fixes.patch` is applied
+  (`openpcdet_git`), whether `deploy/openpcdet_windows_fixes.patch` is applied
   (`environment.openpcdet_patch.state`: applied / not_applied / unknown) and `nvidia-smi` at the
   start of the run (`environment.nvidia_smi`).
 * **Nothing in the main repo's `OpenPCDet/` may change until the experiments are finished** (no

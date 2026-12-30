@@ -7,6 +7,46 @@ Praca dyplomowa inżynierska — Politechnika Warszawska, Wydział Elektroniki i
 **Autor:** Anna Wierzbik (nr albumu 331107)
 **Promotor:** dr inż. Krystian Radlak
 
+## Szybki start
+
+```bash
+python -m venv venv && venv\Scripts\activate && pip install -r requirements.txt -r requirements-dev.txt
+pytest                                                # testy jednostkowe (bez GPU i bez Dockera)
+python -m scripts.run_result_notebooks                # tabele i rysunki pracy z zapisanych wyników (CPU)
+python -m scripts.make_thesis_figures                 # rysunki pracy: figures/thesis/
+docker compose -f docker-compose.db.yml up -d         # PostgreSQL, Redis, MinIO dla testów integracyjnych
+pytest -m "postgres or e2e or s3"                     # testy z bazą, przeglądarką i S3
+python scripts/smoke_stack.py --up-only               # cały stos w kontenerach: https://localhost:8443
+```
+
+Detektor (OpenPCDet, GPU) i dane KITTI są potrzebne tylko do nowych detekcji: sekcje „Instalacja” i „Dane”.
+
+## Praca dyplomowa ↔ repozytorium
+
+Liczby w pracy pochodzą ze stanu oznaczonego tagiem **`experiments-v2.17`** (kod, wyniki, tabele i
+rysunki). Każdy przebieg to jeden plik `results/<E>/<run_id>.json` z pełną konfiguracją, commitem i
+środowiskiem; `results/<E>/README.md` opisuje przebiegi, a `docs/REPRODUCE.md` kolejność, czasy i
+odtworzenie. Tabele (`tables/*.tex`) i rysunki (`figures/*.pdf`) robią z tych plików notebooki
+(`python -m scripts.run_result_notebooks`), rysunki pracy (`figures/thesis/`) skrypt
+`scripts/make_thesis_figures.py`. Skrypty eksperymentów są w `experiments/`, konfiguracje w
+`experiments/configs/`.
+
+| eksperyment | wyniki | skrypty (`experiments/`) i konfiguracje | tabele i rysunki |
+|---|---|---|---|
+| E0 środowisko, przecieki, podziały, metryki | `results/E0/` | `run_env_report`, `run_leakage_check`, `run_clean_train_split`, `run_make_tracking_split`, `run_eval_detector_val`, `run_model_tracking_eval`, `run_metric_crosscheck`, `run_detector_path_check`, trening `run_train_detector` (`E0_*.yaml`, `train_pointpillar_*.yaml`) | `10_detectors`, `99_results_overview` |
+| E1 detekcja i śledzenie | `results/E1/` | `run_e1_detection`, `run_e1_tracking`, `run_e1_matching_check` (`E1_*.yaml`) | `10_detectors`, `20_tracking` |
+| E2 ablacja trackera | `results/E2/` | `run_e2_tracker_ablation` (`E2_tracker_ablation.yaml`) | `30_effort` |
+| E3 próg i siatka (wybór 0,6/3/5) | `results/E3/` | `run_e3_threshold_effort`, `run_e3_joint_grid` (`E3_*.yaml`) | `30_effort`, `figures/thesis/e3_joint_grid.pdf` |
+| E4 pięć detektorów | `results/E4/` | `run_e1_detection` / `run_e1_tracking` (`E4_detection.yaml`, `E4_tracking.yaml`), `run_e4_nondeterminism`, `run_e4_threshold_sweep` | `10_detectors` |
+| E5 czas przetwarzania | `results/E5/` | `run_e5_timing` (`E5_timing.yaml`) | `99_results_overview` |
+| E6 detekcja na nuScenes mini | `results/E6/` | `run_convert_nuscenes`, `run_e6_nuscenes_detection` (`E6_nuscenes_detection.yaml`) | `figures/thesis/e6_*` |
+| E7 śledzenie i wysiłek na nuScenes | `results/E7/` | `run_e7_nuscenes_tracking` (`E7_nuscenes_tracking.yaml`) | `figures/thesis/e7_*` |
+| E8 wygładzanie śladów | `results/E8/` | `run_e8_smoothing` (`E8_smoothing.yaml`) | `figures/thesis/e8_*` |
+| E9 dostrajanie na nuScenes | `results/E9/` | `run_e9_prepare`, `run_train_detector`, `run_e6_nuscenes_detection`, `run_e7_nuscenes_tracking` (`E9_*.yaml`) | `results/E9/README.md` |
+| E10 podpowiedzi przeoczonych obiektów | `results/E10/` | `run_e10_hints` (`E10_hints.yaml`, `E10_frozen_test.yaml`) | `results/E10/README.md` |
+| test (jednorazowy, zamrożony plan) i analizy po teście | `results/TEST/` | `run_final_test` (`frozen_test_config.yaml`), `run_posthoc_test`, `run_posthoc_gap` | `10_detectors`, `30_effort`, `99_results_overview` |
+| ADR 0043 parowanie skanów z etykietami po numerze klatki | `results/ADR0043/` | `run_adr0043_compare`, `run_e8_smoothing` (`E8_smoothing_adr0043.yaml`) | `results/ADR0043/README.md` |
+
 ## Cel projektu
 
 System wspierający przygotowanie danych treningowych dla modeli detekcji obiektów 3D, redukujący nakład pracy ręcznej poprzez automatyczne generowanie propozycji adnotacji (detekcja + tracking) i pozostawiający użytkownikowi rolę weryfikatora, a nie twórcy etykiet od zera.
@@ -43,7 +83,10 @@ lidar-auto-annotation/
 ├── infra/                # Magazyn sesji i plików, kolejka zadań, ustawienia (LAL_*)
 ├── export/               # Prediction Export Module (format KITTI)
 ├── configs/              # Pliki konfiguracyjne (ścieżki, hiperparametry, progi)
-├── scripts/              # Skrypty uruchomieniowe (np. run_pipeline.py)
+├── scripts/              # Skrypty uruchomieniowe i narzędzia (scripts/legacy/: archiwalne)
+├── experiments/          # Eksperymenty E0–E10 i test (skrypty, konfiguracje, biblioteka)
+├── study/                # Badanie z użytkownikami (przygotowane, nieprzeprowadzone)
+├── deploy/               # Obrazy, nginx, Prometheus, Grafana, łatka OpenPCDet
 ├── tests/                # Testy jednostkowe modułów
 ├── data/                 # Dane KITTI (ignorowane przez git, patrz .gitignore)
 ├── requirements.txt

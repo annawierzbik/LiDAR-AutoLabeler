@@ -12,7 +12,7 @@ Status: accepted (phase 5)
     Python 3.11 (deadsnakes), torch 2.6.0+cu124 from the PyTorch index, `spconv-cu120` 2.3.6 and the
     other versions installed in the Windows venv (`deploy/requirements-gpu.txt`), OpenPCDet at
     commit 233f849829b6ac19afb8af8837a0246890908755 with the project's
-    `openpcdet_windows_fixes.patch` (portable C++ / CUDA fixes: `int64_t`, `std::vector`,
+    `deploy/openpcdet_windows_fixes.patch` (portable C++ / CUDA fixes: `int64_t`, `std::vector`,
     `data_ptr`; optional imports), built with `setup.py develop` in `/app/OpenPCDet` for
     `TORCH_CUDA_ARCH_LIST=7.5;8.0;8.6;8.9`; runtime stage
     `nvidia/cuda:12.4.1-runtime-ubuntu22.04`. `opencv-python` is left out (decided with the user):
