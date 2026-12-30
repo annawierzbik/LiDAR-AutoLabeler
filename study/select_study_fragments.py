@@ -2,9 +2,9 @@
 sequences of split v2, under the study's conditions, and write
 
     results/ADR0042/fragment_selection.json   conditions, criterion, every window, the choice
-    docs/user_study/fragments.json            the chosen fragments (read by setup / analysis)
+    study/docs/fragments.json            the chosen fragments (read by setup / analysis)
 
-    python -m scripts.select_study_fragments --detections <dir>     # GPU only for missing detections
+    python -m study.select_study_fragments --detections <dir>     # GPU only for missing detections
 
 Study conditions: the points of each frame cropped to the camera FOV (as the fragment folders are
 written), the study model at its hint_min_score on a folder without calibration (the detector's
@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--detections", type=Path, required=True, help="folder of the per-sequence detections")
     p.add_argument("--data-root", type=Path, default=PROJECT_ROOT / "data" / "raw")
     p.add_argument("--selection-out", type=Path, default=PROJECT_ROOT / "results" / "ADR0042" / "fragment_selection.json")
-    p.add_argument("--fragments-out", type=Path, default=PROJECT_ROOT / "docs" / "user_study" / "fragments.json")
+    p.add_argument("--fragments-out", type=Path, default=PROJECT_ROOT / "study" / "docs" / "fragments.json")
     args = p.parse_args(argv)
 
     from detection.registry import get_registry

@@ -35,12 +35,12 @@ Found by a search for `labels.get(` and `load_frame_gt(` over the repository:
 | `experiments/run_e8_smoothing.py` (`kitti_mot`) | E8 CLEAR MOT of the smoothed tracks |
 | `experiments/run_e10_hints.py` | E10 GT and DontCare boxes per frame |
 | `experiments/run_metric_crosscheck.py` (`tracking_dev`) | E0 metric cross-check on tracking sequences |
-| `scripts/select_study_fragments.py` | user-study fragment selection (ADR 0042), GT per window frame |
-| `scripts/setup_user_study.py` (`fragment_points`) | user-study fragment folders: scan of KITTI frame `start + i` taken by position; now by frame number, `StudyError` if the frame has no scan |
+| `study/select_study_fragments.py` | user-study fragment selection (ADR 0042), GT per window frame |
+| `study/setup_user_study.py` (`fragment_points`) | user-study fragment folders: scan of KITTI frame `start + i` taken by position; now by frame number, `StudyError` if the frame has no scan |
 
 Checked and left unchanged:
 
-* `scripts/analyze_user_study.py` (`fragment_gt`) already looks the labels up by frame number
+* `study/analyze_user_study.py` (`fragment_gt`) already looks the labels up by frame number
   (`start + i`).
 * `experiments/run_notes_dev_sequences.py` scores both pairings on purpose. It now spells out the
   pairing by position itself instead of calling `evaluate_sequence`, and its output is unchanged.

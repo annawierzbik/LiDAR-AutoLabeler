@@ -5,7 +5,7 @@ modes, F1 manual, F2 assisted with a hint accepted and one dismissed, the export
 the analysis with an example SUS CSV, and the reset of U1.
 
     docker compose -f docker-compose.db.yml up -d
-    pytest -m e2e tests/e2e/test_user_study_rehearsal.py
+    pytest -m e2e study/tests/test_rehearsal.py
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from playwright.sync_api import expect
 from sqlalchemy import text
 
 from tests.e2e.conftest import PROJECT_ROOT
-from tests.user_study_data import write_study_kitti
+from study.tests.user_study_data import write_study_kitti
 
 pytestmark = [pytest.mark.e2e, pytest.mark.postgres]
 
@@ -85,9 +85,9 @@ def export(page, expect_info: str) -> None:
 def test_rehearsal_of_one_participant(page, make_stack, tmp_path, console_errors):
     stack = make_stack()
     data = write_study_kitti(tmp_path, FRAMES)
-    run(stack, "-m", "scripts.setup_user_study", "fragments", "--data-dir", str(stack.data_root),
+    run(stack, "-m", "study.setup_user_study", "fragments", "--data-dir", str(stack.data_root),
         "--kitti-root", str(data["kitti_root"]), "--fragments", str(data["fragments"]))
-    out = run(stack, "-m", "scripts.setup_user_study", "setup", "--model", MODEL, "--timeout", "120")
+    out = run(stack, "-m", "study.setup_user_study", "setup", "--model", MODEL, "--timeout", "120")
     passwords = dict(re.findall(r"^\s+(U\d)\s+password: (\S+)", out, re.MULTILINE))
     assert sorted(passwords) == ["U1", "U2", "U3", "U4", "U5"]
     caches = sorted(p.name for p in stack.results_dir.glob("*.json"))
@@ -134,16 +134,16 @@ def test_rehearsal_of_one_participant(page, make_stack, tmp_path, console_errors
 
     # ---- dump, analysis, reset
     dump = tmp_path / "dump.json"
-    run(stack, "-m", "scripts.analyze_user_study", "dump", "--out", str(dump), "--model", MODEL)
+    run(stack, "-m", "study.analyze_user_study", "dump", "--out", str(dump), "--model", MODEL)
     sus = tmp_path / "sus.csv"
     sus.write_text("participant,mode,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10\n"
                    "U1,manual,3,3,3,3,3,3,3,3,3,3\nU1,assisted,4,2,4,2,4,2,4,2,4,2\n")
     assignments = tmp_path / "assignments.csv"
-    from scripts.setup_user_study import write_assignments
+    from study.setup_user_study import write_assignments
 
     write_assignments(assignments, MODEL)
     tables, figures = tmp_path / "tables", tmp_path / "figures"
-    run(stack, "-m", "scripts.analyze_user_study", "analyze", "--dump", str(dump), "--sus", str(sus),
+    run(stack, "-m", "study.analyze_user_study", "analyze", "--dump", str(dump), "--sus", str(sus),
         "--kitti-root", str(data["kitti_root"]), "--fragments", str(data["fragments"]),
         "--assignments", str(assignments), "--tables-dir", str(tables), "--figures-dir", str(figures))
     with (tables / "user_study.csv").open(newline="", encoding="utf-8") as f:
@@ -161,7 +161,7 @@ def test_rehearsal_of_one_participant(page, make_stack, tmp_path, console_errors
     assert float(man["active_s"]) > 0 and float(ass["active_s"]) > 0
     assert int(man["n_add"]) == FRAMES and int(ass["n_accept_track"]) == 2
     assert (int(ass["n_hint_accept"]), int(ass["n_hint_dismiss"]), int(ass["n_hint_goto"])) == (1, 1, 2)
-    # the fake tracks are the GT (tests/user_study_data.py): Car 6 + Pedestrian 3 found, Cyclist 1 of 3
+    # the fake tracks are the GT (study/tests/user_study_data.py): Car 6 + Pedestrian 3 found, Cyclist 1 of 3
     assert float(ass["recall_3d"]) == pytest.approx(10 / 12) and float(ass["precision_3d"]) == 1.0
     assert int(ass["ids"]) == 0 and float(ass["mota"]) == pytest.approx(1 - 2 / 12)
     assert (ass["hints_total"], ass["hints_accepted"], ass["hints_dismissed"]) == ("2", "1", "1")
@@ -173,7 +173,7 @@ def test_rehearsal_of_one_participant(page, make_stack, tmp_path, console_errors
         assert p.stat().st_size > 0
 
     page.goto(stack.url + "/")                                             # no annotation page open any more
-    out = run(stack, "-m", "scripts.setup_user_study", "reset", "U1")
+    out = run(stack, "-m", "study.setup_user_study", "reset", "U1")
     assert out.startswith("U1: deleted 4 sessions")                       # S manual, S assisted, F1, F2
     with stack.pg_engine.connect() as c:
         uid = c.execute(text("SELECT id FROM users WHERE username = 'U1'")).scalar()

@@ -6,7 +6,7 @@
     python scripts/smoke_stack.py --gpu           # the real GPU worker (--profile gpu) instead of the
                                                   # fake one, on 6 frames of KITTI tracking 0000
                                                   # (data/raw): only when no experiment uses the GPU
-    python scripts/smoke_stack.py --study         # the user-study stack (docker-compose.study.yml, real
+    python scripts/smoke_stack.py --study         # the user-study stack (study/docker-compose.study.yml, real
                                                   # GPU worker with pointpillars_clean, ADR 0042): fragments
                                                   # from KITTI, setup_user_study setup and dump in the API
                                                   # container, instead of tests/smoke
@@ -85,10 +85,10 @@ def wait_healthy(compose: list[str], services: list[str], timeout: float) -> Non
 def study_check(compose: list[str]) -> int:
     """The user-study setup in the API container of the study stack (ADR 0042): accounts, registrations,
     the detections and hints of pointpillars_clean precomputed by the real GPU worker; then the dump."""
-    from scripts.setup_user_study import FRAGMENT_IDS, PARTICIPANTS, STUDY_MODEL
+    from study.setup_user_study import FRAGMENT_IDS, PARTICIPANTS, STUDY_MODEL
 
     log("setup_user_study setup in the API container (precomputing on the GPU worker)")
-    out = subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "scripts.setup_user_study", "setup"],
+    out = subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "study.setup_user_study", "setup"],
                          check=False, capture_output=True, text=True)
     print("\n".join(line if "password:" not in line else line.split("password:")[0] + "password: <hidden>"
                     for line in out.stdout.splitlines()), flush=True)
@@ -99,7 +99,7 @@ def study_check(compose: list[str]) -> int:
                 if not any(line.strip().startswith(f"{f}: ") and "proposals cached, hints " in line
                            and "hints off" not in line for line in out.stdout.splitlines())]
     problems += [f"no password for {p}" for p in PARTICIPANTS if f"  {p}  password: " not in out.stdout]
-    dump = subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "scripts.analyze_user_study", "dump",
+    dump = subprocess.run([*compose, "exec", "-T", "api", "python", "-m", "study.analyze_user_study", "dump",
                            "--out", "-"], check=False, capture_output=True, text=True)
     if dump.returncode != 0:
         problems.append(f"dump failed ({dump.returncode}): {dump.stderr[-2000:]}")
@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="override a setting of the generated .env (e.g. LAL_LOGIN_RATE=600r/m)")
     p.add_argument("--gpu", action="store_true", help="real GPU worker instead of the fake detector")
     p.add_argument("--study", action="store_true",
-                   help="the user-study stack (docker-compose.study.yml, implies --gpu): setup and dump, no tests/smoke")
+                   help="the user-study stack (study/docker-compose.study.yml, implies --gpu): setup and dump, no tests/smoke")
     p.add_argument("--ops", action="store_true",
                    help="also the ops layer (docker-compose.ops.yml: pgAdmin, Grafana, ops hosts of the gateway)")
     p.add_argument("--https-port", type=int, default=8443)
@@ -151,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.study:                                     # the fragment folders, written from KITTI on this machine
         extra = {"LAL_DATA_DIR": str(work / "data"), **extra}
         log("writing the user-study fragments from KITTI")
-        subprocess.run([sys.executable, "-m", "scripts.setup_user_study", "fragments", "--data-dir",
+        subprocess.run([sys.executable, "-m", "study.setup_user_study", "fragments", "--data-dir",
                         str(work / "data")], check=True, cwd=ROOT)
     env_file = write_env(work, args.https_port, args.http_port, args.gpu, extra)
     args.keep = args.keep or args.up_only
@@ -162,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         files = [*files, "-f", str(ROOT / "tests" / "smoke" / "docker-compose.smoke.yml")]
     if args.study:
-        files = [*files, "-f", str(ROOT / "docker-compose.study.yml")]
+        files = [*files, "-f", str(ROOT / "study" / "docker-compose.study.yml")]
     if args.ops:
         files = [*files, "-f", str(ROOT / "docker-compose.ops.yml"), "--profile", "ops"]
     compose = ["docker", "compose", "-p", args.project, "--project-directory", str(ROOT), "--env-file", str(env_file),

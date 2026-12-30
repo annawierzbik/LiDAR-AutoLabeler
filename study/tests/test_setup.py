@@ -10,10 +10,10 @@ import tests.fakes
 import verification.paths
 from infra import worker_detector
 from infra.settings import get_settings
-from scripts import analyze_user_study as au
-from scripts import setup_user_study as su
+from study import analyze_user_study as au
+from study import setup_user_study as su
 from tests.model_registry import use_registry
-from tests.user_study_data import write_kitti, write_study_kitti
+from study.tests.user_study_data import write_kitti, write_study_kitti
 from verification import cache
 
 
@@ -193,7 +193,7 @@ def test_dump_and_analysis_of_one_participant(stack, tmp_path):
     from sqlalchemy import text
 
     from common.boxes import BoundingBox3D
-    from tests.user_study_data import CAR
+    from study.tests.user_study_data import CAR
 
     su.setup("fake_a")
     k_man, store = _open(stack, "U1", "F1", "manual")

@@ -1,10 +1,10 @@
 # The user study (docs/adr/0042, section 9): docker-compose.yml with the study model.
 #
-#   python -m scripts.setup_user_study fragments --data-dir <study data dir>
+#   python -m study.setup_user_study fragments --data-dir <study data dir>
 #   export LAL_DATA_DIR=<study data dir> LAL_HTTPS_PORT=<free port> LAL_HTTP_PORT=<free port>
-#   docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml --profile gpu up -d --build
-#   docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm api \
-#       python -m scripts.setup_user_study setup
+#   docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml --profile gpu up -d --build
+#   docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml run --rm api \
+#       python -m study.setup_user_study setup
 #
 # The upstream OpenPCDet of the GPU image has no tools/cfgs/kitti_models_clean/ and only checkpoints/
 # is mounted by default, so the config and the weights of pointpillars_clean are mounted read-only at

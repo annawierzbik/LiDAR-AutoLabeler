@@ -6,23 +6,23 @@ The moderator's script and the log of the study. Design, fragments, measures and
 ## Files
 | file | what |
 |---|---|
-| `fragments.json` | the fragments S, F1, F2 (source sequence, frames, selection values); written by `scripts/select_study_fragments.py` |
+| `fragments.json` | the fragments S, F1, F2 (source sequence, frames, selection values); written by `study/select_study_fragments.py` |
 | `assignments.csv` | participant, task, mode, fragment, model (the rotation of ADR 0042, section 1) |
 | `sus_template.csv` | empty SUS answers; copy to `sus.csv` and type the answers in (1-5 per item) |
 | `protocol.md` | this file: script, checklist, log of sessions, deviations and post-tag fixes |
 
 ## Before the study (once)
 1. The code at the tag `study-v1` (set only after the user's confirmation; ADR 0042, section 8).
-2. Fragment folders: `python -m scripts.setup_user_study fragments --data-dir <study data dir>`.
-3. The study stack (ADR 0042, section 9): `docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml --profile gpu up -d --build`
+2. Fragment folders: `python -m study.setup_user_study fragments --data-dir <study data dir>`.
+3. The study stack (ADR 0042, section 9): `docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml --profile gpu up -d --build`
    with `LAL_DATA_DIR` = the study data dir and free ports (production uses 8080 / 8443); production's GPU
    worker stopped.
 4. A moderator account (`scripts.create_user moderator --role admin`), then
-   `python -m scripts.setup_user_study setup` in the API container: write the printed passwords of U1-U5 on
+   `python -m study.setup_user_study setup` in the API container: write the printed passwords of U1-U5 on
    the participants' cards (they are not stored anywhere else).
 5. Check as U1 in a private window: the home page lists S (szkolenie), F1, F2; the model preselected is
    "PointPillars (KITTI, clean training split)"; S opens at once in assisted mode (no "waiting for a GPU
-   worker"), hints are shown. Then `python -m scripts.setup_user_study reset U1`.
+   worker"), hints are shown. Then `python -m study.setup_user_study reset U1`.
 
 ## One session (about 45 min)
 Fresh browser profile (private window) per participant. The moderator does not help with the task
@@ -60,11 +60,11 @@ The version given to the participants (language, translation used) is recorded h
 session: _to be filled in_.
 
 ## After the sessions
-1. `docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm -T api python -m scripts.analyze_user_study dump --out - > <outside the repository>/user_study_dump.json`
-2. `docs/user_study/sus.csv` from `sus_template.csv` with the answers.
-3. `python -m scripts.analyze_user_study analyze --dump <outside the repository>/user_study_dump.json`
+1. `docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml run --rm -T api python -m study.analyze_user_study dump --out - > <outside the repository>/user_study_dump.json`
+2. `study/docs/sus.csv` from `sus_template.csv` with the answers.
+3. `python -m study.analyze_user_study analyze --dump <outside the repository>/user_study_dump.json`
    writes `tables/user_study.*`, `tables/user_study_ratio.*`, `figures/user_study/time_ratio.pdf`.
-4. A session that has to be repeated (e.g. a crash before task 1): `python -m scripts.setup_user_study reset Uk`,
+4. A session that has to be repeated (e.g. a crash before task 1): `python -m study.setup_user_study reset Uk`,
    noted in the log below.
 
 ## Log of the sessions

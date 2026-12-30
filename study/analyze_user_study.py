@@ -1,7 +1,7 @@
 """Analysis of the user study (docs/adr/0042, section 6).
 
-    python -m scripts.analyze_user_study dump --out <file>        # with the settings of the stack
-    python -m scripts.analyze_user_study analyze --dump <file> [--sus docs/user_study/sus.csv]
+    python -m study.analyze_user_study dump --out <file>        # with the settings of the stack
+    python -m study.analyze_user_study analyze --dump <file> [--sus study/docs/sus.csv]
 
 `dump` reads everything of U1-U5 from the stack (accounts, registrations, sessions with their final
 frames and event logs, export jobs, the hint entries of the fragments for the study model) into one
@@ -26,7 +26,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from scripts.setup_user_study import (
+from study.setup_user_study import (
     ASSIGNMENTS_CSV,
     FRAGMENT_IDS,
     FRAGMENTS_JSON,
@@ -71,7 +71,7 @@ def dump(model: str = STUDY_MODEL) -> dict:
     from infra.settings import get_settings
     from ingestion.folder import folder_key, frame_files
     from pipeline.session_builder import results_blobs
-    from scripts.setup_user_study import cache_status, opening_args, study_folders
+    from study.setup_user_study import cache_status, opening_args, study_folders
 
     s = get_settings()
     if not s.database_url or s.data_root is None:
@@ -457,7 +457,7 @@ MODE_PL = {"manual": "ręczny", "assisted": "wspomagany"}
 
 
 def latex_tasks(rows: list[dict]) -> str:
-    lines = [r"% scripts/analyze_user_study.py; $^{*}$ = deviation (column deviation of tables/user_study.csv);",
+    lines = [r"% study/analyze_user_study.py; $^{*}$ = deviation (column deviation of tables/user_study.csv);",
              r"% Klatki = frames reached / frames; Podpowiedzi = hints accepted / dismissed",
              r"\begin{tabular}{llrrrrrrrr}", r"\toprule",
              (r"Uczestnik & Tryb / fragment & Czas [min] & Klatki & Czułość 3D & Precyzja 3D & MOTA & IDS & "
@@ -480,7 +480,7 @@ def latex_tasks(rows: list[dict]) -> str:
 
 
 def latex_ratio(rows: list[dict]) -> str:
-    lines = [r"% scripts/analyze_user_study.py; active time assisted / manual; $^{*}$ = deviation",
+    lines = [r"% study/analyze_user_study.py; active time assisted / manual; $^{*}$ = deviation",
              r"\begin{tabular}{lllrrrr}", r"\toprule",
              (r"Uczestnik & Ręczny & Wspomagany & Czas ręczny [min] & Czas wspomagany [min] & Stosunek & "
              r"Przewidywany v2.1 \\"), r"\midrule"]
@@ -562,14 +562,14 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--model", default=STUDY_MODEL)
     a = sub.add_parser("analyze", help="measures, tables and the figure from a dump")
     a.add_argument("--dump", type=Path, required=True)
-    a.add_argument("--sus", type=Path, default=PROJECT_ROOT / "docs" / "user_study" / "sus.csv")
+    a.add_argument("--sus", type=Path, default=PROJECT_ROOT / "study" / "docs" / "sus.csv")
     a.add_argument("--kitti-root", type=Path, default=PROJECT_ROOT / "data" / "raw")
     a.add_argument("--fragments", type=Path, default=FRAGMENTS_JSON)
     a.add_argument("--assignments", type=Path, default=ASSIGNMENTS_CSV)
     a.add_argument("--tables-dir", type=Path, default=PROJECT_ROOT / "tables")
     a.add_argument("--figures-dir", type=Path, default=PROJECT_ROOT / "figures" / "user_study")
     t = sub.add_parser("sus-template", help="write the empty SUS CSV")
-    t.add_argument("--out", type=Path, default=PROJECT_ROOT / "docs" / "user_study" / "sus_template.csv")
+    t.add_argument("--out", type=Path, default=PROJECT_ROOT / "study" / "docs" / "sus_template.csv")
     args = p.parse_args(argv)
     try:
         if args.cmd == "dump":

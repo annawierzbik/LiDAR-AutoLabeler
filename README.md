@@ -167,24 +167,11 @@ do podjęcia (ramka z samymi rozstrzygniętymi pudełkami jest przejrzana).
 - Zdarzenia w logu sesji: `hint_goto`, `hint_accept` (z numerem toru i `joined`), `hint_dismiss`,
   `hints_toggle`, `hints_unavailable`.
 
-### Badanie z użytkownikami (`docs/adr/0042-user-study.md`)
+### Badanie z użytkownikami (`study/`, `docs/adr/0042-user-study.md`)
 
-**Status: przygotowane, nieprzeprowadzone (badanie odwołane 2026-12-21).** Poniżej opis przygotowanego badania.
-
-Pięciu uczestników (U1-U5), tryb ręczny i wspomagany (`pointpillars_clean`, próg 0,6, podpowiedzi) na
-fragmentach KITTI z GT: S (szkolenie, 0010:165-184), F1 (0002:65-84), F2 (0014:55-76); rotacja w
-`docs/user_study/assignments.csv`, scenariusz i dziennik w `docs/user_study/protocol.md`.
-
-```bash
-python -m scripts.select_study_fragments --detections results/ADR0042/detections   # wybór fragmentów
-python -m scripts.setup_user_study fragments --data-dir <katalog danych badania>   # foldery z KITTI
-docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml --profile gpu up -d --build
-docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm api \
-    python -m scripts.setup_user_study setup         # konta U1-U5 (hasła raz na ekranie), rejestracje, precompute
-python -m scripts.setup_user_study reset U3          # usuwa sesje uczestnika, zostawia konto i cache
-python -m scripts.analyze_user_study dump --out -    # w kontenerze API: dane badania jako JSON (poza repo)
-python -m scripts.analyze_user_study analyze --dump <plik>   # tables/user_study*, figures/user_study/
-```
+**Status: przygotowane, nieprzeprowadzone (badanie odwołane 2026-12-21).** Skrypty, stos
+(`study/docker-compose.study.yml`), scenariusz, testy i instrukcja uruchomienia są w
+[`study/README.md`](study/README.md).
 
 - Logowanie: role `annotator` i `admin`; hasła jako skróty argon2. Tokeny JWT są wyłącznie w
   ciasteczkach HttpOnly, żądania zmieniające stan niosą nagłówek CSRF
@@ -400,7 +387,7 @@ Skrypt tworzy admina, uruchamia scenariusz w przeglądarce na `https://localhost
 użytkowników, wgranie, tryb assisted z fałszywym detektorem, przegląd, cofanie, eksport,
 zakończenie), skaluje worker-cpu do 3, sprawdza limit logowań i usuwa stos (`down -v`).
 `--gpu` używa prawdziwego workera GPU zamiast fałszywego detektora.
-`--study` stawia stos badania (`docker-compose.study.yml`, prawdziwy worker GPU z `pointpillars_clean`),
+`--study` stawia stos badania (`study/docker-compose.study.yml`, prawdziwy worker GPU z `pointpillars_clean`),
 zapisuje fragmenty z KITTI i sprawdza `setup_user_study setup` oraz `dump` w kontenerze API.
 
 ## Dane

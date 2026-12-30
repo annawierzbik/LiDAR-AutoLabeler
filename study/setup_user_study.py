@@ -1,13 +1,13 @@
 """Prepare the user study (docs/adr/0042, section 5).
 
-    python -m scripts.setup_user_study fragments --data-dir <dir>   # KITTI -> <dir>/user_study/<S|F1|F2>/
-    python -m scripts.setup_user_study setup [--model pointpillars_clean] [--new-passwords]
-    python -m scripts.setup_user_study assignments                  # docs/user_study/assignments.csv
-    python -m scripts.setup_user_study reset U3                     # delete U3's sessions and tabs
+    python -m study.setup_user_study fragments --data-dir <dir>   # KITTI -> <dir>/user_study/<S|F1|F2>/
+    python -m study.setup_user_study setup [--model pointpillars_clean] [--new-passwords]
+    python -m study.setup_user_study assignments                  # study/docs/assignments.csv
+    python -m study.setup_user_study reset U3                     # delete U3's sessions and tabs
 
 `fragments` needs the KITTI tracking data (data/raw) and no database. `setup` and `reset` run with
 the settings of the stack (LAL_DATABASE_URL, LAL_DATA_ROOT, the job queue, the blob stores): in the
-API container of the study stack (docker-compose.study.yml) or next to a local stack. `setup` creates
+API container of the study stack (study/docker-compose.study.yml) or next to a local stack. `setup` creates
 the accounts U1-U5 (passwords printed once, never written to a file), registers the three fragment
 folders for each participant, precomputes the detections and hints of the study model through the
 job queue and checks that the cache entries an opening looks for exist. Every subcommand is
@@ -37,8 +37,8 @@ TASKS = {
     "U4": (("assisted", "F2"), ("manual", "F1")),
     "U5": (("manual", "F1"), ("assisted", "F2")),
 }
-FRAGMENTS_JSON = PROJECT_ROOT / "docs" / "user_study" / "fragments.json"
-ASSIGNMENTS_CSV = PROJECT_ROOT / "docs" / "user_study" / "assignments.csv"
+FRAGMENTS_JSON = PROJECT_ROOT / "study" / "docs" / "fragments.json"
+ASSIGNMENTS_CSV = PROJECT_ROOT / "study" / "docs" / "assignments.csv"
 ASSIGNMENT_FIELDS = ("participant", "task", "mode", "fragment", "model")
 PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"   # no 0/o, 1/l/i: read aloud and typed by hand
 OPENING_KINDS = ("open_session", "open_session_detect", "open_session_hints", "open_session_manual")
@@ -281,7 +281,7 @@ def setup(model: str = STUDY_MODEL, new_passwords: bool = False, timeout: float 
     get_registry().get(model)                                    # UnknownModel for a wrong id
     if s.default_detector not in (None, model):
         print(f"warning: LAL_DEFAULT_DETECTOR is {s.default_detector}, not the study model {model}: the home page "
-              "preselects another model (docker-compose.study.yml sets it)", file=sys.stderr)
+              "preselects another model (study/docker-compose.study.yml sets it)", file=sys.stderr)
     folders = study_folders(s.data_root)
     engine = make_engine(s.database_url)
     try:
@@ -350,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--model", default=STUDY_MODEL)
     s.add_argument("--new-passwords", action="store_true", help="set new passwords for existing accounts")
     s.add_argument("--timeout", type=float, default=1800.0, help="seconds to wait for the precomputing jobs")
-    a = sub.add_parser("assignments", help="write docs/user_study/assignments.csv")
+    a = sub.add_parser("assignments", help="write study/docs/assignments.csv")
     a.add_argument("--out", type=Path, default=ASSIGNMENTS_CSV)
     a.add_argument("--model", default=STUDY_MODEL)
     r = sub.add_parser("reset", help="delete a participant's sessions and tabs")

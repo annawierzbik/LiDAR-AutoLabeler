@@ -11,7 +11,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from tests.user_study_data import CAR, CYCLIST, write_kitti
+from study.tests.user_study_data import CAR, CYCLIST, write_kitti
 
 SEQ = "0093"
 SCANS = [0, 1, 2, 5, 6, 7]
@@ -84,7 +84,7 @@ def test_study_fragment_points_are_taken_by_frame_number(kitti):
     from ingestion.calibration import Calibration
     from ingestion.loader import load_point_cloud
     from ingestion.sequence import SequenceLoader
-    from scripts import setup_user_study as su
+    from study import setup_user_study as su
 
     seq = SequenceLoader(kitti, "training", SEQ)
     calib = Calibration.from_file(kitti / "training" / "calib" / f"{SEQ}.txt")

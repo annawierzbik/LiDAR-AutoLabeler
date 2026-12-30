@@ -9,6 +9,7 @@
 !migrations/
 !pipeline/
 !scripts/
+!study/
 !tracking/
 !verification/
 !web/
@@ -18,3 +19,4 @@
 !openpcdet_windows_fixes.patch
 **/__pycache__
 **/*.pyc
+study/tests/

@@ -26,7 +26,7 @@ significance tests.
   time limit) and notes it in the protocol. After each task the participant exports (LiDAR format,
   default options) and fills in the SUS questionnaire for that mode (paper or form; the moderator
   types it into the SUS CSV, section 6).
-* Order of modes and fragments rotated (`docs/user_study/assignments.csv`):
+* Order of modes and fragments rotated (`study/docs/assignments.csv`):
 
   | participant | task 1 | task 2 |
   |---|---|---|
@@ -42,7 +42,7 @@ significance tests.
 * Each participant uses a fresh browser profile (the home page remembers the last model and mode in
   the browser).
 * The moderator's script, the checklist and the log of deviations and post-tag fixes are in
-  `docs/user_study/protocol.md`.
+  `study/docs/protocol.md`.
 
 ### 2. Study model: `pointpillars_clean` (not the default `pointpillars`)
 The default model (OpenPCDet zoo, trained on the whole KITTI 3D train split) was trained on frames
@@ -65,13 +65,13 @@ script names the model explicitly when it precomputes.
 
 ### 3. Fragments
 From the **test** sequences of split v2 (`0000 0002 0003 0009 0010 0011 0014 0017 0018 0019`: GT
-present, never used to choose any parameter). `scripts/select_study_fragments.py` computes the
+present, never used to choose any parameter). `study/select_study_fragments.py` computes the
 statistics of every window (start step 5; lengths 20-25) under the study's conditions (section 4:
 points cropped to the camera FOV, detector on a folder without calibration = azimuth crop 39.75 deg,
 `pointpillars_clean` at 0.4 with PyTorch's default cuDNN as the application runs it, tracker 0.6 /
 min_hits 3 / max_age 5 restarted at the window start, the tool's initial gap filling, GT =
 `load_frame_gt` classes Car / Pedestrian / Cyclist) and writes them with the choice to
-`results/ADR0042/fragment_selection.json` and `docs/user_study/fragments.json`.
+`results/ADR0042/fragment_selection.json` and `study/docs/fragments.json`.
 
 **Criterion** (fixed before any participant, applied to all windows):
 * *typical window*: |mean GT objects per frame of the window - median GT objects per frame of its
@@ -109,11 +109,11 @@ fraction of drawing the fragment from scratch (manual key boxes).
   so the application's detector applies its azimuth crop as for any folder. Next to the frames,
   `fragment.json` names the source (sequence, first frame, length, model); the application reads only
   `.bin` files.
-* `docs/user_study/fragments.json` (committed): per fragment the source sequence, first frame,
+* `study/docs/fragments.json` (committed): per fragment the source sequence, first frame,
   length, the selection values above and the model. GT is read from KITTI `label_02` with the frame
   offset; nothing of the dataset is copied into the repository.
 
-### 5. Setup script `scripts/setup_user_study.py`
+### 5. Setup script `study/setup_user_study.py`
 Subcommands:
 * `fragments --data-dir <dir>` (needs KITTI under `data/raw`, no database): writes the three
   fragment folders (section 4) as `fragments.json` describes them; refuses to overwrite a folder
@@ -129,13 +129,13 @@ Subcommands:
   looks for exist, so no opening waits for the GPU. Idempotent: existing accounts (password kept),
   registrations and cache entries are reused, never duplicated; `--new-passwords` sets and prints
   new passwords for existing accounts.
-* `assignments`: writes `docs/user_study/assignments.csv` (participant, task, mode, fragment, model)
+* `assignments`: writes `study/docs/assignments.csv` (participant, task, mode, fragment, model)
   as in section 1 (committed).
 * `reset U3`: deletes every session (frames, history, events) and tab of that participant; keeps
   the account, the registrations and the caches. Refuses unknown participants and a participant with
   an opening job still queued or running.
 
-### 6. Analysis script `scripts/analyze_user_study.py`
+### 6. Analysis script `study/analyze_user_study.py`
 Two steps, so the analysis runs where the KITTI labels are and the raw study data is kept:
 * `dump --out <file>` (with the settings of the stack, e.g. in the API container): the users U1-U5,
   their registrations, every session of theirs (metadata, final frames with the dismissed-hint
@@ -167,8 +167,8 @@ Two steps, so the analysis runs where the KITTI labels are and the raw study dat
     record), covered (hidden by another box) or ignored (still visible); plus the hint events.
   * **Deviations**: an assisted task session with another model than the study model (section 2),
     a missing task session, an extra session of a task fragment.
-  * **SUS**: from the SUS CSV (`docs/user_study/sus.csv`, `participant,mode,q1..q10`, answers 1-5;
-    template `docs/user_study/sus_template.csv`), Brooke's score ((odd - 1) + (5 - even)) * 2.5,
+  * **SUS**: from the SUS CSV (`study/docs/sus.csv`, `participant,mode,q1..q10`, answers 1-5;
+    template `study/docs/sus_template.csv`), Brooke's score ((odd - 1) + (5 - even)) * 2.5,
     0-100.
   * **Prediction**: the fragment's predicted v2.1 ratio (section 3).
 
@@ -186,7 +186,7 @@ PostgreSQL, browser; fake detection and synthetic fragments with a synthetic KIT
 has no KITTI data): `setup` on the stack, login as U1, S in both modes, F1 manual and F2 assisted
 with a hint accepted and one dismissed, export of each; then `dump` and `analyze` with an example
 SUS CSV compute every measure (no empty cell in U1's rows) and `reset U1` leaves U1 without
-sessions (`tests/e2e/test_user_study_rehearsal.py`). Unit tests (`tests/test_user_study/`): SUS
+sessions (`study/tests/test_rehearsal.py`). Unit tests (`study/tests/`): SUS
 scoring, the recall / precision matcher, frames reached, the hint classification, the boxes of the
 export, the fragment criterion, the assignment table, the fragment folders, and against PostgreSQL
 `setup` (idempotent), reset scope, `dump` and `analyze` with the deviation check.
@@ -195,9 +195,9 @@ export, the fragment criterion, the assignment table, the fragment folders, and 
 After the full test suite is green: commit and push, **no tag** yet. The tag `study-v1` is set only
 after the user's confirmation (UI corrections are collected before it). **After the tag only fixes
 of critical bugs are allowed; each one is described in the study protocol
-(`docs/user_study/protocol.md`: date, participant affected, what changed, why).**
+(`study/docs/protocol.md`: date, participant affected, what changed, why).**
 
-### 9. Where the study runs: `docker-compose.study.yml`
+### 9. Where the study runs: `study/docker-compose.study.yml`
 The Docker deployment (ADR 0019) with an override for the study (review decision 2): the GPU worker
 gets the config and the weights of `pointpillars_clean` **mounted read-only** at the registry's
 paths (the image clones upstream OpenPCDet, which has no `tools/cfgs/kitti_models_clean/`, and only
@@ -209,17 +209,17 @@ A separate compose project keeps the study's database and buckets apart from pro
 
 ```sh
 git checkout main && git pull                      # the code at the tag study-v1 once it is set
-python -m scripts.setup_user_study fragments --data-dir <study data dir>
+python -m study.setup_user_study fragments --data-dir <study data dir>
 export LAL_DATA_DIR=<study data dir> LAL_HTTPS_PORT=<free port> LAL_HTTP_PORT=<free port>
-docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml --profile gpu up -d --build
-docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm api \
+docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml --profile gpu up -d --build
+docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml run --rm api \
     python -m scripts.create_user moderator --role admin
-docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm api \
-    python -m scripts.setup_user_study setup          # prints the passwords of U1-U5 once
+docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml run --rm api \
+    python -m study.setup_user_study setup          # prints the passwords of U1-U5 once
 # after the sessions:
-docker compose -p lal-study -f docker-compose.yml -f docker-compose.study.yml run --rm -T api \
-    python -m scripts.analyze_user_study dump --out - > <outside the repository>/user_study_dump.json
-python -m scripts.analyze_user_study analyze --dump <outside the repository>/user_study_dump.json
+docker compose -p lal-study -f docker-compose.yml -f study/docker-compose.study.yml run --rm -T api \
+    python -m study.analyze_user_study dump --out - > <outside the repository>/user_study_dump.json
+python -m study.analyze_user_study analyze --dump <outside the repository>/user_study_dump.json
 ```
 
 The production stack on this machine uses ports 8080 / 8443, so the study needs other ports; its
@@ -234,7 +234,7 @@ exactly the expected hints of section 3 (0.35 x 20, 2.15 x 20, 2.00 x 22).
 ## Review decisions (2026-12-13)
 1. Sequence ownership: the administrator registers the three folders once per participant; the cache
    is shared (section 5).
-2. Deployment: `docker-compose.study.yml` with the clean config and weights mounted read-only, images
+2. Deployment: `study/docker-compose.study.yml` with the clean config and weights mounted read-only, images
    rebuilt from the current `main`, instructions in section 9.
 3. The model selector stays; the analysis checks the model of the assisted sessions and marks
    deviations (section 2).
@@ -245,8 +245,8 @@ Also: F1 and F2 shortened to 20-25 frames with 30-40 manual key boxes (S unchang
 as a safety limit.
 
 ## Consequences
-* New: three scripts, `docs/user_study/` (fragments, assignments, SUS template, protocol),
-  `docker-compose.study.yml`, tables and a figure, one e2e test and unit tests; the application's code
+* New: three scripts, `study/docs/` (fragments, assignments, SUS template, protocol),
+  `study/docker-compose.study.yml`, tables and a figure, one e2e test and unit tests; the application's code
   does not change.
 * The study's numbers are tied to `pointpillars_clean`, to the code at `study-v1`, and to cuDNN at
   PyTorch's defaults (`docs/known_issues.md`, ADR 0041).

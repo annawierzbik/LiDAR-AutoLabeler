@@ -2,8 +2,8 @@
 table of section 1."""
 import pytest
 
-from scripts.select_study_fragments import choose, distance, f_candidates
-from scripts.setup_user_study import (
+from study.select_study_fragments import choose, distance, f_candidates
+from study.setup_user_study import (
     PARTICIPANTS,
     StudyError,
     assignment_rows,
@@ -97,8 +97,8 @@ def test_a_wrong_assignment_row_is_refused(tmp_path):
 
 
 def test_the_committed_fragments_meet_the_criterion():
-    from scripts.select_study_fragments import F_KEYS, F_LENGTHS, S_LENGTH, TYPICAL
-    from scripts.setup_user_study import load_fragments
+    from study.select_study_fragments import F_KEYS, F_LENGTHS, S_LENGTH, TYPICAL
+    from study.setup_user_study import load_fragments
 
     f = load_fragments()
     assert sorted(f) == ["F1", "F2", "S"]

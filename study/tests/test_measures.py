@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from common.boxes import BoundingBox3D
-from scripts.analyze_user_study import (
+from study.analyze_user_study import (
     classify_hints,
     exported_frames,
     frames_reached,
@@ -15,8 +15,8 @@ from scripts.analyze_user_study import (
     sus_score,
     write_sus_template,
 )
-from scripts.setup_user_study import StudyError
-from tests.user_study_data import CAR, CYCLIST, PEDESTRIAN, VAN
+from study.setup_user_study import StudyError
+from study.tests.user_study_data import CAR, CYCLIST, PEDESTRIAN, VAN
 from verification.session import AnnotationSession
 
 
