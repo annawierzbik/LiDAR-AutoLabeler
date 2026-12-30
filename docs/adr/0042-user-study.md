@@ -4,6 +4,8 @@ Status: **przygotowane, nieprzeprowadzone (badanie odwołane 2026-12-21)** (deci
 2026-12-29). Originally accepted on 2026-12-12 (user request; review decisions of 2026-12-13, section
 "Review decisions"), branch `feature/user-study`. The setup, analysis, rehearsal and study stack stay in
 the repository as prepared; no session with participants took place and the tag `study-v1` is not created.
+The code, the stack file, the documents and the tests are in `study/` (`study/README.md`, moved there
+by ADR 0045).
 Builds on ADR 0040 (model registry), ADR 0041 (hints), ADR 0013 (event log, active time) and the
 effort model v2.1 (ADR 0034).
 
