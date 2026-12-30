@@ -18,8 +18,8 @@ import pytest
 from playwright.sync_api import expect
 from sqlalchemy import text
 
-from tests.e2e.conftest import PROJECT_ROOT
 from study.tests.user_study_data import write_study_kitti
+from tests.e2e.conftest import PROJECT_ROOT
 
 pytestmark = [pytest.mark.e2e, pytest.mark.postgres]
 

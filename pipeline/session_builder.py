@@ -8,6 +8,7 @@ automatically (fresh=True starts over). In manual mode no detector runs.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
 from pathlib import Path
@@ -316,10 +317,8 @@ def prepare(args, store, detect=None, recorded: bool = False, use_cache: bool = 
     if store.exists(key):                                    # fresh: start over
         store.replace(key, session)
     else:
-        try:
+        with contextlib.suppress(SessionExists):             # another tab made it meanwhile: use that one
             store.create(key, session)
-        except SessionExists:                                # another tab made it meanwhile: use that one
-            pass
     return seq, key
 
 

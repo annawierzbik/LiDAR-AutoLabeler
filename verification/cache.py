@@ -86,8 +86,8 @@ def config_hash(cfg_file) -> str | None:
 
 def git_commit() -> str | None:
     try:
-        out = subprocess.run(["git", "rev-parse", "HEAD"], check=False, cwd=detection.paths.PROJECT_ROOT,
-                             capture_output=True, text=True, timeout=10)
+        out = subprocess.run(["git", "rev-parse", "HEAD"],  # noqa: S607  (git from PATH, read-only)
+                             check=False, cwd=detection.paths.PROJECT_ROOT, capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
     if out.returncode != 0:
@@ -201,7 +201,7 @@ def _choose(items, current: dict, usable, allow_missing_weights: bool):
     return None
 
 
-def choose_blob(blobs, keys, current: dict, usable=lambda data: True,
+def choose_blob(blobs, keys, current: dict, usable=lambda _data: True,
                 allow_missing_weights: bool = False) -> tuple[str, dict] | None:
     """(key, loaded JSON) of the cache blob to reuse, or None.
 
@@ -223,7 +223,7 @@ def choose_blob(blobs, keys, current: dict, usable=lambda data: True,
                    allow_missing_weights)
 
 
-def choose(candidates, current: dict, usable=lambda data: True,
+def choose(candidates, current: dict, usable=lambda _data: True,
            allow_missing_weights: bool = False) -> tuple[Path, dict] | None:
     """`choose_blob` for file paths (path, loaded JSON); kept for callers that work with paths."""
     def reader(path):

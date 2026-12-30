@@ -12,8 +12,8 @@ from infra import worker_detector
 from infra.settings import get_settings
 from study import analyze_user_study as au
 from study import setup_user_study as su
-from tests.model_registry import use_registry
 from study.tests.user_study_data import write_kitti, write_study_kitti
+from tests.model_registry import use_registry
 from verification import cache
 
 

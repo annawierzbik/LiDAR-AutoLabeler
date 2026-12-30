@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import secrets
 import time
 import uuid
@@ -137,13 +138,11 @@ _DUMMY_HASH = None
 
 
 def _hasher_dummy_verify(password: str) -> None:
-    global _DUMMY_HASH
+    global _DUMMY_HASH  # noqa: PLW0603  (computed once, on the first failed login)
     if _DUMMY_HASH is None:
         _DUMMY_HASH = hash_password("not-a-real-password")
-    try:
+    with contextlib.suppress(VerificationError):
         _hasher.verify(_DUMMY_HASH, password)
-    except VerificationError:
-        pass
 
 
 # --------------------------------------------------------------------- tokens

@@ -17,6 +17,7 @@ for an upload (docs/adr/0020; uploads made before phase 5 have {"folder": <path>
 """
 from __future__ import annotations
 
+import contextlib
 import stat
 import uuid
 import zipfile
@@ -132,10 +133,8 @@ def remove_upload(blobs: BlobStore, prefix: str, keys: list[str] | None = None) 
     keys = blobs.list(prefix + "/") if keys is None else keys
     delete_keys(blobs, keys)
     if isinstance(blobs, LocalBlobStore):
-        try:
+        with contextlib.suppress(OSError):
             (blobs.root / prefix).rmdir()
-        except OSError:
-            pass
     return len(keys)
 
 

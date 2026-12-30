@@ -14,7 +14,7 @@ import urllib.request
 
 def http(url: str, timeout: float = 5.0) -> int:
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as r:
+        with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310  (URL of the container's own healthcheck)
             return 0 if 200 <= r.status < 300 else 1
     except Exception as exc:  # noqa: BLE001
         print(f"{url}: {exc}", file=sys.stderr)

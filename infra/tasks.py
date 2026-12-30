@@ -229,13 +229,13 @@ def open_session_payload(spec: dict, owner_id: int, sequence_id: int, mode: str 
     return {"args": vars(args), "owner_id": owner_id, "sequence_id": sequence_id}
 
 
-def opening_reusable(result: dict | None) -> bool:
+def opening_reusable(_result: dict | None) -> bool:
     """A finished opening never serves a later request: opening again resumes the session (and logs
     it) or rebuilds a deleted one. Only openings still queued or running are shared."""
     return False
 
 
-def open_session_kind(mode: str) -> str:
+def open_session_kind(_mode: str) -> str:
     """Every opening starts on the cpu queue (review after phase 4): one that needs no detection
     never waits behind detection jobs on the gpu queue."""
     return "open_session"
@@ -249,7 +249,7 @@ def open_session(payload: dict, ctx: TaskContext) -> dict:
     whose hints are not cached gets an open_session_hints job the same way (docs/adr/0041), when a
     GPU worker has its model; otherwise it opens without hints, with a message."""
 
-    def detect(a) -> None:
+    def detect(_args) -> None:
         raise NeedsDetection()
 
     try:

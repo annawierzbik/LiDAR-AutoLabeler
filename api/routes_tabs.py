@@ -17,7 +17,15 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from api.deps import ClientId, CurrentUser, Page, Services, Svc, current_user, owner_filter
+from api.deps import (
+    ClientId,
+    CurrentUser,
+    Page,
+    Services,
+    Svc,
+    current_user,
+    owner_filter,
+)
 from api.errors import ApiError, not_found, responses
 from infra.auth import Principal
 from infra.sessions import RevisionConflict, SessionLocked, SessionNotFound

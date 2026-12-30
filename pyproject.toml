@@ -1,7 +1,30 @@
-# Ruff (CI lint job, .github/workflows/ci.yml): the default rules of the pinned ruff version, as before
-# this file existed; only the paths below are added to ruff's default excludes.
+# Ruff (CI lint job, .github/workflows/ci.yml): the default rules of the pinned ruff version plus
+# bugbear (B), simplify (SIM), unused arguments (ARG), bandit (S) and global statements (PLW0603),
+# docs/adr/0045. The application code passes all of them; the exceptions below are per directory.
 [tool.ruff]
 # Jupyter notebooks are analysis notebooks (they read saved results and make figures and tables), not
 # application code: they are run and checked by scripts/run_result_notebooks.py, not linted. results/
 # holds experiment outputs only.
 extend-exclude = ["notebooks/", "results/"]
+
+[tool.ruff.lint]
+extend-select = ["B", "SIM", "ARG", "S", "PLW0603"]
+
+[tool.ruff.lint.per-file-ignores]
+# The GPU worker keeps one loaded model per process in module globals (load on demand, unload when
+# idle, docs/adr/0040); a class around them would only rename the same process-wide state.
+"infra/worker_detector.py" = ["PLW0603"]
+# The SQL of the migrations is put together from constants of the migration itself, never from input.
+"migrations/versions/*.py" = ["S608"]
+# Tests: assert is the test; fixtures and fakes keep the signatures they stand in for; fixed test
+# passwords, local servers with self-signed certificates, subprocesses of the test stack, SQL checks.
+"tests/**" = ["S101", "ARG", "B905", "SIM300", "S105", "S310", "S311", "S501", "S603", "S607", "S608",
+              "PLW0603"]
+"study/tests/**" = ["S101", "ARG", "S105", "SIM300", "S603", "S607"]
+# Experiments and scripts: one-off research and operator tools run by hand on this machine. Results of
+# OpenPCDet are pickles it wrote itself; subprocesses are git, docker and the repository's own modules.
+"experiments/**" = ["S101", "S301", "S311", "S324", "S603", "S607", "ARG001"]
+"scripts/**" = ["S101", "S104", "S311", "S603", "S607", "B905", "B007"]
+"study/*.py" = ["S105", "S603", "S607", "ARG001", "SIM300", "S101"]
+# Measurement tools of docs/benchmarks (line counts with git, a coverage hook that must never fail).
+"docs/benchmarks/**" = ["S603", "S607", "SIM105"]

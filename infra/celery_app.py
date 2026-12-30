@@ -69,7 +69,7 @@ _store = None
 
 
 def job_store():
-    global _store
+    global _store  # noqa: PLW0603  (one job store per worker process, made on first use)
     if _store is None:
         from infra.db import make_engine
         from infra.pg_jobs import PgJobStore
@@ -199,7 +199,7 @@ def _logging(**_) -> None:
 
 
 @worker_ready.connect
-def _metrics_on_start(sender=None, **_) -> None:
+def _metrics_on_start(sender=None, **_) -> None:  # noqa: ARG001  (Celery passes sender by keyword)
     try:
         if start_metrics_server(settings.metrics_port):
             log.info("metrics on port %s", settings.metrics_port)
@@ -208,7 +208,7 @@ def _metrics_on_start(sender=None, **_) -> None:
 
 
 @worker_ready.connect
-def _recover_on_start(sender=None, **_) -> None:
+def _recover_on_start(sender=None, **_) -> None:  # noqa: ARG001  (Celery passes sender by keyword)
     """A starting worker requeues jobs whose worker died and sends queued jobs again (a lost broker
     message must not leave a job queued forever; a duplicate message is harmless)."""
     try:
