@@ -90,8 +90,7 @@ class PgSessionStore:
         rows = self._frame_rows(key, session, [f for f, anns in session.frames.items() if anns])
         if rows:
             c.execute(insert(SessionFrameRow), rows)
-        history = [self._history_row(key, stack, st) for stack, steps in (("undo", session._undo),
-                                                                          ("redo", session._redo)) for st in steps]
+        history = [self._history_row(key, stack, st) for stack in ("undo", "redo") for st in session.history_steps(stack)]
         if history:
             c.execute(insert(SessionHistoryRow), history)
         if session.events:

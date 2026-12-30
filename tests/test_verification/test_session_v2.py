@@ -42,7 +42,7 @@ def test_history_is_bounded(tmp_path):
     s = make()
     for i in range(UNDO_LIMIT + 7):
         s.edit(0, 0, x=10.0 + i + 1)
-    assert len(s._undo) == UNDO_LIMIT
+    assert len(s.history_steps("undo")) == UNDO_LIMIT
     s.save(tmp_path / "s.json")
     data = json.loads((tmp_path / "s.json").read_text())
     assert data["version"] == 2 and len(data["undo"]) == UNDO_LIMIT and data["revision"] == UNDO_LIMIT + 7

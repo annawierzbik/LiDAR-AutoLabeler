@@ -50,23 +50,23 @@ def not_found(what: str, ident) -> ApiError:
 
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
-    async def _api_error(request: Request, exc: ApiError):
+    async def _api_error(_request: Request, exc: ApiError):
         return body(exc.status, exc.code, exc.message, exc.details)
 
     @app.exception_handler(StarletteHTTPException)
-    async def _http_error(request: Request, exc: StarletteHTTPException):
+    async def _http_error(_request: Request, exc: StarletteHTTPException):
         message = exc.detail if isinstance(exc.detail, str) else CODES.get(exc.status_code, "error")
         return body(exc.status_code, CODES.get(exc.status_code, "error"), message, headers=getattr(exc, "headers", None))
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_error(request: Request, exc: RequestValidationError):
+    async def _validation_error(_request: Request, exc: RequestValidationError):
         details = [{"field": ".".join(str(p) for p in e.get("loc", ())), "message": e.get("msg", "")}
                    for e in exc.errors()]
         first = details[0] if details else {"field": "", "message": "invalid request"}
         return body(422, "validation_error", f"{first['field']}: {first['message']}", details)
 
     @app.exception_handler(Exception)
-    async def _unexpected(request: Request, exc: Exception):
+    async def _unexpected(request: Request, _exc: Exception):
         log.exception("unhandled error in %s %s", request.method, request.url.path)
         return body(500, "internal_error", "internal error")
 

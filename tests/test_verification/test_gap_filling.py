@@ -47,7 +47,7 @@ def test_holes_are_filled_when_the_session_is_created():
     assert statuses(s) == ["pending", "interpolated", "interpolated", "pending"]
     assert s.annotations(1)[0].box.x == pytest.approx(1.0)
     assert s.annotations(2)[0].box.x == pytest.approx(2.0)
-    assert not s._undo                              # initial fill is not an undo step
+    assert not s.history_steps("undo")              # initial fill is not an undo step
 
 
 def test_long_holes_stay_empty():

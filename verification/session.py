@@ -405,6 +405,10 @@ class AnnotationSession:
     def redo(self) -> str | None:
         return self._swap(self._redo, self._undo, "redo")
 
+    def history_steps(self, stack: str) -> list[tuple[str, dict[int, list[Annotation]]]]:
+        """The steps of the "undo" or "redo" stack, oldest first (a copy: changing it changes nothing)."""
+        return list({"undo": self._undo, "redo": self._redo}[stack])
+
     # ------------------------------------------------------------------ logging
     def log(self, action: str, frame: int | None = None, **detail) -> None:
         self.events.append(Event(self._clock(), action, frame, detail))

@@ -13,11 +13,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from api.deps import ClientId, CurrentUser, Page, Services, Svc, owner_filter
+from api.deps import ClientId, CurrentUser, Page, Services, Svc, current_user, owner_filter
 from api.errors import ApiError, not_found, responses
 from infra.auth import Principal
 from infra.sessions import RevisionConflict, SessionLocked, SessionNotFound
@@ -225,7 +225,7 @@ def _no_gpu_worker(svc: Services) -> bool:
     return svc.settings.job_queue == "celery" and not published_fingerprints()
 
 
-def _model(svc: Services, body: OpenTab) -> str | None:
+def _model(body: OpenTab) -> str | None:
     """The registry id of the opening's model; 400 unknown_model, 409 model_unavailable."""
     from detection.registry import UnknownModel
     from infra.worker_detector import availability, registry
@@ -245,8 +245,8 @@ def _model(svc: Services, body: OpenTab) -> str | None:
 
 
 # ------------------------------------------------------------------ endpoints
-@router.get("/models", tags=["models"], responses=responses())
-def list_models(user: CurrentUser, svc: Svc):
+@router.get("/models", tags=["models"], responses=responses(), dependencies=[Depends(current_user)])
+def list_models():
     """The detector models (docs/adr/0040): id, name, description, classes, thresholds, default,
     available (true / false / null = unknown: no GPU worker published its models) and reason."""
     from infra.worker_detector import availability
@@ -268,7 +268,7 @@ def open_tab(body: OpenTab, user: CurrentUser, client: ClientId,
     if body.mode == "assisted" and not svc.settings.assisted_mode:
         raise ApiError(409, "assisted mode is not available here (no GPU worker; LAL_ASSISTED_MODE=false); "
                             "open the sequence in manual mode", code="assisted_unavailable")
-    model = _model(svc, body)
+    model = _model(body)
     sid = svc.tabs.new_id()
     owner = seq["owner_id"]                     # an admin opening a user's sequence works on that user's session
     payload = open_session_payload(seq["spec"], owner, seq["id"], body.mode, body.start, body.stop, model)
