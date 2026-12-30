@@ -124,7 +124,8 @@ def make_meta(score_threshold: float, tracker: dict | None = None, cfg_file=None
 
 def config_key(meta: dict) -> str:
     """8 hex digits identifying the compared settings (used in file names)."""
-    return hashlib.sha1(json.dumps({k: meta.get(k) for k in COMPARED}, sort_keys=True).encode()).hexdigest()[:8]
+    data = json.dumps({k: meta.get(k) for k in COMPARED}, sort_keys=True).encode()
+    return hashlib.sha1(data, usedforsecurity=False).hexdigest()[:8]
 
 
 def differences(stored: dict, current: dict, ignore=()) -> list[str]:

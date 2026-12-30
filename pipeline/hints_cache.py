@@ -66,7 +66,8 @@ def output_key(blobs, key: str, meta: dict) -> str:
         stored = None
     if _same(stored, meta):
         return key
-    digest = hashlib.sha1(json.dumps([cache.config_key(meta), meta["hints"]], sort_keys=True).encode()).hexdigest()[:8]
+    data = json.dumps([cache.config_key(meta), meta["hints"]], sort_keys=True).encode()
+    digest = hashlib.sha1(data, usedforsecurity=False).hexdigest()[:8]
     return f"{key[:-5]}_c{digest}.json"
 
 

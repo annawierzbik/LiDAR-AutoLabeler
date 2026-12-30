@@ -48,7 +48,7 @@ def folder_key(folder) -> str:
     folders that are both called "0000" never overwrite each other's results."""
     folder = Path(folder).resolve()
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", folder.name) or "sequence"
-    return f"{safe}_{hashlib.sha1(str(folder).encode()).hexdigest()[:6]}"
+    return f"{safe}_{hashlib.sha1(str(folder).encode(), usedforsecurity=False).hexdigest()[:6]}"
 
 
 class FolderSequence(SequenceLoader):

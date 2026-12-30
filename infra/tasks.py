@@ -446,4 +446,5 @@ def dedupe_key(kind: str, payload: dict) -> str:
     """Jobs with the same kind and payload are the same job: a duplicate submit returns the first.
     The job id and the request id (which request submitted it, for the logs) are not part of it."""
     body = {k: v for k, v in payload.items() if k not in ("job_id", "request_id")}
-    return hashlib.sha1(json.dumps([kind, body], sort_keys=True, default=str).encode()).hexdigest()[:24]
+    data = json.dumps([kind, body], sort_keys=True, default=str).encode()
+    return hashlib.sha1(data, usedforsecurity=False).hexdigest()[:24]
